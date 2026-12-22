@@ -28,12 +28,12 @@ Inspirada no padrão **FETD (Formação em Engenharia de Tecnologia Digital)**, 
 
 ## 🆕 Atualização (dezembro de 2026)
 
-Os fundamentos daqui continuam valendo. Para treinar e operar humanoides com o que se usa em 2026, siga as trilhas novas do INEMA:
+Os fundamentos daqui continuam valendo. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga as trilhas novas do INEMA. Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
 
 - [FTH 0 · O corpo do humanoide](https://inematds.github.io/formacao-fth-anatomia-v72/) · [FTH 1 · Ensinar a andar](https://inematds.github.io/formacao-fth-locomocao-v72/) · [FTH 2 · Do simulador ao chão](https://inematds.github.io/formacao-fth-sim2real-v72/) · [FTH 3 · Corpo inteiro](https://inematds.github.io/formacao-fth-corpo-inteiro-v72/) · [FTH 4 · Operar um humanoide real](https://inematds.github.io/formacao-fth-operar-v72/)
 - [VLA Mastery: a IA que vê, entende e age](https://inematds.github.io/vla-mastery/)
 - [Real2Sim: da foto da mesa ao gêmeo de simulação](https://inematds.github.io/robotica-real2sim/guia/)
-- [Roadmap INEMA: quando os robôs chegam ao trabalho físico (2032+)](https://inematds.github.io/roadmap2027/guia/#horizonte)
+- [Roadmap INEMA: quando os robôs chegam ao trabalho físico (2032+)](https://inematds.github.io/roadmap2027/guia/#h2032)
 
 ---
 

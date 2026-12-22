@@ -185,7 +185,8 @@ export default function Home(): JSX.Element {
           </h2>
           <p className="text-lg mb-6 text-neutral-700 dark:text-neutral-300">
             Os fundamentos continuam valendo. Os robôs citados (Optimus, Unitree H1, Figure 02) são os
-            daquela época. Para treinar e operar humanoides com o que se usa em 2026, siga estas trilhas do INEMA:
+            daquela época. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga estas trilhas do INEMA.
+            Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
           </p>
           <ul className="space-y-2 text-lg">
             <li><a href="https://inematds.github.io/formacao-fth-anatomia-v72/">FTH 0 · O corpo do humanoide: do atuador ao modelo de simulação</a></li>
@@ -195,7 +196,7 @@ export default function Home(): JSX.Element {
             <li><a href="https://inematds.github.io/formacao-fth-operar-v72/">FTH 4 · Operar um humanoide real: SDK, ROS 2 e segurança</a></li>
             <li><a href="https://inematds.github.io/vla-mastery/">VLA Mastery: a IA que vê, entende e age</a></li>
             <li><a href="https://inematds.github.io/robotica-real2sim/guia/">Real2Sim: da foto da mesa ao gêmeo de simulação</a></li>
-            <li><a href="https://inematds.github.io/roadmap2027/guia/#horizonte">Roadmap INEMA: quando os robôs chegam ao trabalho físico (2032+)</a></li>
+            <li><a href="https://inematds.github.io/roadmap2027/guia/#h2032">Roadmap INEMA: quando os robôs chegam ao trabalho físico (2032+)</a></li>
           </ul>
         </div>
       </section>
