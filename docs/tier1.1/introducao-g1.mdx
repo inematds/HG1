@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: 1. Introdução ao Unitree G1
-description: Conheça o robô humanoide Unitree G1
+description: Conheça o robô humanoide Unitree G1, suas versões (G1 e G1 EDU) e o que cada uma permite
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,355 +9,181 @@ import TabItem from '@theme/TabItem';
 
 # 🤖 Introdução ao Unitree G1
 
+:::info Atualizado em dezembro de 2026
+Os dados deste módulo vêm de fontes datadas, com o link e a data ao lado de cada número. O mercado de humanoides muda rápido: antes de decidir uma compra, confira o site oficial da Unitree.
+:::
+
 :::tip Objetivo
-Conhecer as especificações, características e diferenciais do Unitree G1, o robô humanoide mais acessível do mercado.
+Conhecer o Unitree G1, entender a diferença entre o G1 básico e o G1 EDU e saber onde ele se encaixa entre os outros humanoides.
 :::
 
 ---
 
 ## 📋 Visão Geral
 
-O **Unitree G1** representa um marco na democratização da robótica humanoide. Lançado em 2024 pela Unitree Robotics, é o primeiro robô humanoide verdadeiramente acessível para pesquisadores, desenvolvedores e empresas.
+O **Unitree G1** é um robô humanoide pequeno (1,32 m) da empresa chinesa Unitree Robotics. Ele é o robô usado como exemplo neste curso.
 
-### Por Que o G1 é Especial?
+O que torna o G1 interessante para quem está começando:
 
-- 💰 **Preço Revolucionário**: A partir de $16,000 USD (versão básica)
-- 🧠 **Poder Computacional**: 100 TOPS de processamento com Jetson Orin NX
-- ⚡ **Autonomia**: 4-5 horas de operação contínua
-- 🔓 **Open Source Friendly**: SDK completo e suporte ROS2
-- 🏭 **Produção em Escala**: Empresa estabelecida com histórico comprovado
+- 💰 **Preço de entrada baixo para um humanoide**: a partir de US$ 13,5 mil, sem imposto e frete, segundo o [site oficial](https://www.unitree.com/g1) (acesso em 22/12/2026).
+- 📦 **Está à venda**: muitos humanoides famosos ainda estão em piloto ou em pré-venda (veja a tabela mais abaixo).
+- 🏭 **Fabricante grande**: a Unitree enviou mais de 5.500 humanoides em 2025, cerca de 32,4% do mercado global, segundo o prospecto da empresa citado pelo [Global Times](https://www.globaltimes.cn/page/202608/1367883.shtml) (10/08/2026).
 
 ---
 
-## 🎯 Especificações Principais
+## ⚠️ G1 básico ou G1 EDU: só o EDU programa
 
-### Dimensões e Peso
+:::danger A diferença mais importante deste módulo
+O **G1 básico não permite programar**. O site oficial diz que ele não tem "desenvolvimento secundário", ou seja, não dá para usar o SDK (o kit de programação). Para escrever seus próprios programas, como nos Tiers 3 deste curso, é preciso o **G1 EDU**, que tem preço sob consulta. Fonte: [unitree.com/g1](https://www.unitree.com/g1) (acesso em 22/12/2026).
+:::
 
-| Característica | Valor | Comparação |
-|----------------|-------|------------|
-| **Altura** | 1.32m | Altura média de criança de 8 anos |
-| **Peso** | 55kg | Similar a um adulto magro |
-| **Envergadura dos Braços** | ~1.4m | Alcance completo horizontal |
-| **DOF (Graus de Liberdade)** | 23-43 DOF | Depende da configuração (básica vs avançada) |
+### Tabela oficial: G1 x G1 EDU
 
-### Performance Física
+Dados da própria Unitree, no [site oficial](https://www.unitree.com/g1) (acesso em 22/12/2026):
 
-- **Velocidade de Caminhada**: Até 2 m/s (7.2 km/h)
-- **Força de Preensão**: 20N por mão
-- **Carga Máxima Manipulação**: 3kg por braço
-- **Estabilidade**: IMU de 6 eixos + sensores de força nos pés
-- **Tipo de Locomoção**: Bípede dinâmico com controle de torque
+| Item | G1 (básico) | G1 EDU |
+|---|---|---|
+| **Preço** (sem imposto e frete) | US$ 13,5 mil | sob consulta |
+| **Programar (SDK)** | ❌ **não** | ✅ **sim** |
+| Graus de liberdade (DoF) | 23 | 23 a 43 |
+| Torque máximo do joelho | 90 N.m | 120 N.m |
+| Carga do braço | cerca de 2 kg | cerca de 3 kg |
+| Computação de alto desempenho | não | opcional (ex.: Orin) |
+| Mão de 3 dedos (Dex3-1) | não | opcional, com tato opcional |
+| Garantia | 8 meses | 18 meses |
 
----
-
-## 🖥️ Hardware Computacional
-
-### Computador Principal
+**Grau de liberdade (DoF)** é cada movimento independente que uma junta faz. Mais DoF quer dizer mais formas de se mexer, principalmente nos braços e mãos.
 
 <Tabs>
-<TabItem value="jetson" label="Jetson Orin NX">
+<TabItem value="basico" label="G1 básico">
 
-**NVIDIA Jetson Orin NX 16GB**
+**Para quem serve:**
+- Quem quer ver e operar um humanoide pelo controle e pelo app.
+- Demonstrações e primeiro contato com robótica.
 
-- 🧠 **CPU**: 8-core ARM Cortex-A78AE
-- 🎮 **GPU**: 1024-core NVIDIA Ampere
-- 💾 **RAM**: 16GB LPDDR5
-- ⚡ **Performance**: 100 TOPS de IA
-- 🔌 **Consumo**: 10-25W
-
-**Por que Jetson Orin NX?**
-- Processa visão computacional em tempo real
-- Roda modelos de IA (YOLO, transformers)
-- Suporta ROS2 nativamente
-- Baixo consumo energético
+**O que ele não faz:**
+- Não aceita programas seus (sem SDK).
+- Não tem as opções de computador extra nem de mãos com dedos.
 
 </TabItem>
+<TabItem value="edu" label="G1 EDU">
 
-<TabItem value="alternatives" label="Versões Alternativas">
+**Para quem serve:**
+- Quem vai programar o robô (Python ou C++).
+- Laboratórios, pesquisa e os tutoriais dos Tiers 3 deste curso.
 
-**Outras Configurações Disponíveis:**
-
-1. **G1 EDU ($16,000)**
-   - Jetson Orin Nano 8GB
-   - 40 TOPS
-   - 23 DOF
-
-2. **G1 Standard ($27,500)**
-   - Jetson Orin NX 16GB (padrão)
-   - 100 TOPS
-   - 35 DOF
-
-3. **G1 Advanced ($90,000)**
-   - Jetson AGX Orin 64GB
-   - 275 TOPS
-   - 43 DOF + mãos dextras de 5 dedos
+**O que muda:**
+- Libera o SDK oficial.
+- Pode ter mais DoF, computador extra e mão de 3 dedos.
+- Preço só por consulta. Valores de revendas que circulam na internet não são preço oficial.
 
 </TabItem>
 </Tabs>
 
 ---
 
-## 🔋 Sistema de Energia
+## 🎯 Dados comuns às duas versões
 
-### Bateria Inteligente
+Segundo o [site oficial](https://www.unitree.com/g1) (acesso em 22/12/2026), números da própria Unitree:
 
-```
-Especificações da Bateria:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📦 Capacidade: 9000 mAh
-⚡ Voltagem: 48V (12S LiPo)
-🔌 Potência: ~432 Wh
-⏱️ Autonomia: 4-5h (uso normal)
-          2-3h (uso intensivo)
-🔄 Recarga: 2h (carregador rápido)
-🛡️ Proteção: BMS integrado
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-```
+| Característica | Valor |
+|---|---|
+| **Tamanho em pé** | 1320 x 450 x 200 mm (altura x largura x profundidade) |
+| **Peso** | cerca de 35 kg (EDU: 35 kg ou mais) |
+| **Sensores** | câmera de profundidade e LiDAR 3D |
+| **Processador** | CPU de 8 núcleos |
+| **Rede** | Wi-Fi 6 |
+| **Bateria** | 9.000 mAh, cerca de 2 horas de uso |
+| **Carregador** | 54 V, 5 A |
 
-### Modos de Economia de Energia
+O que cada termo quer dizer:
+- **Câmera de profundidade**: além da imagem, mede a distância de cada ponto.
+- **LiDAR 3D**: sensor a laser que "desenha" o ambiente em volta do robô.
 
-1. **Modo Standby** (5W)
-   - Robô desligado mas com sistemas vitais
-   - Pode durar semanas
-
-2. **Modo Damping** (50W)
-   - Motores em modo gravitacional
-   - Permite movimentação manual
-   - Consumo mínimo
-
-3. **Modo Operação** (150-300W)
-   - Caminhada e manipulação ativa
-   - 4-5h de autonomia
-
-4. **Modo Performance** (400W+)
-   - Corrida e movimentos dinâmicos
-   - 2-3h de autonomia
+:::note Números antigos
+Versões antigas deste curso falavam em 55 kg, 4 a 5 horas de bateria e três versões com preços fixos (situação descrita em 2024–2025, sem fonte). Esses números não valem mais. Use a tabela acima.
+:::
 
 ---
 
-## 🎨 Design e Construção
+## 🧩 Outras versões: G1-D e G1-A
 
-### Materiais
-
-- **Estrutura**: Alumínio aeronáutico (liga 7075)
-- **Coberturas**: Plástico ABS de alta resistência
-- **Juntas**: Aço inoxidável e ligas de titânio
-- **Cabos**: Flexíveis reforçados com Kevlar
-
-### Filosofia de Design
-
-O G1 segue princípios de **design modular**:
-
-```
-┌─────────────────────────────────┐
-│     CABEÇA (Sensores)           │
-├─────────────────────────────────┤
-│     TORSO (Computador)          │
-├──────────┬──────────────────────┤
-│ BRAÇO L  │  BRAÇO R             │
-├──────────┴──────────────────────┤
-│     QUADRIL (Bateria)           │
-├──────────┬──────────────────────┤
-│ PERNA L  │  PERNA R             │
-└──────────┴──────────────────────┘
-```
-
-**Vantagens do Design Modular:**
-- ✅ Fácil manutenção (troca componentes individualmente)
-- ✅ Upgrade incremental (adicionar sensores/atuadores)
-- ✅ Reparo rápido em campo
-- ✅ Customização para aplicações específicas
+A Unitree também tem uma linha com coluna elevatória ou base fixa ou com rodas, com 4 kg por braço e garras ou mãos de 3 ou 5 dedos. Fonte: [página do G1-D](https://www.unitree.com/mobile/G1-D/) (acesso em 22/12/2026). Não são o G1 bípede deste curso.
 
 ---
 
-## 🌟 Diferenciais Competitivos
+## 💻 O SDK (só no EDU)
 
-### Comparação com Concorrentes
+Para quem tem o G1 EDU, a Unitree publica o kit de programação no GitHub:
 
-| Aspecto | Unitree G1 | Tesla Optimus | Figure 01 | Atlas (Boston D.) |
-|---------|------------|---------------|-----------|-------------------|
-| **Preço** | $16k-$90k | ~$20k (futuro) | N/D | Não comercial |
-| **Disponibilidade** | ✅ Comercial | ❌ Protótipo | ❌ Beta | ❌ Pesquisa |
-| **SDK Aberto** | ✅ Sim | ⚠️ Limitado | ❌ Fechado | ❌ Fechado |
-| **Autonomia** | 4-5h | ~8h (estimado) | N/D | ~1h |
-| **Peso** | 55kg | ~73kg | ~70kg | 89kg |
-| **Comunidade** | ✅ Ativa | ❌ Inexistente | ❌ Restrita | ❌ Acadêmica |
+- [unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2): versão em C++. Traz exemplos para o g1 e outros robôs. A última versão marcada é a 2.0.2 (07/07/2025), mas o repositório recebeu mudanças até 21/12/2026 (acesso em 22/12/2026).
+- [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python): versão em Python (atualizada em 21/09/2026).
 
-### Por Que Escolher o G1?
+Novidades no GitHub oficial da Unitree em 2026 (acesso em 22/12/2026):
+- [Unitree RobotSkills](https://github.com/unitreerobotics/unitree_robotskills): biblioteca de "habilidades" para ligar o robô a agentes de IA como Codex ou Claude Code (repositório de 28/10/2026).
+- [UnifoLM Decoupled WBT](https://github.com/unitreerobotics/unifolm-decoupled-wbt): teleoperação de corpo inteiro para o G1 de 29 DoF (10/12/2026).
+- Projetos de aprendizado por reforço e simulação, como unitree_rl_mjlab, unitree_rl_lab e unitree_sim_isaaclab, todos em [github.com/unitreerobotics](https://github.com/unitreerobotics).
 
-1. **Disponível AGORA** 📦
-   - Não é vaporware
-   - Empresas podem comprar e receber em semanas
-   - Suporte técnico estabelecido
-
-2. **Ecossistema Aberto** 🔓
-   - SDK Python completo
-   - Suporte ROS2 oficial
-   - Comunidade ativa compartilhando código
-   - Documentação em inglês e chinês
-
-3. **Empresa Confiável** 🏢
-   - Unitree já vendeu +10,000 robôs quadrúpedes
-   - Histórico de 8+ anos no mercado
-   - Suporte técnico responsivo
-   - Peças de reposição disponíveis
-
-4. **Custo-Benefício** 💰
-   - 1/5 do preço de robôs similares
-   - Opções de financiamento disponíveis
-   - ROI comprovado em aplicações industriais
+Tudo isso exige o EDU. No G1 básico, nada disso roda.
 
 ---
 
-## 🎓 Para Quem é o G1?
+## 🌟 O G1 entre os outros humanoides
 
-### Casos de Uso Ideais
+A tabela abaixo mostra a situação em 22/12/2026. "n/c" quer dizer não confirmado nas fontes. Os números são dos próprios fabricantes.
+
+| Modelo | Altura | Peso | Carga | Preço | Situação |
+|---|---|---|---|---|---|
+| **Unitree G1 / G1 EDU** | 1,32 m | cerca de 35 kg | braço: ~2 kg / ~3 kg | US$ 13,5 mil / sob consulta | à venda |
+| Unitree R1 | 1,23 m | cerca de 27 a 29 kg | n/c | a partir de US$ 4.900 | à venda |
+| Figure 03 | 1,73 m | 61 kg | 20 kg | n/c | pilotos comerciais |
+| Boston Dynamics Atlas | 1,9 m | 90 kg | 50 kg instantânea / 30 kg contínua | n/c | pilotos / frota inicial |
+| Agility Digit 5 | 1,81 m | 129 kg | 22,7 kg | n/c | anunciado para 2027 |
+| 1X NEO | n/c | 29,9 kg | carrega 25 kg | US$ 20 mil ou US$ 499/mês | pré-venda |
+| Tesla Optimus V3 | n/c | n/c | n/c | n/c | produção inicial, uso interno |
+
+Fontes: [Unitree G1](https://www.unitree.com/g1) e [R1](https://www.unitree.com/R1) (acesso em 22/12/2026); [Figure](https://www.figure.ai/figure) (acesso em 22/12/2026); [Atlas](https://bostondynamics.com/products/atlas/) (acesso em 22/12/2026); [Digit 5](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale) (15/09/2026); [NEO](https://www.1x.tech/neo) (acesso em 22/12/2026); Optimus: a Tesla anunciou o início da produção em [21/10/2026](https://ir.tesla.com/_flysystem/s3/sec/000162828026066738/tsla-20261021-gen.pdf), sem publicar especificações.
+
+O que a tabela mostra:
+- O G1 é pequeno e leve perto dos humanoides industriais (Atlas, Digit, Figure).
+- Ele carrega pouco peso nos braços. Não foi feito para levantar caixas pesadas.
+- É um dos poucos que já se compra com preço publicado.
+
+O módulo [Especificações vs Concorrentes](./specs-comparacao) traz mais detalhes.
+
+---
+
+## 🎓 Para quem é o G1?
 
 <Tabs>
-<TabItem value="research" label="🔬 Pesquisa">
+<TabItem value="aprender" label="🎓 Aprender">
 
-**Universidades e Labs**
-
-- Pesquisa em locomoção bípede
-- Algoritmos de manipulação
-- Testes de IA embodied
-- Estudos de interação humano-robô
-
-**Vantagens:**
-- Preço acessível para budgets acadêmicos
-- SDK aberto para modificações
-- Comunidade para compartilhar resultados
-
-**Exemplo:** MIT já usa G1 para pesquisa em navegação autônoma
+- Entender como um humanoide anda, se equilibra e usa sensores.
+- Operar pelo controle e pelo app (G1 básico já serve).
 
 </TabItem>
+<TabItem value="programar" label="💻 Programar">
 
-<TabItem value="industry" label="🏭 Indústria">
-
-**Aplicações Comerciais**
-
-- Inspeção de equipamentos em altura
-- Operação em ambientes perigosos
-- Automação de tarefas repetitivas
-- Telepresença móvel avançada
-
-**ROI Típico:**
-- Payback em 18-24 meses
-- Substitui 1-2 operadores humanos
-- Opera 24/7 sem pausas
-
-**Exemplo:** Fábrica na China usa G1 para inspeção de painéis solares
+- Escrever programas de movimento, visão e IA.
+- **Exige o G1 EDU.** O G1 básico não aceita o SDK.
 
 </TabItem>
+<TabItem value="pesquisa" label="🔬 Pesquisa">
 
-<TabItem value="dev" label="💻 Desenvolvimento">
-
-**Desenvolvedores e Makers**
-
-- Criar aplicativos para robôs
-- Testar algoritmos de IA
-- Desenvolver produtos comerciais
-- Aprender robótica na prática
-
-**Vantagens:**
-- Plataforma completa out-of-the-box
-- Simulador Gazebo incluído
-- Exemplos de código abundantes
-
-**Exemplo:** Startup criou app de delivery residencial com G1
-
-</TabItem>
-
-<TabItem value="education" label="🎓 Educação">
-
-**Instituições de Ensino**
-
-- Cursos de robótica
-- Competições estudantis
-- Demonstrações públicas
-- Pesquisa de graduação
-
-**Versão G1 EDU:**
-- $16,000 (mais acessível)
-- 23 DOF (suficiente para aprendizado)
-- Mesmo SDK que versões premium
-
-**Exemplo:** Universidade de São Paulo adquiriu 3 unidades para lab de robótica
+- Aprendizado por reforço, simulação e teleoperação, com os projetos do GitHub oficial.
+- **Exige o G1 EDU.**
 
 </TabItem>
 </Tabs>
 
 ---
 
-## 🚀 Evolução e Roadmap
+## 📚 Onde buscar informação oficial
 
-### Linha do Tempo Unitree
-
-```timeline
-2016 - Fundação da Unitree Robotics
-       └─ Foco inicial em quadrúpedes
-
-2018 - Lançamento Laikago (quadrúpede)
-       └─ Primeiro produto comercial
-
-2020 - Unitree A1 (quadrúpede acessível)
-       └─ $10k, revolucionou mercado
-
-2022 - Unitree Go1 (mais vendido)
-       └─ +8,000 unidades vendidas
-
-2023 - Anúncio do projeto H1
-       └─ Primeiro humanoide da empresa
-
-2024 - Lançamento Unitree G1
-       └─ Humanoide comercial acessível
-
-2025 - Planejado: G1 v2 com IA integrada
-       └─ MindOn OS embarcado
-```
-
-### Futuro Próximo (2025-2026)
-
-**Atualizações Confirmadas:**
-
-1. **Hardware**
-   - Mãos dextras melhoradas (10 DOF por mão)
-   - Sensores táteis em todo corpo
-   - Bateria de maior capacidade (6h+)
-
-2. **Software**
-   - MindOn OS (IA autônoma integrada)
-   - Navegação sem LIDAR (apenas câmeras)
-   - LLM embarcado para comandos de voz
-
-3. **Ecossistema**
-   - App store para robôs
-   - Marketplace de habilidades
-   - Cloud telemetry e fleet management
-
----
-
-## 📚 Recursos e Comunidade
-
-### Documentação Oficial
-
-- 📖 [Manual do Usuário](https://support.unitree.com/home/en/G1_developer) (EN/CN)
-- 💻 [SDK Python](https://github.com/unitreerobotics/unitree_sdk2_python)
-- 🎮 [Exemplos ROS2](https://github.com/unitreerobotics/unitree_ros2)
-- 🎬 [Vídeos Tutoriais](https://www.youtube.com/@UnitreeRobotics)
-
-### Comunidade
-
-- 💬 [Discord Oficial](https://discord.gg/unitree) - 3,500+ membros
-- 🐦 Twitter: [@UnitreeRobotics](https://twitter.com/UnitreeRobotics)
-- 📺 YouTube: [Unitree Robotics Official](https://youtube.com/@UnitreeRobotics)
-- 📧 Suporte: support@unitree.com (responde em 24-48h)
-
-### Grupos Brasileiros
-
-- 🇧🇷 Telegram: "Unitree Brasil" (250+ membros)
-- 🇧🇷 WhatsApp: Grupos regionais (SP, RJ, MG)
-- 🇧🇷 Meetups: Encontros trimestrais em São Paulo
+- 🌐 [Página oficial do G1](https://www.unitree.com/g1): versões, preço e tabela de especificações.
+- 📖 [Documentação para desenvolvedores](https://support.unitree.com/home/en/G1_developer) (inglês e chinês).
+- 💻 [SDK em C++](https://github.com/unitreerobotics/unitree_sdk2) e [SDK em Python](https://github.com/unitreerobotics/unitree_sdk2_python).
+- 🧪 [Todos os repositórios oficiais](https://github.com/unitreerobotics).
 
 ---
 
@@ -365,12 +191,12 @@ O G1 segue princípios de **design modular**:
 
 Após este módulo, você deve saber:
 
-- [ ] Quais são as 3 versões do G1 e suas diferenças
-- [ ] Especificações principais (altura, peso, DOF, autonomia)
-- [ ] Qual computador o G1 usa e por quê
-- [ ] Comparação do G1 com Tesla Optimus e Figure 01
-- [ ] Principais casos de uso do G1
-- [ ] Onde encontrar documentação e suporte
+- [ ] Que o G1 básico **não** programa e que o SDK exige o **G1 EDU**
+- [ ] O preço oficial do G1 básico (US$ 13,5 mil) e que o EDU é sob consulta
+- [ ] As diferenças da tabela G1 x G1 EDU (DoF, carga, garantia)
+- [ ] Os dados comuns: altura, sensores, bateria
+- [ ] Onde o G1 fica perto de Figure 03, Atlas, Digit 5 e NEO
+- [ ] Onde encontrar a documentação oficial
 
 ---
 
@@ -387,54 +213,28 @@ Exploração detalhada de cada componente: sensores, motores, estrutura mecânic
 ## 💡 Curiosidades
 
 <details>
-<summary>Por que "G1"?</summary>
+<summary>O G1 e a inteligência artificial</summary>
 
-**G** = General-purpose (propósito geral)
-**1** = Primeira geração de humanoides da Unitree
-
-O modelo anterior (H1) era focado em pesquisa. O G1 é o primeiro para mercado de massa.
+Pesquisadores já usam o G1 com modelos de IA de fora da Unitree. A NVIDIA, por exemplo, anunciou um fluxo do seu modelo GR00T para o G1 como "em breve" ([31/05/2026](https://nvidianews.nvidia.com/news/nvidia-open-humanoid-robot-reference-design)). É uma promessa, não algo entregue.
 
 </details>
 
 <details>
-<summary>Quantos G1 já foram vendidos?</summary>
+<summary>Quantos humanoides a Unitree vende?</summary>
 
-Até dezembro 2024:
-- ~300 unidades vendidas globalmente
-- 60% para universidades
-- 30% para empresas
-- 10% para desenvolvedores individuais
-
-**Países com mais G1:**
-1. 🇨🇳 China (150+)
-2. 🇺🇸 USA (80+)
-3. 🇯🇵 Japão (30+)
-4. 🇰🇷 Coreia do Sul (20+)
-5. 🇧🇷 Brasil (5 unidades confirmadas)
+Mais de 5.500 humanoides em 2025, segundo o prospecto da empresa citado pelo [Global Times](https://www.globaltimes.cn/page/202608/1368573.shtml) (19/08/2026). No 3º trimestre de 2026, a Unitree ficou com 26,1% dos envios globais, segundo a [Counterpoint](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service) (03/12/2026). Não há número público só do G1.
 
 </details>
 
 <details>
-<summary>O G1 pode operar ao ar livre?</summary>
+<summary>Dá para comprar o G1 no Brasil?</summary>
 
-**Sim, com limitações:**
-
-✅ **Pode:**
-- Operar em clima seco
-- Caminhar em superfícies planas (asfalto, concreto)
-- Temperaturas entre 0°C e 40°C
-
-❌ **Não recomendado:**
-- Chuva (não é à prova d'água)
-- Terreno irregular (escadas são OK, trilhas não)
-- Temperaturas extremas (&lt;0°C ou &gt;45°C)
-
-**Versão G1-OR (Outdoor Rated)** será lançada em 2025 com IP54.
+Preço final no Brasil, impostos, frete e homologação na Anatel **não foram pesquisados** para este curso. Veja o módulo [Aquisição e Setup Inicial](./aquisicao-setup) e confirme tudo com uma revenda ou importador antes de comprar.
 
 </details>
 
 ---
 
-**⏱️ Tempo de estudo:** 30-40 minutos
+**⏱️ Tempo de estudo:** 25-35 minutos
 **📊 Nível:** Iniciante
 **✅ Pré-requisitos:** Nenhum (conhecimento básico de Tier 1.0 ajuda)

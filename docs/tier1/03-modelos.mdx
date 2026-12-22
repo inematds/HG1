@@ -1,10 +1,10 @@
 ---
 id: modelos
 title: 🤖 Principais Modelos de Humanoides
-description: Conheça os robôs humanoides mais importantes do mercado atual
+description: Os humanoides que importam em dezembro de 2026, o que já está à venda e o que ainda é promessa
 tier: 1
 module_number: 3
-estimated_time: 20
+estimated_time: 25
 sidebar_position: 3
 ---
 
@@ -15,330 +15,169 @@ import TabItem from '@theme/TabItem';
 
 <div className="hero-badges">
   <span className="badge badge-tier1">Tier 1 - Módulo 3</span>
-  <span className="badge badge-time">⏱️ 20 minutos</span>
+  <span className="badge badge-time">⏱️ 25 minutos</span>
   <span className="badge badge-level">📊 Fundamentos</span>
 </div>
 
+:::info Atualizado em dezembro de 2026
+Os dados deste módulo vêm de fontes datadas (site do fabricante, comunicados e imprensa), com link e data em cada item. Especificações e preços são os que a **própria empresa** divulga, sem teste independente. O mercado muda rápido: confira a data antes de repetir um número.
+:::
+
 ## 🎯 O que você vai aprender
 
-Neste módulo, você vai conhecer os principais robôs humanoides comerciais e de pesquisa disponíveis hoje, suas características técnicas, aplicações e diferenças fundamentais.
+- Quais humanoides já estão à venda, quais estão em piloto e quais ainda são anúncio
+- As especificações que os fabricantes divulgam, e as que eles não divulgam
+- Por que a China lidera em volume e os EUA em pilotos industriais
+- Quais "cérebros" de IA estão sendo usados nesses robôs
 
 ---
 
-## 🏆 Classificação dos Humanoides
-
-### Por Maturidade Tecnológica
+## 🏆 Classificação por Situação
 
 <Tabs>
-<TabItem value="commercial" label="💼 Comercial" default>
+<TabItem value="venda" label="🛒 À venda" default>
 
-### Humanoides Comercialmente Disponíveis
+### Você pode comprar (com orçamento)
 
-Robôs que você pode comprar hoje (com orçamento adequado):
+| Modelo | Empresa | País | Preço divulgado |
+|--------|---------|------|-------|
+| **Unitree G1** | Unitree | 🇨🇳 China | a partir de US$ 13,5 mil (G1 básico); G1 EDU sob consulta |
+| **Unitree R1** | Unitree | 🇨🇳 China | a partir de US$ 4.900 |
+| **Unitree H2** | Unitree | 🇨🇳 China | vitrine da loja: US$ 29.900 |
+| **UBTech Walker S2** | UBTech | 🇨🇳 China | sob consulta |
 
-| Modelo | Empresa | País | Preço | Status |
-|--------|---------|------|-------|--------|
-| **Unitree H1** | Unitree Robotics | 🇨🇳 China | $90,000 | ✅ Vendendo |
-| **Unitree G1** | Unitree Robotics | 🇨🇳 China | $16,000 | ✅ Vendendo |
-| **NAO** | SoftBank Robotics | 🇫🇷 França | $9,000 | ✅ Vendendo |
-| **Pepper** | SoftBank Robotics | 🇫🇷 França | $20,000 | ⚠️ Descontinuado |
-| **Digit** | Agility Robotics | 🇺🇸 EUA | ~$250,000 | ✅ Piloto |
-
-</TabItem>
-
-<TabItem value="prototype" label="🔬 Protótipo">
-
-### Em Desenvolvimento Avançado
-
-Robôs que estão quase prontos para o mercado:
-
-| Modelo | Empresa | Foco | Lançamento Previsto |
-|--------|---------|------|---------------------|
-| **Optimus Gen 3** | Tesla | Manufatura | 2025-2026 |
-| **Figure 02** | Figure AI | Industrial | 2025 |
-| **Phoenix Gen 7** | Sanctuary AI | Tarefas gerais | 2025 |
-| **Apollo** | Apptronik | Logística | 2025 |
-| **Beomni 2.0** | Beyond Imagination | Serviços | 2025 |
+Fontes: [Unitree G1](https://www.unitree.com/g1), [Unitree R1](https://www.unitree.com/R1), [loja da Unitree](https://shop.unitree.com/products/unitree-g1), [Walker S2](https://www.ubtrobot.com/en/humanoid/products/WalkerS2), acesso em 22/12/2026.
 
 </TabItem>
 
-<TabItem value="research" label="🎓 Pesquisa">
+<TabItem value="piloto" label="🏭 Em piloto">
 
-### Plataformas de Pesquisa
+### Trabalhando em clientes, sem venda aberta
 
-Robôs usados principalmente em universidades:
+| Modelo | Empresa | Onde aparece |
+|--------|---------|------|
+| **Figure 03** | Figure (EUA) | BMW Spartanburg, Catalyst Brands |
+| **Atlas elétrico** | Boston Dynamics / Hyundai (EUA/Coreia) | fábricas Hyundai, Google DeepMind |
+| **Digit 4** | Agility (EUA) | GXO, Schaeffler, Amazon, Toyota Canadá |
+| **Apollo 2** | Apptronik (EUA) | pilotos e coleta de dados |
+| **Optimus V3** | Tesla (EUA) | só fábricas da própria Tesla |
 
-| Modelo | Instituição | Ano | Contribuição |
-|--------|-------------|-----|--------------|
-| **ATLAS** | Boston Dynamics/DARPA | 2013 | Locomoção dinâmica |
-| **iCub** | IIT (Itália) | 2004 | Cognição infantil |
-| **TALOS** | PAL Robotics | 2017 | Manipulação + locomoção |
-| **Cassie** | Agility Robotics | 2017 | Locomoção bípede |
-| **Walker X** | UBTECH | 2021 | Serviços domésticos |
+</TabItem>
+
+<TabItem value="anuncio" label="📣 Anunciados">
+
+### Prometidos, ainda não entregues
+
+| Modelo | Empresa | Promessa |
+|--------|---------|------|
+| **Digit 5** | Agility | acesso antecipado no 1º semestre de 2027 |
+| **NEO** | 1X | pré-venda; entregas nos EUA a partir de 2026 |
+| **IRON** | Xpeng (China) | produção em massa e venda em 2027 |
+| **Optimus para clientes** | Tesla | por volta do fim de 2027 |
 
 </TabItem>
 </Tabs>
 
 ---
 
-## 🔍 Análise Detalhada dos Principais Modelos
+## 🔍 Os Principais Modelos, um a um
 
-### 1️⃣ Unitree H1
-
-<div className="robot-card featured">
-
-#### 🏅 **O Mais Acessível de Alta Performance**
-
-**Fabricante:** Unitree Robotics (China) - Conhecida pelos robôs quadrúpedes Go1/Go2
-**Lançamento:** Setembro 2023
-**Preço:** $90,000 USD
-
-**Especificações Técnicas:**
-- **Altura:** 180 cm (humano adulto médio)
-- **Peso:** 47 kg (leve!)
-- **Graus de Liberdade:** 21 (sem mãos) / 31 (com mãos)
-- **Velocidade:** 5.4 km/h caminhando, 3.3 m/s correndo (teste)
-- **Payload:** 15 kg
-- **Autonomia:** 2+ horas
-
-**Atuadores:**
-- Quasi-direct drive (torque alto, baixa latência)
-- Torque máximo: 360 N·m (quadril)
-- Controle de torque em tempo real
-
-**Sensores:**
-- 1x câmera RealSense D435i (profundidade)
-- 1x LIDAR 3D
-- IMU de 6 eixos
-- Encoders de alta resolução
-
-**Computação:**
-- NVIDIA Jetson Orin (opcional)
-- Processador ARM integrado
-
-**Software:**
-- SDK em Python/C++
-- ROS2 nativo
-- Simulador Gazebo/Isaac Sim
-- Código de controle parcialmente aberto
-
-</div>
-
-**Aplicações Típicas:**
-- ✅ Pesquisa em universidades
-- ✅ Desenvolvimento de algoritmos de locomoção
-- ✅ Validação de IA embodied
-- ⚠️ Não tem mãos robustas (ainda)
-
-:::tip Por que H1 é Popular?
-É o primeiro humanoide de **qualidade profissional** a custo acessível. Antes, robôs similares custavam $500k+. A Unitree democratizou o acesso!
-:::
-
----
-
-### 2️⃣ Unitree G1
-
-<div className="robot-card">
-
-#### 💰 **O Mais Barato do Mercado**
-
-**Fabricante:** Unitree Robotics
-**Lançamento:** Maio 2024
-**Preço:** $16,000 USD (versão básica)
-
-**Especificações:**
-- **Altura:** 127 cm (compacto)
-- **Peso:** 35 kg
-- **DoF:** 23-43 (dependendo da configuração de mãos)
-- **Velocidade:** 2 m/s
-- **Payload:** 2 kg
-- **Dobrável:** Cabe em mochila!
-
-**Diferenciais:**
-- **Mãos dextras:** 5 dedos, 3 juntas por dedo
-- **Design modular:** Adicione sensores conforme necessidade
-- **Portabilidade:** Pode ser transportado facilmente
-
-</div>
-
-**Para quem é:**
-- 🎓 Estudantes e laboratórios com orçamento limitado
-- 🏠 Entusiastas de robótica
-- 🧪 Prototipagem rápida de aplicações
-
-:::info G1 vs H1
-- **G1**: Menor, mais barato, mãos melhores, menos potente
-- **H1**: Maior, profissional, mais rápido, sem mãos dextras
-:::
-
----
-
-### 3️⃣ Tesla Optimus (Gen 3)
+### 1️⃣ Tesla Optimus V3
 
 <div className="robot-card featured">
 
-#### ⚡ **O Mais Avançado em IA**
-
-**Fabricante:** Tesla (EUA)
-**Lançamento:** Protótipos internos (2024), comercial previsto 2026
-**Preço:** Meta < $30,000 (produção em massa)
-
-**Especificações (Gen 3 - 2024):**
-- **Altura:** 173 cm
-- **Peso:** 56 kg
-- **DoF:** 28 total
-- **Mãos:** 11 DoF cada (22 total)
-- **Velocidade:** 8 km/h (esperado)
-- **Autonomia:** 8+ horas (bateria de carro elétrico)
-
-**Tecnologia Única:**
-- **Atuadores Tesla-designed:** Torque density altíssimo
-- **IA integrada:** Mesmo chip FSD (Full Self-Driving) dos carros
-- **Visão pura:** Sem LIDAR, apenas câmeras (como carros Tesla)
-- **Aprendizado imitativo:** Aprende observando humanos
-
-**Pipeline de Desenvolvimento:**
-```
-Captura de movimento humano (fábrica Tesla)
-    ↓
-Treinamento em simulador (milhões de iterações)
-    ↓
-Transferência para robô real
-    ↓
-Refinamento em ambiente real
-```
+- **Situação:** a Tesla anunciou a produção em Fremont e chama os primeiros de robôs "de qualidade de produção" ([Tesla, 21/10/2026](https://ir.tesla.com/_flysystem/s3/sec/000162828026066738/tsla-20261021-gen.pdf)).
+- **Rampa lenta:** Musk chamou de "produção inicial" e promete chegar a 20 mil por semana até o fim de 2027 ([TechCrunch, 21/10/2026](https://techcrunch.com/2026/10/21/tesla-stars-optimus-robot-production-in-california-as-profit-falls-43/)). É meta, não resultado.
+- **Uso real:** segundo o The Information, citado pela Electrek, eram várias centenas por semana em agosto, a maioria para teste, treino e coleta de dados. Nas fábricas, fazem tarefas específicas em áreas supervisionadas ([Electrek, 25/09/2026](https://electrek.co/2026/09/25/tesla-optimus-production-ramp-hands-ai-generalization-problems/)).
+- **Clientes externos:** só por volta do fim de 2027. Mãos, durabilidade e IA ainda precisam melhorar ([Electrek, 22/10/2026](https://electrek.co/2026/10/22/tesla-optimus-delivery-late-2027-hands-ai-problems/)).
+- **Especificações:** a Tesla não divulgou altura, peso, graus de liberdade nem bateria do V3. Números que circulam são de gerações anteriores.
 
 </div>
 
-**Status Atual:**
-- ✅ Trabalhando em fábricas Tesla (tarefas específicas)
-- ⏳ Manipulação de objetos variados (em progresso)
-- ⏳ Navegação em ambientes complexos (em progresso)
-- ❌ Não comercializado ainda
-
-**Visão de Elon Musk:**
-> "Optimus será eventualmente mais valioso que os carros. Um robô humanóide de propósito geral a $20k poderia revolucionar a economia."
-
----
-
-### 4️⃣ Figure 01 / Figure 02
+### 2️⃣ Figure 03
 
 <div className="robot-card">
 
-#### 🏭 **O Especialista Industrial**
-
-**Fabricante:** Figure AI (EUA) - Fundada por veteranos do Google/Tesla
-**Investidores:** Microsoft, OpenAI, NVIDIA, Jeff Bezos
-**Lançamento:** Figure 01 (2023), Figure 02 (2024)
-
-**Especificações Figure 02:**
-- **Altura:** 168 cm
-- **Peso:** 70 kg (robusto)
-- **DoF:** 16 (corpo) + 16 (mãos) = 32
-- **Payload:** 20 kg
-- **Velocidade:** 1.2 m/s
-- **Autonomia:** 5 horas
-
-**Integração OpenAI:**
-- GPT-4 integrado para linguagem natural
-- "Figure, pegue aquela caixa azul" → robô executa
-- Raciocínio visual + linguístico
-
-**Foco de Aplicação:**
-- **Armazéns:** Picking and placing
-- **Manufatura:** Tarefas repetitivas
-- **Logística:** Movimentação de carga
+- **O que é:** redesenho para casa e produção em massa, com capa de tecido lavável, espuma, carregamento sem fio pelos pés e 9% menos massa que o Figure 02 ([Figure, 09/10/2025](https://www.figure.ai/news/introducing-figure-03)).
+- **Fábrica:** a fábrica BotQ demonstrou ciclo de um robô por hora, segundo a empresa ([Figure, 29/04/2026](https://www.figure.ai/news/ramping-figure-03-production)).
+- **Clientes:** chegou à BMW Spartanburg para sequenciamento logístico ([Figure, 30/06/2026](https://www.figure.ai/news/f-03-at-bmw)); acordo com a Catalyst Brands, começando em Reno ([Figure, 26/05/2026](https://www.figure.ai/news/figure-signs-agreement-with-catalyst-brands)).
+- **Fim do Figure 02:** a frota antiga foi desativada ([Figure, 30/09/2026](https://www.figure.ai/news/f-02-decommission)).
 
 </div>
 
-**Parceria com BMW:**
-- Piloto em fábrica da BMW (2024)
-- Tarefas: Inserir componentes, inspecionar peças
-- Meta: 1000 robôs até 2026
+### 3️⃣ Boston Dynamics Atlas (elétrico)
 
-:::tip Estratégia da Figure
-Enquanto Tesla foca em volume e custo baixo, a Figure foca em **robustez e confiabilidade para ambientes industriais**. Preço estimado: $150k-250k.
+<div className="robot-card featured">
+
+- **Produto:** apresentado na CES, com fabricação em Boston. Toda a frota de 2026 vai para a Hyundai e o Google DeepMind; outros clientes no início de 2027, segundo a empresa ([Boston Dynamics, 05/01/2026](https://bostondynamics.com/blog/boston-dynamics-unveils-new-atlas-robot-to-revolutionize-industry/)).
+- **Teste real:** em uma semana na fábrica da Hyundai, completou 98% das sequências de peças, com intervenção humana em 9,5% delas, cerca de uma a cada 20 minutos (números da empresa, [16/12/2026](https://bostondynamics.com/blog/actions-and-agents-for-long-horizon-work)).
+- **Plano:** o grupo Hyundai planeja 25 mil Atlas nas fábricas Hyundai e Kia nos próximos anos ([Boston Dynamics, 21/09/2026](https://bostondynamics.com/news/boston-dynamics-opens-robotics-metaplant-application-center-to-train-humanoid-robots-for-manufacturing-tasks/)) e uso em produção na Geórgia a partir de 2028 ([CNBC, 06/01/2026](https://www.cnbc.com/2026/01/06/hyundai-motor-group-plans-to-deploy-humanoid-robots-at-us-factory-from-2028.html)). São planos.
+
+</div>
+
+### 4️⃣ Agility Digit 4 e Digit 5
+
+<div className="robot-card">
+
+- **Digit 4, em uso:** mais de 65 mil horas em clientes como GXO, Schaeffler, Amazon e Toyota Canadá. Na GXO, passou de 100 mil caixas, com cerca de 98% de acerto (números da Agility, [15/09/2026](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale)).
+- **Digit 5, anunciado:** feito para trabalhar perto de pessoas, levanta 22,7 kg repetidamente e troca de ferramenta. Acesso antecipado no 1º semestre de 2027 e disponibilidade geral no fim de 2027 (promessa, mesma fonte).
+- **Modelo de negócio:** robô como serviço (RaaS), em que o cliente paga pelo uso em vez de comprar, como no contrato com a Toyota Canadá ([Agility, 19/02/2026](https://www.agilityrobotics.com/content/agility-robotics-announces-commercial-agreement-with-toyota-motor-manufacturing-canada)).
+
+</div>
+
+### 5️⃣ Apptronik Apollo 2
+
+<div className="robot-card">
+
+- Versões com pernas ou com base de rodas e baterias trocáveis para operação contínua, que a empresa chama de "7x22" ([Apptronik, acesso 22/12/2026](https://apptronik.com/apollo/apollo-2)).
+- Captou mais de US$ 935 milhões para escalar produção e pilotos com Mercedes-Benz, GXO e Jabil, e tem parceria com o Google DeepMind ([Apptronik, 11/02/2026](https://apptronik.com/news-collection/apptronik-closes-over-935-million-series-a)).
+
+</div>
+
+### 6️⃣ 1X NEO (doméstico)
+
+<div className="robot-card">
+
+- **Pré-venda:** US$ 20 mil (entrega prioritária) ou US$ 499 por mês, com depósito de US$ 200 ([1X, acesso 22/12/2026](https://www.1x.tech/discover/neo-home-robot)).
+- **Fábrica:** em Hayward, capacidade de até 10 mil por ano. A produção do primeiro ano foi reservada em 5 dias, e a empresa avisou que parte dos clientes só recebe depois de 2026 ([1X, 30/04/2026](https://www.1x.tech/discover/neo-factory)).
+- **Atenção:** não encontramos confirmação de entrega a consumidores até 22/12/2026.
+
+</div>
+
+### 7️⃣ Unitree G1, R1 e H2
+
+<div className="robot-card featured">
+
+- **G1:** a partir de US$ 13,5 mil. O **G1 básico não permite programar**: o SDK (kit de desenvolvimento) só vem no **G1 EDU**, com preço sob consulta ([Unitree, acesso 22/12/2026](https://www.unitree.com/g1)). É o robô usado neste curso.
+- **R1:** a partir de US$ 4.900 ([Unitree, acesso 22/12/2026](https://www.unitree.com/R1)).
+- **H2:** 1,82 m, cerca de 70 kg, 31 graus de liberdade ([Unitree, acesso 22/12/2026](https://www.unitree.com/H2)). Na loja oficial, o preço de vitrine é US$ 29.900 ([loja Unitree, acesso 22/12/2026](https://shop.unitree.com/products/unitree-g1)).
+- **Escala:** mais de 5.500 humanoides enviados em 2025, segundo o prospecto da empresa ([Global Times, 10/08/2026](https://www.globaltimes.cn/page/202608/1367883.shtml)). Abriu capital em Xangai, avaliada em cerca de US$ 9 bilhões ([CNBC, 06/08/2026](https://www.cnbc.com/2026/08/06/chinese-humanoid-robot-maker-unitree-prices-ipo-at-9-billion-valuation.html)).
+
+</div>
+
+:::warning Comprar no Brasil
+Preço no Brasil, impostos de importação e homologação na Anatel **não foram pesquisados** para este curso. Não use o preço em dólar como estimativa do custo final aqui.
 :::
 
----
-
-### 5️⃣ Boston Dynamics Atlas
+### 8️⃣ UBTech Walker S2
 
 <div className="robot-card">
 
-#### 🤸 **O Atleta dos Humanoides**
-
-**Fabricante:** Boston Dynamics (Hyundai) - EUA
-**Lançamento:** 2013 (hidráulico), 2024 (elétrico)
-
-**Versão Hidráulica (2013-2024):**
-- Altura: 150 cm
-- Peso: 89 kg
-- Atuação: Hidráulica de alta pressão
-- **Feitos épicos:** Backflips, parkour, corrida em obstáculos
-
-**Nova Versão Elétrica (2024):**
-- Atuação 100% elétrica
-- Mais leve (~60 kg estimado)
-- Juntas com rotação além de 360° (design bizarro mas eficiente)
-- Foco: Aplicações industriais
-
-**Por que Atlas é Especial:**
-- **Locomoção dinâmica**: Melhor do mundo em equilíbrio/agilidade
-- **Controle em tempo real**: Reage a empurrões, terrenos irregulares
-- **Manipulação**: Levanta objetos pesados enquanto se move
+- Produção em massa e primeiro lote entregue em novembro de 2025; meta de capacidade de 5 mil por ano em 2026 e 10 mil em 2027 ([UBTech via PR Newswire, 17/11/2025](https://www.prnewswire.com/news-releases/ubtech-humanoid-robot-walker-s2-begins-mass-production-and-delivery-with-orders-exceeding-800-million-yuan-302616924.html)).
+- No 1º semestre de 2026, a UBTech vendeu 921 humanoides de tamanho real, somando toda a linha ([relatório intermediário da UBTech, 2026](https://owebsite-cdn.ubtrobot.com/resources/file/2026/09/25/852659715698757.pdf)).
+- A Airbus comprou o Walker S2 para testar na fabricação de aviões ([SCMP, 19/01/2026](https://www.scmp.com/tech/tech-trends/article/3340379/chinas-ubtech-partners-airbus-bring-humanoid-robots-aviation-manufacturing)).
 
 </div>
 
-**Status Comercial:**
-- ❌ Nunca foi vendido (apenas pesquisa)
-- 🔄 Nova versão elétrica: possível comercialização futura
-- 🎯 Foco em tarefas de alta complexidade (construção, resgate)
-
-**Vídeos Icônicos:**
-- Parkour (2018): https://youtu.be/LikxFZZO2sk
-- Dançando (2020): https://youtu.be/fn3KWM1kuAw
-- Nova versão (2024): https://youtu.be/29ECwExc-_M
-
----
-
-### 6️⃣ Sanctuary Phoenix (Gen 7)
+### 9️⃣ Fourier GR-3, Xpeng IRON e AgiBot
 
 <div className="robot-card">
 
-#### 🧠 **O Generalista com IA**
-
-**Fabricante:** Sanctuary AI (Canadá)
-**Lançamento:** Gen 7 (2024)
-**Investidores:** Microsoft, OpenAI, Accenture
-
-**Especificações:**
-- **Altura:** 170 cm
-- **Peso:** 70 kg
-- **Mãos:** 20 DoF cada (mais dextras do mercado)
-- **Velocidade:** 4.8 km/h
-- **Autonomia:** 4 horas
-
-**Tecnologia Carbon AI:**
-- Sistema de IA proprietário
-- Aprende novas tarefas em horas (não semanas)
-- Integração com LLMs (GPT/Claude)
-- Controle telepresença opcional
-
-**Aplicação Piloto:**
-- **Canadian Tire** (rede de lojas)
-- Tarefas: Reposição de estoque, etiquetagem
-- Resultados: 95% de acurácia em tarefas repetitivas
+- **Fourier GR-3:** humanoide de companhia e cuidado ([TechNode, 07/08/2025](https://technode.com/2025/08/07/fourier-intelligence-unveils-the-care-bot-gr-3-its-first-full-sized-companion-humanoid-robot/)).
+- **Xpeng IRON:** linha de produção inaugurada em Guangzhou; 76 graus de liberdade, 21 em cada mão ([Xpeng, 08/09/2026](https://www.xpeng.com/news/01a080371029a057bc8e8a02a2c6012b)). Preço previsto acima de 300 mil yuans, com produção em massa agora citada para janeiro de 2027 ([Electrek, 05/12/2026](https://electrek.co/2026/12/05/xpeng-puts-a-bullish-price-on-its-consumer-humanoid-robots/)). Trate como "ainda não está em produção em massa".
+- **AgiBot:** chegou ao 10.000º humanoide produzido ([AgiBot, 30/03/2026](https://www.agibot.com/article/231/detail/53.html)) e foi a líder em envios no 1º semestre de 2026, com cerca de 9.700 ([Counterpoint, 19/08/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-soar-nearly-300-percent-yoy-in-h1-2026)).
 
 </div>
-
-**Filosofia:**
-> "Criar a primeira inteligência geral em forma humanoide" - Geordie Rose, CEO
-
-**Diferenciais:**
-- Foco em **tarefas gerais** (não especializadas)
-- Mãos táteis com sensores de pressão
-- Aprendizado por demonstração
 
 ---
 
@@ -346,141 +185,133 @@ Enquanto Tesla foca em volume e custo baixo, a Figure foca em **robustez e confi
 
 <div className="comparison-table">
 
-| Característica | Unitree H1 | Tesla Optimus | Figure 02 | Atlas (Elétrico) | Sanctuary Phoenix |
-|----------------|-----------|--------------|-----------|------------------|-------------------|
-| **Preço** | $90k | &lt;$30k (meta) | $150k+ | ? | ? |
-| **Disponível?** | ✅ Sim | ❌ Não | ⚠️ Piloto | ❌ Não | ⚠️ Piloto |
-| **Velocidade** | 5.4 km/h | 8 km/h | 4.3 km/h | ? | 4.8 km/h |
-| **Mãos** | ❌ Básicas | ✅ 11 DoF | ✅ 16 DoF | ✅ Sim | ✅✅ 20 DoF |
-| **IA Integrada** | ⚠️ SDK | ✅✅ FSD | ✅ GPT-4 | ⚠️ Básica | ✅ Carbon AI |
-| **Autonomia** | 2h | 8h | 5h | ? | 4h |
-| **Robustez** | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ |
-| **Destreza** | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
-| **Open Source** | ⚠️ Parcial | ❌ Não | ❌ Não | ❌ Não | ❌ Não |
+| Modelo | Altura | Peso | Graus de liberdade | Bateria | Carga | Preço | Situação em 22/12/2026 |
+|---|---|---|---|---|---|---|---|
+| Optimus V3 | não divulgado | não divulgado | não divulgado | não divulgado | não divulgado | não divulgado | produção inicial, uso interno |
+| Figure 03 | 1,73 m | 61 kg | não divulgado | 5 h | 20 kg | não divulgado | pilotos comerciais |
+| Atlas (produto) | 1,9 m | 90 kg | 56 | troca a própria bateria | 50 kg por instantes / 30 kg contínuo | não divulgado | frota inicial |
+| Digit 5 | 1,81 m | 129 kg | não divulgado | 90 min, recarga em 9 min | 22,7 kg | não divulgado | anunciado (2027) |
+| Apollo 2 | não divulgado | não divulgado | não divulgado | trocável | não divulgado | não divulgado | pilotos, coleta de dados |
+| NEO | não divulgado | 29,9 kg | ver nota | 842 Wh, 4 h | levanta 68 kg, carrega 25 kg | US$ 20 mil ou US$ 499/mês | pré-venda |
+| G1 / G1 EDU | 1,32 m | cerca de 35 kg | 23 / 23 a 43 | cerca de 2 h | braço: cerca de 2 kg / 3 kg | US$ 13,5 mil / sob consulta | à venda |
+| R1 | 1,23 m | 27 a 29 kg | 20 a 26, até 40 | não divulgado | não divulgado | a partir de US$ 4.900 | à venda |
+| H2 | 1,82 m | cerca de 70 kg | 31 | não divulgado | braço: pico de cerca de 15 kg | vitrine US$ 29.900 | à venda |
+| Walker S2 | não divulgado | não divulgado | não divulgado | troca sozinho a bateria | 15 kg | sob consulta | entrega industrial |
+| GR-3 | 1,65 m | 71 kg | 55 | não divulgado | não divulgado | não divulgado | lançado |
+| IRON | não divulgado | não divulgado | 76 (21 por mão) | não divulgado | não divulgado | previsto acima de 300 mil yuans | pré-produção |
 
 </div>
 
----
+"Não divulgado" quer dizer que o dado não apareceu nas fontes consultadas em 22/12/2026. Fontes da tabela, todas do próprio fabricante salvo indicação: [Figure](https://www.figure.ai/figure), [Atlas](https://bostondynamics.com/products/atlas/), [Digit 5](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale) (15/09/2026), [NEO](https://www.1x.tech/neo), [G1](https://www.unitree.com/g1), [R1](https://www.unitree.com/R1), [H2](https://www.unitree.com/H2), [Walker S2](https://www.ubtrobot.com/en/humanoid/products/WalkerS2), [GR-3](https://technode.com/2025/08/07/fourier-intelligence-unveils-the-care-bot-gr-3-its-first-full-sized-companion-humanoid-robot/) (TechNode, 07/08/2025), [IRON](https://www.xpeng.com/news/01a080371029a057bc8e8a02a2c6012b) (08/09/2026) e [preço do IRON](https://electrek.co/2026/12/05/xpeng-puts-a-bullish-price-on-its-consumer-humanoid-robots/) (Electrek, 05/12/2026).
 
-## 🌍 Modelos por Região
-
-### 🇨🇳 China: Volume e Custo
-
-**Estratégia:** Democratizar acesso com preços agressivos
-
-- **Unitree**: H1 ($90k), G1 ($16k)
-- **UBTECH**: Walker S ($35k comercial)
-- **Fourier Intelligence**: GR-1 ($150k)
-- **AGIBOT**: Raise-A1 ($30k previsto)
-
-**Vantagem:** Cadeia de suprimentos eficiente (mesma de drones/EVs)
-
-### 🇺🇸 EUA: IA e Aplicação
-
-**Estratégia:** IA avançada para tarefas complexas
-
-- **Tesla**: Optimus (manufatura)
-- **Figure AI**: Figure 02 (industrial)
-- **Agility Robotics**: Digit (logística)
-- **Apptronik**: Apollo (geral)
-
-**Vantagem:** Liderança em IA (OpenAI, Google, Anthropic)
-
-### 🇪🇺 Europa: Pesquisa e Serviços
-
-**Estratégia:** Robôs sociais e cognitivos
-
-- **PAL Robotics** (Espanha): TALOS
-- **SoftBank Robotics** (França): NAO, Pepper
-- **IIT** (Itália): iCub
-
-**Vantagem:** Tradição em pesquisa de HRI (Human-Robot Interaction)
+Nota do NEO: a página lista as juntas por parte do corpo (mãos 22 x 2, braços 7 x 2, pescoço 3, coluna 2, pernas 6 x 2), mas não dá um total oficial.
 
 ---
 
-## 🎯 Qual Modelo Escolher?
+## 🌍 China x EUA
+
+<div className="feature-grid">
+
+<div className="feature-card">
+<div className="feature-icon">🇨🇳</div>
+<h3>China: volume</h3>
+<p>No 3º trimestre de 2026, os cinco maiores em envios eram chineses e somavam 85%: AgiBot 28,8%, Unitree 26,1%, UBTech 19,8%, Booster 5,3% e Galbot 5,0% (<a href="https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service" target="_blank">Counterpoint, 03/12/2026</a>).</p>
+</div>
+
+<div className="feature-card">
+<div className="feature-icon">🇺🇸</div>
+<h3>EUA: pilotos e fábricas próprias</h3>
+<p>Tesla em rampa sem venda externa, Figure com um robô por hora na BotQ e 1X com capacidade de até 10 mil por ano. Não há um total confiável de unidades dos EUA.</p>
+</div>
+
+</div>
+
+No ano de 2026 até setembro foram mais de 38 mil humanoides enviados no mundo ([Counterpoint, 03/12/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service)).
+
+Duas regras novas mexem com esse comércio:
+- **EUA:** desde 28/07/2026, modelos **novos** de robôs móveis fabricados fora do país não recebem autorização da FCC. Modelos já autorizados continuam à venda ([FCC, 28/07/2026](https://docs.fcc.gov/public/attachments/DOC-423682A1.pdf)).
+- **China:** a partir de 29/12/2026, exportar humanoides grandes e potentes exige licença ([CNBC, 01/12/2026](https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html)). O efeito sobre o G1 e sobre compras do Brasil não foi confirmado.
+
+---
+
+## 🧠 Os "Cérebros": Modelos de IA para Robôs
+
+Um **VLA** (modelo de visão, linguagem e ação) recebe a imagem das câmeras e uma instrução em texto, e devolve os movimentos do robô.
+
+| Modelo | Empresa | O que vale saber |
+|---|---|---|
+| **GR00T N1.7** | NVIDIA | aberto e liberado para uso comercial ([GitHub, acesso 22/12/2026](https://github.com/NVIDIA/Isaac-GR00T)) |
+| **Helix 02** | Figure | controla o corpo inteiro, do planejamento ao equilíbrio ([Figure, 27/01/2026](https://www.figure.ai/news/helix-02)) |
+| **Gemini Robotics 2** | Google DeepMind | corpo inteiro, destreza e versão que roda dentro do robô ([DeepMind, 30/07/2026](https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/)) |
+| **π0.7** | Physical Intelligence | segue instruções em linguagem; a empresa comparou só com modelos próprios ([TechCrunch, 16/04/2026](https://techcrunch.com/2026/04/16/physical-intelligence-a-hot-robotics-startup-says-its-new-robot-brain-can-figure-out-tasks-it-was-never-taught/)) |
+| **UnifoLM-WLA-1.0** | Unitree | modelo de 6 bilhões de parâmetros, com modelos e dados abertos ([GitHub, 2026](https://github.com/unitreerobotics/unifolm-wla)) |
+
+A Tesla não publicou nome nem descrição técnica de um modelo próprio para o Optimus ([Tesla, 21/10/2026](https://ir.tesla.com/_flysystem/s3/sec/000162828026066738/tsla-20261021-gen.pdf)).
+
+---
+
+## 🎯 Qual Modelo Faz Sentido?
 
 <Tabs>
 <TabItem value="student" label="🎓 Sou Estudante" default>
 
-### Para Aprendizado e Pesquisa
+### Para aprender
 
-**Recomendação: Unitree G1 ($16k)**
-
-**Por quê?**
-- ✅ Mais barato
-- ✅ SDK completo
-- ✅ Comunidade ativa
-- ✅ ROS2 nativo
-- ✅ Simuladores disponíveis
-
-**Alternativa:** NAO ($9k) se foco for HRI/educação
+**Comece pela simulação**, que é grátis. Se for comprar:
+- **Unitree G1 EDU**, porque é ele que tem SDK. O G1 básico, de US$ 13,5 mil, **não permite programar**.
+- O preço do EDU é sob consulta, e o custo no Brasil (impostos, Anatel) não foi levantado.
 
 </TabItem>
 
 <TabItem value="industry" label="🏭 Empresa Industrial">
 
-### Para Aplicação Comercial
+### Para aplicação comercial
 
-**Recomendação: Figure 02 ou Digit**
-
-**Por quê?**
-- ✅ Suporte técnico profissional
-- ✅ Foco em ROI (retorno sobre investimento)
-- ✅ Casos de uso comprovados
-- ✅ Roadmap claro
-
-**Em 2025:** Considerar Tesla Optimus se lançar
+- Quase nada está à venda aberta: Figure, Atlas, Digit e Apollo entram por **pilotos** e contratos.
+- O modelo comum é **robô como serviço** (RaaS), como a Agility faz com a Toyota.
+- Peça números do seu tipo de tarefa. Os resultados públicos são do próprio fabricante.
 
 </TabItem>
 
 <TabItem value="research" label="🔬 Laboratório de Pesquisa">
 
-### Para Pesquisa Avançada
+### Para pesquisa
 
-**Recomendação: Unitree H1**
-
-**Por quê?**
-- ✅ Equilíbrio preço/performance
-- ✅ Hardware de qualidade
-- ✅ Flexibilidade de customização
-- ✅ Publicações usando H1 crescendo
-
-**Alternativa:** TALOS se precisar manipulação pesada
+- **G1 EDU**, porque tem SDK e a Unitree mantém repositórios oficiais de software para ele.
+- **H2** para quem precisa de tamanho de adulto (1,82 m).
+- Os modelos de IA abertos (GR00T, UnifoLM) rodam no G1 e em outros robôs.
 
 </TabItem>
 </Tabs>
 
 ---
 
-## 🔮 Tendências 2024-2025
-
-### O que Esperar
+## 🔮 Panorama em Dezembro de 2026
 
 <div className="feature-grid">
 
 <div className="feature-card">
-<div className="feature-icon">📉</div>
-<h3>Queda de Preços</h3>
-<p>Modelos básicos chegarão a $10k com competição chinesa. Modelos profissionais: $50k-100k.</p>
-</div>
-
-<div className="feature-card">
-<div className="feature-icon">🧠</div>
-<h3>IA como Commodity</h3>
-<p>Todos terão GPT/Claude integrado. Diferencial será hardware e dados de treinamento.</p>
+<div className="feature-icon">📦</div>
+<h3>Mais robôs, pouco trabalho pesado</h3>
+<p>No 1º semestre de 2026, entretenimento, pesquisa e coleta de dados passavam de 60% dos envios; manufatura era 13% e logística 5% (<a href="https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-soar-nearly-300-percent-yoy-in-h1-2026" target="_blank">Counterpoint, 19/08/2026</a>).</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🏭</div>
-<h3>Primeiras Frotas</h3>
-<p>Armazéns da Amazon, fábricas da Tesla/BMW terão 100+ humanoides trabalhando.</p>
+<h3>Primeiros resultados de fábrica</h3>
+<p>Atlas na Hyundai e Digit na GXO já têm números publicados, mas são números das próprias empresas.</p>
 </div>
 
 <div className="feature-card">
-<div className="feature-icon">🌐</div>
-<h3>Padrões Abertos</h3>
-<p>APIs padronizadas (tipo ROS-H para humanoides) facilitarão desenvolvimento cross-platform.</p>
+<div className="feature-icon">🗓️</div>
+<h3>2027 é o ano das promessas</h3>
+<p>Digit 5, Optimus para clientes, IRON e novos clientes do Atlas estão todos prometidos para 2027.</p>
+</div>
+
+<div className="feature-card">
+<div className="feature-icon">🛂</div>
+<h3>Fronteiras mais fechadas</h3>
+<p>FCC nos EUA e controle de exportação na China podem mudar o que se consegue comprar e de onde.</p>
 </div>
 
 </div>
@@ -489,20 +320,14 @@ Enquanto Tesla foca em volume e custo baixo, a Figure foca em **robustez e confi
 
 ## 📚 Recursos para Aprofundar
 
-### Vídeos Comparativos
-- [All Humanoid Robots 2024 Comparison](https://youtu.be/...)
-- [Tesla Optimus vs Figure 01 Analysis](https://youtu.be/...)
-- [Unitree H1 Full Review](https://youtu.be/...)
+### Páginas oficiais dos fabricantes
+- [Unitree G1](https://www.unitree.com/g1)
+- [Figure 03](https://www.figure.ai/figure)
+- [Boston Dynamics Atlas](https://bostondynamics.com/products/atlas/)
+- [Agility Digit 5](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale)
 
-### Especificações Técnicas Oficiais
-- [Unitree H1 Datasheet](https://www.unitree.com/h1)
-- [Figure AI Technical Specs](https://www.figure.ai/specifications)
-- [Boston Dynamics Atlas](https://www.bostondynamics.com/atlas)
-
-### Comunidades
-- r/humanoidrobots (Reddit)
-- Unitree Discord
-- ROS Humanoid Working Group
+### Dados de mercado
+- [Counterpoint: envios no 3º trimestre de 2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service)
 
 ---
 
@@ -521,10 +346,10 @@ Agora que você conhece os modelos, vamos entender **como eles percebem o mundo*
 <div className="module-footer">
   <div className="footer-section">
     <h4>🎯 Teste Rápido</h4>
-    <p>Qual humanoide você compraria com $100k para pesquisa em locomoção?</p>
+    <p>Você quer escrever seus próprios programas para um Unitree G1. Qual versão precisa comprar?</p>
     <details>
-      <summary>Ver Resposta Sugerida</summary>
-      <p><strong>Unitree H1</strong> - Melhor custo-benefício, atuadores quasi-direct drive excelentes para pesquisa em controle, SDK aberto.</p>
+      <summary>Ver Resposta</summary>
+      <p><strong>G1 EDU.</strong> O G1 básico (a partir de US$ 13,5 mil) não permite desenvolvimento próprio; o SDK só vem no EDU, cujo preço é sob consulta.</p>
     </details>
   </div>
 </div>

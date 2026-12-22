@@ -1,7 +1,7 @@
 ---
 id: aplicacoes
 title: 🏭 Aplicações Práticas
-description: Onde e como robôs humanoides estão sendo usados no mundo real hoje
+description: Onde humanoides trabalham de verdade em dezembro de 2026, com fonte e data de cada caso
 tier: 1
 module_number: 9
 estimated_time: 16
@@ -19,519 +19,224 @@ import TabItem from '@theme/TabItem';
   <span className="badge badge-level">📊 Fundamentos</span>
 </div>
 
+:::info Atualizado em dezembro de 2026
+Cada caso deste módulo tem link e data. Quase todos os resultados publicados são da **própria empresa** que fabrica o robô, sem auditoria independente. O mercado muda rápido: confira a data antes de repetir um número.
+:::
+
 ## 🎯 O que você vai aprender
 
-Neste módulo, você vai descobrir onde humanoides estão trabalhando HOJE: fábricas, armazéns, hospitais, hotéis e até no espaço. Vamos ver casos reais com números, empresas e resultados.
+- Onde humanoides estão trabalhando hoje: fábricas, armazéns, parques e, em teste, casas
+- Como separar um piloto de verdade de um anúncio
+- Para onde vai a maior parte dos robôs vendidos (spoiler: não é a fábrica)
+- O que ainda impede o uso em massa
 
 ---
 
-## 🏭 Manufatura e Indústria
+## 🏭 Por que Humanoides em Fábricas?
 
-### Por que Humanoides em Fábricas?
-
-**Problema atual:**
 ```
-Fábricas são projetadas para HUMANOS:
-  - Escadas
-  - Portas
-  - Bancadas a 1m de altura
-  - Ferramentas manuais
+Fábricas e armazéns foram feitos para PESSOAS:
+  - Escadas e portas
+  - Bancadas na altura da mão
+  - Caixas, carrinhos e ferramentas manuais
 
 Robôs industriais tradicionais:
-  - Braços fixos em gaiolas
-  - Não sobem escadas
-  - Precisam refazer layout ($$$)
+  - Braços fixos, muitas vezes atrás de grades
+  - Não andam pelo prédio
+  - Exigem mudar o layout da linha
 
-Solução: Humanoide trabalha no ambiente existente!
+A aposta do humanoide: trabalhar no espaço que já existe.
 ```
+
+É uma aposta, não uma certeza. Em alguns casos abaixo a empresa escolheu versões com rodas em vez de pernas, porque basta andar em piso plano.
 
 ---
 
-### Caso Real: Tesla Gigafactory
+## 📋 Implantações Reais (até dezembro de 2026)
 
-<div className="case-study featured">
+<div className="comparison-table">
 
-#### ⚡ **Tesla Optimus na Produção**
-
-**Status:** Piloto interno (2024)
-**Local:** Gigafactory Texas, Austin
-
-**Tarefas:**
-1. **Picking de baterias** da linha de produção
-2. **Inspeção visual** de peças (com câmeras)
-3. **Transporte** de componentes entre estações
-
-**Números (2024):**
-```
-Robôs em operação: ~20 (piloto)
-Turnos: 24/7 (3 turnos)
-Uptime: 85% (ainda em ajuste)
-Velocidade: 70% de um humano (por enquanto)
-```
-
-**Vantagens observadas:**
-- ✅ Não cansa (trabalha 24h se bateria trocar)
-- ✅ Precisão consistente (não varia ao longo do dia)
-- ✅ Coleta dados (cada ação é logging para ML)
-
-**Desafios:**
-- ⚠️ Manipulação de objetos variados (ainda aprende)
-- ⚠️ Navegação entre humanos (segurança)
-- ⚠️ Manutenção (protótipos quebram)
-
-**Meta da Tesla:**
-- 2025: 100 Optimus na Gigafactory
-- 2026: 1,000+ (produção em massa)
-- Preço alvo: $20-30k (volume)
+| Quem / onde | Robô | Quantidade | Resultado | Fonte |
+|---|---|---|---|---|
+| BMW Spartanburg (EUA), piloto | Figure 02 | não divulgada | contribuiu na montagem de 30 mil carros em 2025; a BMW cita 90 mil componentes e 1.250 horas | [Figure, 30/06/2026](https://www.figure.ai/news/f-03-at-bmw) |
+| BMW Spartanburg, logística | Figure 03 | não divulgada | sequenciamento de peças; sem resultados publicados | [Figure, 30/06/2026](https://www.figure.ai/news/f-03-at-bmw) |
+| BMW Leipzig (Alemanha) | Hexagon AEON | não divulgada | começou tarefas de produção; produção plena prometida até o fim de 2026 | [Hexagon, 15/06/2026](https://robotics.hexagon.com/new-milestone-with-bmw-group-industrial-humanoid-deployment/) |
+| Hyundai, Geórgia (EUA) | Atlas | não divulgada | 98% das sequências completas; intervenção humana em 9,5% | [Boston Dynamics, 16/12/2026](https://bostondynamics.com/blog/actions-and-agents-for-long-horizon-work) |
+| GXO, Geórgia (EUA) | Digit 4 | não divulgada | mais de 100 mil caixas, cerca de 98% de acerto | [Agility, 15/09/2026](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale) |
+| GXO, mais 2 unidades (EUA) | Digit | não divulgada | prometido para 2027 | [Agility, 26/10/2026](https://www.agilityrobotics.com/content/agility-robotics-highlights-commercial-momentum-and-growing-enterprise-demand-for-digit-humanoid-robot) |
+| Toyota Canadá (linha do RAV4) | Digit | 7 | contrato de robô como serviço depois de um ano de piloto | [TechCrunch, 19/02/2026](https://techcrunch.com/2026/02/19/toyota-hires-seven-agility-humanoid-robots-for-canadian-factory/) |
+| AGCO, Kansas (EUA) | Digit | não divulgada | piloto prometido para 2027 | [Agility, 26/10/2026](https://www.agilityrobotics.com/content/agility-robotics-highlights-commercial-momentum-and-growing-enterprise-demand-for-digit-humanoid-robot) |
+| Catalyst Brands, Reno (EUA) | Figure | não divulgada | acordo anunciado, sem resultados | [Figure, 26/05/2026](https://www.figure.ai/news/figure-signs-agreement-with-catalyst-brands) |
+| Schaeffler (Alemanha) | HMND 01 (rodas) | não divulgada | início prometido antes do fim de 2026 | [Humanoid, 13/05/2026](https://thehumanoid.ai/humanoid-secures-landmark-deal-with-schaeffler-to-deploy-thousands-of-humanoid-robots/) |
+| Airbus | Walker S2 | não divulgada | compra para explorar o uso na fabricação de aviões | [SCMP, 19/01/2026](https://www.scmp.com/tech/tech-trends/article/3340379/chinas-ubtech-partners-airbus-bring-humanoid-robots-aviation-manufacturing) |
+| Parques Chimelong (China) | AgiBot | cerca de 1.000 previstos até o fim do ano | serviço e guia ao público | [Counterpoint, 03/12/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service) |
+| Fábricas da Tesla | Optimus | não divulgada | tarefas específicas em áreas supervisionadas | [Electrek, 25/09/2026](https://electrek.co/2026/09/25/tesla-optimus-production-ramp-hands-ai-generalization-problems/) |
+| Casas (teste) | Figure 03 | 30 casas | demonstração de pesquisa, não produto | [Figure, 17/09/2026](https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization) |
+| Casas | NEO | sem entrega confirmada | pré-venda aberta | [1X, 30/04/2026](https://www.1x.tech/discover/neo-factory) |
 
 </div>
 
-**ROI Estimado:**
-```
-Custo humano (EUA):
-  Salário: $40,000/ano
-  Benefícios: $20,000/ano
-  Total: $60,000/ano
-
-Custo Optimus (estimado):
-  Compra: $30,000 (única vez)
-  Manutenção: $5,000/ano
-  Eletricidade: $500/ano
-  Total: $5,500/ano (após 1º ano)
-
-ROI: 6-12 meses de payback
-```
+:::tip Como ler essa tabela
+"Quantidade não divulgada" é a regra, não a exceção. Só a Toyota Canadá tem número público (7 robôs). Quando uma notícia falar em "milhares de robôs", procure se é contrato assinado, robô entregue ou robô trabalhando.
+:::
 
 ---
 
-### Caso Real: BMW + Figure AI
+## 🚗 Manufatura
 
-<div className="case-study">
+<Tabs>
+<TabItem value="hyundai" label="Atlas na Hyundai" default>
 
-#### 🚗 **Figure 02 em Linha de Montagem**
+### Atlas na fábrica da Hyundai (Geórgia, EUA)
 
-**Parceria:** BMW Manufacturing (Spartanburg, SC)
-**Início:** Piloto em Maio 2024
+- A Hyundai inaugurou um centro de treino de robôs dentro da fábrica ([Boston Dynamics, 21/09/2026](https://bostondynamics.com/news/boston-dynamics-opens-robotics-metaplant-application-center-to-train-humanoid-robots-for-manufacturing-tasks/)).
+- Em um teste de uma semana, o Atlas completou 98% das sequências de peças. Um humano precisou intervir em 9,5% delas, cerca de uma vez a cada 20 minutos (números da empresa, [16/12/2026](https://bostondynamics.com/blog/actions-and-agents-for-long-horizon-work)).
+- **Plano:** uso em produção a partir de 2028 e em montagem a partir de 2030 ([CNBC, 06/01/2026](https://www.cnbc.com/2026/01/06/hyundai-motor-group-plans-to-deploy-humanoid-robots-at-us-factory-from-2028.html)).
 
-**Tarefas específicas:**
-1. **Inserir componentes** em chassis
-2. **Aparafusar peças** (torque controlado)
-3. **Inspeção de qualidade** (com visão + GPT-4)
+**O que isso ensina:** uma intervenção a cada 20 minutos já é um resultado publicado, mas ainda exige uma pessoa por perto.
 
-**Integração com GPT-4:**
-```
-Supervisor humano: "Figure, verifique se a porta está alinhada"
+</TabItem>
 
-Figure 02:
-  1. Tira foto da porta
-  2. GPT-4V analisa: "Alinhamento está 2mm deslocado no topo"
-  3. Figure ajusta
-  4. Confirma: "Correção feita, alinhamento OK"
-```
+<TabItem value="bmw" label="Figure na BMW">
 
-**Resultados (6 meses):**
-- ✅ Acurácia: 95% em tarefas repetitivas
-- ✅ Tempo de setup: 2h (vs 2 dias para robô tradicional)
-- ⚠️ Velocidade: 60% de humano (melhorando)
+### Figure na BMW Spartanburg (EUA)
 
-**Próximos passos:**
-- Escalar para 10 robôs até final de 2024
-- 1,000 robôs até 2026 (meta ambiciosa)
+- No piloto com o Figure 02, o robô contribuiu na montagem de 30 mil carros em 2025; a BMW cita 90 mil componentes e 1.250 horas ([Figure, 30/06/2026](https://www.figure.ai/news/f-03-at-bmw)).
+- Depois disso, a frota Figure 02 foi desativada ([Figure, 30/09/2026](https://www.figure.ai/news/f-02-decommission)), e o Figure 03 chegou para sequenciamento logístico, ainda sem resultados publicados.
 
-</div>
+</TabItem>
+
+<TabItem value="outros" label="Tesla, AEON e Airbus">
+
+### Outros casos de fábrica
+
+- **Tesla:** o Optimus faz tarefas específicas em áreas supervisionadas nas fábricas da própria Tesla. A maior parte da produção de agosto foi para teste, treino e coleta de dados, segundo o The Information citado pela Electrek ([25/09/2026](https://electrek.co/2026/09/25/tesla-optimus-production-ramp-hands-ai-generalization-problems/)).
+- **Hexagon AEON na BMW Leipzig:** começou tarefas de produção ([Hexagon, 15/06/2026](https://robotics.hexagon.com/new-milestone-with-bmw-group-industrial-humanoid-deployment/)).
+- **Walker S2 na Airbus:** compra para explorar uso na fabricação de aviões ([SCMP, 19/01/2026](https://www.scmp.com/tech/tech-trends/article/3340379/chinas-ubtech-partners-airbus-bring-humanoid-robots-aviation-manufacturing)).
+
+</TabItem>
+</Tabs>
 
 ---
 
 ## 📦 Logística e Armazéns
 
-### Amazon Warehouse
+O Digit, da Agility, é o humanoide com mais horas de uso relatadas em clientes: mais de 65 mil horas somando GXO, Schaeffler, Amazon e Toyota Canadá (números da Agility, [15/09/2026](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale)).
 
-**Problema:**
-```
-Armazéns da Amazon:
-  - Milhões de SKUs diferentes
-  - Picking é 50% do custo operacional
-  - Rotatividade de funcionários alta (trabalho repetitivo)
-```
+- **GXO:** mais de 100 mil caixas movimentadas, com cerca de 98% de acerto.
+- **Toyota Canadá:** 7 robôs contratados como serviço, depois de um ano de piloto ([TechCrunch, 19/02/2026](https://techcrunch.com/2026/02/19/toyota-hires-seven-agility-humanoid-robots-for-canadian-factory/)).
+- **Pedidos:** mais de US$ 300 milhões em pedidos plurianuais do Digit 5, condicionados a metas. A própria Agility diz que isso não é receita ([15/09/2026](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale)).
 
-**Solução testada: Agility Digit**
+**Robô como serviço (RaaS):** em vez de comprar, o cliente paga pelo uso. Isso reduz o risco para a empresa que está testando.
+
+---
+
+## 🎡 Serviço, Entretenimento e Casa
+
+- **Parques:** os parques Chimelong, na China, devem ter cerca de 1.000 robôs AgiBot até o fim do ano, como guias e atendimento ([Counterpoint, 03/12/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service)). É previsão.
+- **Cuidado e companhia:** o Fourier GR-3 foi lançado como "care-bot" ([TechNode, 07/08/2025](https://technode.com/2025/08/07/fourier-intelligence-unveils-the-care-bot-gr-3-its-first-full-sized-companion-humanoid-robot/)). Não encontramos casos publicados de uso em hospitais ou asilos.
+- **Casa:** o 1X NEO está em pré-venda, sem entrega a consumidores confirmada até 22/12/2026. O Figure 03 foi testado em 30 casas que nunca tinha visto, mas como pesquisa ([Figure, 17/09/2026](https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization)).
+
+---
+
+## 🚀 Um Caso Histórico: Robonaut 2 na ISS
 
 <div className="case-study">
 
-#### 📦 **Digit em Amazon Fulfillment Center**
+**História, não situação atual.**
 
-**Status:** Piloto avançado (2023-2024)
-**Local:** Seattle (e outros centros)
+A NASA, com a GM, levou o Robonaut 2 à Estação Espacial Internacional em 2011. A ideia era simples: as ferramentas da estação foram feitas para mãos humanas, então um robô com mãos parecidas poderia usar as mesmas ferramentas, sem refazer equipamentos. O robô voltou à Terra em 2018.
 
-**Tarefas:**
-1. **Picking** de caixas de prateleiras
-2. **Colocar** em esteiras transportadoras
-3. **Movimentar** pallets vazios
-
-**Especificações Digit:**
-```
-Design: Bípede (pernas) + torso
-Braços: 2x com grippers
-Visão: Câmeras estéreo + LIDAR
-Navegação: Autônoma (SLAM)
-Payload: 16 kg (35 lbs)
-```
-
-**Números:**
-```
-Caixas/hora: 100-120 (humano: 200-250)
-Acurácia: 98% (local correto)
-Quebras: < 0.1% dos itens
-Uptime: 90%
-```
-
-**Desafio principal:** Variedade de caixas
-- Caixa de sapato (leve, rígida) ✅ OK
-- Saco plástico (flexível) ⚠️ Difícil
-- Garrafa de vidro (frágil) ⚠️ Muito cuidado
-
-**Investimento da Amazon:**
-- Comprou Agility Robotics equity (valor não divulgado)
-- Meta: Testar 100+ robôs até 2025
+É o mesmo argumento das fábricas de hoje: adaptar o robô ao ambiente, e não o ambiente ao robô.
 
 </div>
 
 ---
 
-## 🏥 Saúde e Assistência
-
-### Hospitais e Cuidado de Idosos
-
-**Contexto:**
-```
-Japão, 2024:
-  - 29% da população tem 65+ anos
-  - Escassez de enfermeiros
-  - Custo de cuidado: ¥10M ($70k) por ano/pessoa
-```
-
-<Tabs>
-<TabItem value="pepper" label="Pepper (SoftBank)" default>
-
-### Pepper - Recepção e Interação Social
-
-**Onde está:**
-- Hospitais: 200+ no Japão
-- Hotéis: 500+ (check-in)
-- Lojas de varejo: 1,000+
-
-**O que faz:**
-```
-1. Recepção:
-   "Olá, em que posso ajudar?"
-   → Direciona paciente ao setor certo
-
-2. Triagem básica:
-   "Qual seu sintoma principal?"
-   → Coleta informações para enfermeiro
-
-3. Companhia:
-   Conversa com idosos em asilos
-   Joga jogos simples
-   Lembra medicação
-```
-
-**Limitações:**
-- ❌ Não pode mover pacientes (fisicamente fraco)
-- ❌ Rodas (não sobe escadas)
-- ✅ Excelente em interação social
-
-</TabItem>
-
-<TabItem value="romeo" label="Romeo (Aldebaran)">
-
-### Romeo - Assistência Física
-
-**Status:** Protótipo de pesquisa (não comercial ainda)
-**Altura:** 146 cm
-**Peso:** 40 kg
-
-**Capacidades testadas:**
-```
-1. Pegar objetos do chão (medicamentos caídos)
-2. Abrir portas
-3. Trazer comida/água
-4. Dar suporte ao caminhar (braço de apoio)
-```
-
-**Projeto de pesquisa:** 10 anos (2009-2019), agora pausado
-
-</TabItem>
-</Tabs>
-
----
-
-## 🏨 Hospitalidade e Serviços
-
-### Hotéis
-
-<div className="case-study">
-
-#### 🏨 **Henn na Hotel (Japão) - Robôs Humanoides**
-
-**Conceito:** Hotel operado 90% por robôs
-
-**Robôs em uso:**
-- **Recepção:** 3x robôs humanoides (check-in/out)
-- **Carregador de bagagem:** Braço robótico
-- **Limpeza:** Aspiradores autônomos
-
-**Resultado (após 5 anos):**
-```
-Positivo:
-  ✅ Redução de 70% em staff humano
-  ✅ Marketing (hotel ficou famoso)
-  ✅ Custos operacionais -40%
-
-Negativo:
-  ❌ Muitos robôs foram REMOVIDOS em 2019
-  ❌ Motivo: Falhavam frequentemente, frustravam clientes
-  ❌ Exemplo: Robô de quarto não entendia "apague a luz"
-```
-
-**Lição aprendida:**
-- Robôs precisam funcionar 99.9% bem (não 90%)
-- Tarefas simples (check-in) funcionam
-- Tarefas complexas (atendimento personalizado) ainda falham
-
-</div>
-
----
-
-## 🔬 Pesquisa e Exploração
-
-### Espaço - NASA
-
-<div className="case-study">
-
-#### 🚀 **Robonaut 2 (R2) na ISS**
-
-**Missão:** Estação Espacial Internacional (2011-2018)
-**Fabricante:** NASA + GM
-
-**Por que humanoide no espaço:**
-```
-Ferramentas da ISS são feitas para mãos humanas
-  → Robonaut pode usar as mesmas ferramentas
-  → Não precisa redesign de equipamentos
-```
-
-**Tarefas realizadas:**
-1. Limpeza de filtros de ar
-2. Medição de fluxo de ar (com instrumentos)
-3. Teste de manipulação em microgravidade
-
-**Desafio único: Gravidade zero**
-```
-Na Terra:
-  - Pés no chão = estabilidade
-
-No espaço:
-  - Precisa se segurar o tempo todo
-  - Toda ação tem reação oposta (Newton)
-  - Solução: Pernas foram trocadas por "base de escalada"
-```
-
-**Status atual:** Retornou à Terra em 2018 para upgrades
-
-**Próxima geração:** Robonaut 5 (R5 / Valkyrie)
-- Projetado para Marte
-- Pode operar semi-autonomamente (20 min de delay Terra-Marte)
-
-</div>
-
----
-
-## 🎓 Educação e Pesquisa
-
-### Universidades
-
-<div className="comparison-table">
-
-| Universidade | Robô | Foco de Pesquisa |
-|-------------|------|------------------|
-| **MIT** | Atlas (emprestado) | Locomoção dinâmica, parkour |
-| **Stanford** | Cassie | Corrida bípede |
-| **UC Berkeley** | BLUE | Aprendizado por demonstração |
-| **KAIST (Coréia)** | HUBO | Manipulação bípede |
-| **IIT (Itália)** | iCub | Cognição, desenvolvimento |
-
-</div>
-
-**Típica setup acadêmica:**
-```
-Investimento inicial: $100k - $500k
-  - Robô: $90k (Unitree H1)
-  - Computação: $10k (Jetson + GPUs)
-  - Sensores adicionais: $20k
-  - Infraestrutura (motion capture, etc): $50k
-
-Resultado:
-  - 5-10 papers/ano
-  - Formação de 3-5 PhDs
-  - Colaborações industriais
-```
-
----
-
-## 💼 Casos de Uso por Indústria
-
-### Matriz de Viabilidade (2024)
-
-<div className="comparison-table">
-
-| Aplicação | Viabilidade Técnica | Viabilidade Econômica | Timeline |
-|-----------|--------------------|-----------------------|----------|
-| **Manufatura (tarefas simples)** | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | HOJE (pilotos) |
-| **Armazém (picking)** | ⭐⭐⭐ | ⭐⭐⭐ | 2025-2026 |
-| **Limpeza industrial** | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | 2025 |
-| **Segurança/Ronda** | ⭐⭐⭐ | ⭐⭐ | 2026-2027 |
-| **Atendimento ao cliente** | ⭐⭐ | ⭐⭐ | 2027+ |
-| **Cuidado de idosos** | ⭐⭐ | ⭐⭐⭐⭐⭐ | 2028+ |
-| **Construção civil** | ⭐⭐ | ⭐⭐⭐ | 2030+ |
-| **Uso doméstico** | ⭐ | ⭐ | 2030+ (caro) |
-
-</div>
-
----
-
-## 📊 Números do Mercado
-
-### Projeções de Adoção
+## 📊 Para Onde Vão os Robôs Vendidos
 
 ```
-Estimativas de frotas (humanoides trabalhando):
+Envios de humanoides no mundo:
 
-2024: ~500 robôs (pilotos)
-2025: ~5,000 (early adopters - Tesla, BMW, Amazon)
-2026: ~50,000 (produção em escala)
-2030: ~1,000,000 (adoção em massa em manufatura)
-2035: ~10,000,000 (múltiplas indústrias)
+2025:              mais de 18 mil (IDC)
+1º semestre 2026:  22 a 25 mil (Counterpoint e IDC contam diferente)
+2026 até setembro: mais de 38 mil (Counterpoint)
+2026 inteiro:      previsão de mais de 50 mil
 ```
 
-**Mercado total estimado:**
-```
-2024: $500M (P&D + pilotos)
-2030: $50B (manufacturing bots)
-2040: $500B (incluindo doméstico)
-```
+Fontes: [IDC, 23/04/2026](https://www.idc.com/resource-center/blog/humanoid-robotics-commercialization-2026/); [Counterpoint, 19/08/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-soar-nearly-300-percent-yoy-in-h1-2026); [Robotics and Automation News sobre a IDC, 02/10/2026](https://roboticsandautomationnews.com/2026/10/02/idc-data-shows-agibot-led-global-humanoid-robot-shipments-in-h1-2026/105463/); [Counterpoint, 03/12/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service).
+
+:::warning A leitura geral
+A maior parte dos envios ainda vai para **entretenimento, pesquisa e coleta de dados**. No 1º semestre de 2026, essas categorias passavam de 60%; manufatura era 13% e armazém e logística, 5% ([Counterpoint, 19/08/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-soar-nearly-300-percent-yoy-in-h1-2026)). Em 2025, a IDC calculou mais de 85% em apresentações, educação, coleta de dados e guias.
+
+Ou seja: o robô de fábrica é a notícia, mas o robô de palco, de laboratório e de coleta de dados é a maioria.
+:::
+
+**Previsões (não são fatos):**
+- Goldman Sachs: 890 mil humanoides em 2030, segundo reportagem sobre a revisão do banco ([Yahoo Finance, 14/09/2026](https://finance.yahoo.com/technology/ai/articles/goldman-sachs-just-supercharged-humanoid-135551371.html); o relatório original não foi visto).
+- IDC: mais de 510 mil envios em 2030, na estimativa de abril ([IDC, 23/04/2026](https://www.idc.com/resource-center/blog/humanoid-robotics-commercialization-2026/)).
 
 ---
 
 ## 🚧 Barreiras Atuais
 
-### Por que Ainda Não Vemos Humanoides Everywhere?
-
 <Tabs>
 <TabItem value="technical" label="Técnicas" default>
 
-**Desafios técnicos não resolvidos:**
+**O que ainda falta resolver:**
 
-1. **Manipulação de objetos variados**
-   - Caixa rígida ✅ OK
-   - Saco plástico ❌ Difícil
-   - Objeto escorregadio ❌ Muito difícil
-
-2. **Confiabilidade**
-   - Taxa de falha atual: 5-15%
-   - Necessário: < 0.1% (99.9% uptime)
-
-3. **Velocidade**
-   - Robô: 50-70% de humano
-   - Precisa: 100%+ para valer a pena
-
-4. **Autonomia**
-   - Bateria atual: 2-4h
-   - Ideal: 8h+ (turno de trabalho)
+1. **Mãos e objetos variados.** Caixa rígida é fácil; saco plástico, peça escorregadia e objeto frágil são difíceis. Segundo a Electrek, mãos, durabilidade e IA do Optimus ainda precisam melhorar ([Electrek, 22/10/2026](https://electrek.co/2026/10/22/tesla-optimus-delivery-late-2027-hands-ai-problems/)).
+2. **Confiabilidade.** Mesmo o melhor resultado publicado (Atlas na Hyundai) ainda pede uma intervenção humana a cada 20 minutos, em média.
+3. **Bateria.** O Digit 5 anuncia 90 minutos de uso com recarga em 9 minutos; o Figure 03, 5 horas (dados dos fabricantes). Por isso várias empresas apostam em troca de bateria.
+4. **Tarefas novas.** Treinar uma tarefa nova ainda exige demonstrações e ajuste, mesmo com os modelos de IA mais recentes.
 
 </TabItem>
 
 <TabItem value="economic" label="Econômicas">
 
-**Custo ainda alto:**
+**Custo e retorno:**
 
-```
-Humanoide profissional (2024):
-  Hardware: $90k - $250k
-  Software: $50k (customização)
-  Treinamento: $20k
-  Total inicial: $160k - $320k
-
-Break-even vs humano:
-  Se substituir salário $60k/ano
-  → 3-5 anos para ROI
-
-Para ser atrativo:
-  Preço precisa cair para $30-50k
-  → ROI em 1-2 anos
-```
-
-**Escala de produção:**
-- Tesla meta: 1M Optimus/ano → Preço $20k
-- Unitree: 10k/ano → Preço $90k
-- Figure: 5k/ano → Preço $150k+
+- Os preços dos robôs industriais (Figure, Atlas, Digit, Apollo) **não são divulgados**. Por isso não dá para calcular retorno sobre investimento com dados públicos.
+- O caminho mais comum é o **robô como serviço**: o cliente paga pelo uso e testa antes de se comprometer.
+- Para quem quer aprender no Brasil: o Unitree G1 parte de US$ 13,5 mil, mas o **G1 básico não permite programar**; o SDK só vem no G1 EDU, com preço sob consulta ([Unitree, acesso 22/12/2026](https://www.unitree.com/g1)). Preço no Brasil, impostos e homologação na Anatel **não foram pesquisados**.
 
 </TabItem>
 
 <TabItem value="regulatory" label="Regulatórias">
 
-**Questões legais:**
+**Regras e questões abertas:**
 
-1. **Segurança:**
-   - Certificação ISO 13482 (robôs de serviço)
-   - Precisa provar: Não machuca humano (99.999% segurança)
-
-2. **Responsabilidade:**
-   - Se robô causa acidente, quem é responsável?
-     - Fabricante?
-     - Empresa que opera?
-     - Programador da IA?
-
-3. **Trabalho:**
-   - Substituição de empregos
-   - Sindicatos resistindo (BMW teve negociações intensas)
-   - Solução: Humanoides em tarefas que humanos não querem (perigosas, repetitivas)
-
-4. **Privacidade:**
-   - Robô com câmera 24/7 em fábrica
-   - GDPR na Europa (proteção de dados)
-   - Filmagem de funcionários?
+1. **Importação nos EUA:** modelos novos de robôs móveis fabricados fora do país não recebem autorização da FCC desde 28/07/2026; modelos já autorizados continuam à venda ([FCC, 28/07/2026](https://docs.fcc.gov/public/attachments/DOC-423682A1.pdf)).
+2. **Exportação da China:** a partir de 29/12/2026, humanoides grandes e potentes precisam de licença para sair do país ([CNBC, 01/12/2026](https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html)).
+3. **Segurança perto de pessoas:** a Agility diz que o Digit 5 foi feito para trabalhar ao lado de pessoas e promete marcação CE ([15/09/2026](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale)). A Unitree pede manter distância de segurança do robô o tempo todo ([Unitree R1, acesso 22/12/2026](https://www.unitree.com/R1)).
+4. **Responsabilidade:** se um robô causa um acidente, quem responde? Fabricante, empresa que opera ou quem treinou a IA? A pergunta continua aberta.
+5. **Privacidade:** robôs com câmeras ligadas o tempo todo filmam colegas de trabalho, e isso esbarra em leis de proteção de dados, como a GDPR na Europa.
 
 </TabItem>
 </Tabs>
 
 ---
 
-## 💡 Casos de Sucesso - Lições Aprendidas
-
-### 3 Princípios que Funcionam
+## 💡 Lições dos Casos Reais
 
 <div className="feature-grid">
 
 <div className="feature-card">
 <div className="feature-icon">🎯</div>
-<h3>1. Comece Simples</h3>
-<p><strong>Exemplo:</strong> Tesla começou com "pegar bateria", não "montar carro inteiro"</p>
-<p>Tarefas repetitivas e bem definidas primeiro</p>
+<h3>1. Comece pequeno</h3>
+<p>A Toyota Canadá testou por um ano antes de contratar 7 robôs. Piloto curto e tarefa bem definida vêm antes de frota.</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🤝</div>
-<h3>2. Humano + Robô</h3>
-<p><strong>Exemplo:</strong> BMW - humano supervisiona 3 robôs</p>
-<p>Colaboração, não substituição total</p>
+<h3>2. Humano por perto</h3>
+<p>Atlas, Optimus e Digit trabalham em áreas supervisionadas. Hoje o humanoide divide o trabalho, não substitui o turno inteiro.</p>
 </div>
 
 <div className="feature-card">
-<div className="feature-icon">📊</div>
-<h3>3. Dados, Dados, Dados</h3>
-<p><strong>Exemplo:</strong> Figure coleta 10TB/dia de telemetria</p>
-<p>Cada robô aprende, todos melhoram (fleet learning)</p>
+<div className="feature-icon">🔁</div>
+<h3>3. Gerações passam rápido</h3>
+<p>O Figure 02 fez o piloto na BMW em 2025 e teve a frota desativada em 2026. Quem compra hoje compra uma geração que logo será trocada.</p>
 </div>
 
 </div>
@@ -540,7 +245,7 @@ Para ser atrativo:
 
 ## 🔗 Próximo Módulo
 
-Vimos o presente. Agora vamos ao futuro - o que vem por aí nos próximos 10 anos:
+Vimos o presente. Agora vamos ao futuro, o que vem por aí nos próximos anos:
 
 <div className="next-module-cta">
   <a href="/HG1/docs/tier1/futuro" className="cta-button">
@@ -553,19 +258,19 @@ Vimos o presente. Agora vamos ao futuro - o que vem por aí nos próximos 10 ano
 <div className="module-footer">
   <div className="footer-section">
     <h4>🎯 Teste Seus Conhecimentos</h4>
-    <p>Por que BMW escolheu humanoides ao invés de braços robóticos tradicionais?</p>
+    <p>No 1º semestre de 2026, a maior parte dos humanoides enviados foi para fábricas?</p>
     <details>
       <summary>Ver Resposta</summary>
-      <p><strong>Flexibilidade de infraestrutura:</strong> Fábrica BMW já existe há décadas com layout para humanos (escadas, portas, altura de bancadas). Humanoide trabalha sem reformar tudo. Braço robótico exigiria reconstruir linhas ($$$M).</p>
+      <p><strong>Não.</strong> Entretenimento, pesquisa e coleta de dados passavam de 60% dos envios. Manufatura era 13% e logística 5%, segundo a Counterpoint (19/08/2026).</p>
     </details>
   </div>
 
   <div className="footer-section">
     <h4>📰 Acompanhe</h4>
     <ul>
-      <li><a href="https://www.tesla.com/AI" target="_blank">Tesla AI Blog</a></li>
-      <li><a href="https://www.figure.ai/updates" target="_blank">Figure AI Updates</a></li>
-      <li><a href="https://www.bostondynamics.com/atlas" target="_blank">Boston Dynamics Atlas</a></li>
+      <li><a href="https://bostondynamics.com/blog/actions-and-agents-for-long-horizon-work" target="_blank">Boston Dynamics: Atlas na fábrica</a></li>
+      <li><a href="https://www.agilityrobotics.com/content/agility-robotics-highlights-commercial-momentum-and-growing-enterprise-demand-for-digit-humanoid-robot" target="_blank">Agility: clientes do Digit</a></li>
+      <li><a href="https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service" target="_blank">Counterpoint: envios de humanoides</a></li>
     </ul>
   </div>
 </div>

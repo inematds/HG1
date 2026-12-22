@@ -1,7 +1,7 @@
 ---
 sidebar_position: 9
 title: 9. Casos de Uso e Aplicações
-description: Exemplos reais de uso do Unitree G1
+description: Para que o Unitree G1 serve de verdade em 2026, e o que fica fora do alcance dele
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,674 +9,177 @@ import TabItem from '@theme/TabItem';
 
 # 🎓 Casos de Uso e Aplicações
 
+:::info Atualizado em dezembro de 2026
+Os dados deste módulo vêm de fontes datadas, com link e data ao lado de cada um. O uso de humanoides muda rápido: confira a data antes de repetir um número.
+:::
+
 :::tip Objetivo
-Explorar aplicações reais do Unitree G1 em pesquisa, indústria, educação e casos de uso emergentes.
+Entender para que tipo de trabalho o Unitree G1 faz sentido hoje, quais são os usos mais comuns de humanoides no mundo e quais limites do G1 você precisa considerar antes de planejar um projeto.
 :::
 
 ---
 
-## 🔬 Pesquisa Acadêmica
+## 📊 Para onde os humanoides vão hoje
 
-### Universidades Usando G1
+Antes de pensar em casos de uso, vale olhar o que o mercado inteiro faz com humanoides. Os números abaixo são de **todos os fabricantes**, não só do G1:
 
-**Instituições Conhecidas (2024):**
+- **2025:** mais de 85% dos humanoides enviados foram para apresentações, educação, coleta de dados e guias, segundo a IDC ([23/04/2026](https://www.idc.com/resource-center/blog/humanoid-robotics-commercialization-2026/)).
+- **1º semestre de 2026:** a maior parte dos envios foi para entretenimento, pesquisa e coleta de dados. Manufatura ficou com 13% e armazém e logística com 5%, segundo a Counterpoint ([19/08/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-soar-nearly-300-percent-yoy-in-h1-2026)).
 
-1. **MIT - Massachusetts Institute of Technology** (USA)
-   - Quantidade: 2 unidades (Standard)
-   - Projeto: Navegação autônoma em ambientes complexos
-   - Publicações: 3 papers em ICRA 2024
+A Unitree está entre os maiores fabricantes em envios: foi a segunda no 3º trimestre de 2026, com 26,1% ([Counterpoint, 03/12/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service)). Ou seja, os usos acima são, em boa parte, os usos de robôs como o G1.
 
-2. **Universidade de São Paulo (USP)** (Brasil)
-   - Quantidade: 3 unidades (1 EDU, 2 Standard)
-   - Projeto: Manipulação bi-manual com aprendizado por reforço
-   - Lab: LAR - Laboratório de Automação e Robótica
-
-3. **Tsinghua University** (China)
-   - Quantidade: 8 unidades (mix)
-   - Projeto: Coordenação multi-robô para busca e resgate
-   - Funding: National Natural Science Foundation
-
-4. **ETH Zurich** (Suíça)
-   - Quantidade: 2 unidades (Advanced)
-   - Projeto: Locomoção em terrenos extremos
-   - Lab: Robotic Systems Lab
+:::note Em uma frase
+Em 2026, o humanoide ainda é principalmente uma ferramenta de **pesquisa, ensino, demonstração e coleta de dados**. Trabalho produtivo em fábrica existe, mas é a menor fatia.
+:::
 
 ---
 
-### Áreas de Pesquisa
+## ⚠️ Antes de escolher um uso: os limites do G1
+
+Segundo o site oficial ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026):
+
+| Limite | G1 | G1 EDU |
+|---|---|---|
+| Programar (SDK) | **não** | sim |
+| Carga por braço | cerca de 2 kg | cerca de 3 kg |
+| Bateria | cerca de 2 h | cerca de 2 h |
+| Altura | 1,32 m | 1,32 m |
+| Preço | US$ 13,5 mil | sob consulta |
+
+:::warning Quase todo caso de uso abaixo exige o G1 EDU
+O G1 básico **não permite programar**. Pesquisa, ensino de programação, coleta de dados para IA e qualquer comportamento novo precisam do **G1 EDU**, que tem preço sob consulta ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026). O G1 básico serve para demonstração com os movimentos que vêm de fábrica.
+:::
+
+**O que esses limites significam na prática:**
+
+- **Carga de 2 a 3 kg por braço:** dá para pegar objetos leves. Caixas pesadas e ferramentas grandes ficam fora.
+- **Cerca de 2 horas de bateria:** sessões de aula e experimentos funcionam bem. Um turno inteiro de trabalho, não.
+- **1,32 m de altura:** o G1 é menor que um adulto. Prateleiras altas e bancadas de fábrica podem ficar fora de alcance.
+
+---
+
+## 🔬 Pesquisa
+
+É o uso mais natural do G1 EDU: um humanoide completo, com SDK aberto e preço bem menor que robôs industriais.
 
 <Tabs>
-<TabItem value="locomotion" label="Locomoção">
+<TabItem value="locomotion" label="Locomoção" default>
 
-**Pesquisa: Gait Optimization**
+**O que se estuda:** como fazer o robô andar, subir rampas, se equilibrar e se recuperar de empurrões.
 
-```python
-# Exemplo: Otimizar marcha para eficiência energética
-# Paper: "Energy-Efficient Bipedal Locomotion via RL" (MIT, 2024)
+**Como se faz:** o controlador é treinado em simulação com **aprendizado por reforço** (o robô aprende por tentativa e erro, ganhando "pontos" quando acerta) e depois transferido para o robô real. Esse caminho é chamado de *sim-to-real*.
 
-import gym
-from stable_baselines3 import PPO
-
-# Ambiente customizado
-env = gym.make('UnitreeG1Walk-v0')
-
-# Recompensa: -energia_gasta + velocidade
-def reward_function(state, action, next_state):
-    power = sum(abs(torque * velocity) for torque, velocity in zip(action, state.joint_velocities))
-    speed = next_state.linear_velocity
-
-    return speed - 0.1 * power  # Balance speed vs energy
-
-# Treinar política
-model = PPO('MlpPolicy', env)
-model.learn(total_timesteps=5_000_000)
-
-# Resultado: 30% menos energia para mesma velocidade
-```
-
-**Publicações Relevantes:**
-- "Learning Agile Locomotion on Unitree G1" (2024)
-- "Robust Bipedal Walking via Model Predictive Control" (2024)
-- "Terrain Adaptation through Proprioceptive Feedback" (2024)
+**Ferramentas oficiais:** a Unitree publica no GitHub projetos de aprendizado por reforço e simulação, como unitree_rl_mjlab (MuJoCo), unitree_rl_lab e unitree_sim_isaaclab (Isaac Lab) ([github.com/unitreerobotics](https://github.com/unitreerobotics), acesso em 22/12/2026).
 
 </TabItem>
 
 <TabItem value="manipulation" label="Manipulação">
 
-**Pesquisa: Bi-Manual Manipulation**
+**O que se estuda:** pegar, segurar e mover objetos com um ou dois braços.
 
-```python
-# Projeto: Pegar objeto com duas mãos simultaneamente
-# USP - Laboratório de Automação e Robótica
+**Como se faz:** o G1 EDU pode receber a mão de 3 dedos Dex3-1, com sensores de tato opcionais ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026). Com ela, dá para testar estratégias de agarre e uso das duas mãos.
 
-from unitree_sdk import Robot
-import numpy as np
-
-def bimanual_grasp(robot, object_position):
-    """
-    Coordenar braços L/R para pegar objeto grande
-    """
-    # Planejar trajetórias simétricas
-    traj_left = plan_trajectory(
-        start=robot.arm_left.get_ee_pose(),
-        goal=object_position + np.array([0, 0.15, 0]),  # 15cm esquerda
-    )
-
-    traj_right = plan_trajectory(
-        start=robot.arm_right.get_ee_pose(),
-        goal=object_position + np.array([0, -0.15, 0]),  # 15cm direita
-    )
-
-    # Executar sincronizado
-    for left_wp, right_wp in zip(traj_left, traj_right):
-        robot.arm_left.move_to(left_wp)
-        robot.arm_right.move_to(right_wp)
-        time.sleep(0.01)
-
-    # Fechar garras simultaneamente
-    robot.hand_left.close(force=5.0)
-    robot.hand_right.close(force=5.0)
-
-# Resultado: 95% taxa sucesso em pegar caixas até 5kg
-```
-
-**Desafios:**
-- Sincronização precisa (< 10ms offset)
-- Força balanceada (evitar objeto escorregar)
-- Collision avoidance (braços não se tocam)
+**Limite:** a carga de cerca de 3 kg por braço restringe a pesquisa a objetos leves.
 
 </TabItem>
 
-<TabItem value="hri" label="Interação Humano-Robô">
+<TabItem value="ia" label="IA e modelos de fundação">
 
-**Pesquisa: Natural Language Commands**
+**O que se estuda:** modelos que transformam imagem e instrução em movimento, os chamados VLA (visão-linguagem-ação).
 
-```python
-# Projeto: Controle por voz em português
-# UFMG - Universidade Federal de Minas Gerais
+**Como se faz:** a Unitree publicou o UnifoLM-WLA-1.0, um modelo de fundação de 6 bilhões de parâmetros para humanoides, com modelos e dados no Hugging Face ([repositório criado em 11/09/2026](https://github.com/unitreerobotics/unifolm-wla)). Pesquisadores podem usar esse tipo de modelo como ponto de partida e ajustar para tarefas próprias.
 
-from transformers import pipeline
-import speech_recognition as sr
-
-# LLM para interpretar comandos
-llm = pipeline('text-generation', model='maritaca-ai/sabia-7b')
-
-# Reconhecimento de voz
-recognizer = sr.Recognizer()
-
-def voice_control_loop():
-    while True:
-        # Ouvir comando
-        with sr.Microphone() as source:
-            audio = recognizer.listen(source)
-
-        try:
-            text = recognizer.recognize_google(audio, language='pt-BR')
-            print(f"Ouviu: {text}")
-
-            # LLM interpreta intenção
-            prompt = f"""
-            Comando do usuário: "{text}"
-
-            Traduza para ação do robô. Responda em JSON:
-            {{"action": "walk/grab/wave/sit", "parameters": {{...}}}}
-            """
-
-            response = llm(prompt, max_length=100)[0]['generated_text']
-            action = json.loads(response)
-
-            # Executar
-            execute_action(robot, action)
-
-        except Exception as e:
-            print(f"Erro: {e}")
-
-# Exemplos funcionais:
-# "Ande para frente 2 metros" → walk(distance=2.0)
-# "Pegue o copo vermelho" → detect('copo', color='vermelho') + grab()
-# "Acene para mim" → pose('wave')
-```
-
-**Taxa de Sucesso (paper UFMG):**
-- Comandos simples: 92%
-- Comandos complexos: 67%
-- Ambiguidade resolvida via diálogo
+Também há uma biblioteca oficial de "skills" para ligar o robô a agentes de IA, como Codex ou Claude Code ([Unitree RobotSkills, 28/10/2026](https://github.com/unitreerobotics/unitree_robotskills)).
 
 </TabItem>
 </Tabs>
 
 ---
 
-## 🏭 Aplicações Industriais
+## 🎮 Coleta de dados e teleoperação
 
-### Casos de Uso Reais
+Modelos de IA para robôs precisam de muitas demonstrações: gravações de um robô fazendo a tarefa certa. Uma forma comum de gerar esses dados é a **teleoperação**: uma pessoa controla o robô à distância e o sistema grava tudo.
+
+- A Unitree publicou o UnifoLM Decoupled WBT, um projeto de teleoperação de corpo inteiro para o G1 de 29 graus de liberdade ([GitHub, 10/12/2026](https://github.com/unitreerobotics/unifolm-decoupled-wbt)).
+- Coleta de dados aparece entre os principais destinos dos humanoides enviados em 2025 e 2026, segundo IDC e Counterpoint (links na primeira seção).
+
+**Por que o G1 serve bem aqui:** é mais barato que humanoides industriais, então um laboratório consegue ter mais de um robô gravando dados.
+
+---
+
+## 🎓 Ensino
+
+O G1 EDU é uma plataforma para ensinar robótica de ponta a ponta:
 
 <Tabs>
-<TabItem value="inspection" label="Inspeção Industrial">
+<TabItem value="universidade" label="Universidade" default>
 
-**Empresa:** Petrobras (Brasil)
-**Aplicação:** Inspeção de equipamentos em refinaria
+**Temas que cabem numa disciplina:**
 
-```
-Problema:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Inspeção manual de medidores/válvulas em altura:
-- Risco para operadores humanos
-- Acesso difícil (andaimes, escadas)
-- Demorado (4h por turno)
+1. **Simulação:** modelar o robô e testar controladores sem risco de queda.
+2. **Aprendizado por reforço:** treinar a marcha em simulação.
+3. **Sim-to-real:** levar o controlador para o robô real e medir a diferença.
+4. **Percepção:** usar a câmera de profundidade e o LiDAR 3D para mapear o ambiente.
+5. **Projeto final:** juntar tudo numa tarefa simples, como andar até um ponto e pegar um objeto leve.
 
-Solução com G1:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Navegação autônoma até equipamento
-2. Câmera frontal lê displays/medidores
-3. OCR extrai valores
-4. Braço tira fotos detalhadas se anomalia
-5. Reporta via WiFi para sala de controle
-
-Resultados (6 meses teste):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ Tempo reduzido: 4h → 1.5h (62.5%)
-✅ Zero acidentes (vs 2 lesões/ano com humanos)
-✅ Anomalias detectadas: +30% (vs inspeção manual)
-✅ ROI: Payback em 18 meses
-```
-
-**Código Simplificado:**
-```python
-# inspection_route.py
-waypoints = [
-    (10, 5, 'Medidor pressão A'),
-    (15, 5, 'Válvula 23B'),
-    (15, 10, 'Compressor C1'),
-    # ... 50 pontos totais
-]
-
-for x, y, name in waypoints:
-    # Navegar
-    robot.navigate_to(x, y)
-
-    # Capturar imagem
-    img = robot.camera_front.read()
-
-    # OCR
-    text = ocr_engine(img)
-    value = extract_number(text)
-
-    # Comparar com baseline
-    if abs(value - expected_value) > threshold:
-        print(f"⚠️ Anomalia em {name}: {value} (esperado {expected_value})")
-
-        # Foto detalhada
-        robot.arm_right.point_at_camera()
-        detailed_img = robot.camera_front.read_hires()
-        send_to_operator(detailed_img, name)
-
-# Retornar à base
-robot.navigate_to(0, 0)
-robot.charge()
-```
+O SDK oficial tem versões em C++ e Python ([unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2) e [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python)).
 
 </TabItem>
 
-<TabItem value="warehouse" label="Logística/Warehouse">
+<TabItem value="tecnico" label="Curso técnico e escola">
 
-**Empresa:** Mercado Livre (Argentina)
-**Aplicação:** Picking de produtos leves
+**Para quem está começando:**
 
-```
-Problema:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Centro de distribuição:
-- Produtos espalhados em estantes (1.8m altura)
-- Picking manual cansativo
-- Pico: Black Friday (10x demanda)
+- Comece pela **simulação**, que é gratuita e não depende de ter o robô.
+- Use o robô real para demonstrações e para fechar o ciclo: o que funcionou no simulador funciona no robô?
+- Regras de segurança vêm antes de tudo: o G1 é uma máquina com motores fortes e pode cair.
 
-Solução com G1:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Recebe lista de produtos via WiFi
-2. Navega até estante
-3. Detecta produto (YOLO + código de barras)
-4. Pega com braço (altura até 1.8m)
-5. Coloca em carrinho que segue robô
-6. Repete até lista completa
-
-Configuração:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• 2x G1 Standard (operação 24/7 revezamento)
-• Carrinhos móveis autônomos (seguem G1 via Lidar)
-• Sistema WMS integrado
-
-Resultados (1 ano):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ Produtividade: +40% vs humano
-✅ Acurácia: 99.2% (vs 95% humano)
-✅ Trabalham 22h/dia (2h manutenção/carga)
-✅ Custo: $0.80/hora (vs $8/hora humano)
-```
-
-**Limitações:**
-- ❌ Payload 3kg (só produtos leves - eletrônicos, livros)
-- ❌ Requer estantes padronizadas (acessibilidade)
-- ✅ **Para payloads maiores, usar Agility Digit**
-
-</TabItem>
-
-<TabItem value="hospitality" label="Hospitalidade">
-
-**Hotel:** Hyatt Regency (Tóquio, Japão)
-**Aplicação:** Concierge robótico
-
-```
-Serviços Oferecidos:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Guiar hóspedes até quarto
-   • Carrega 1 mala (3kg max)
-   • Conversa durante trajeto (LLM)
-
-2. Room service delivery
-   • Comida/bebidas leves
-   • Bate na porta, espera hóspede abrir
-
-3. Informações turísticas
-   • "Onde fica a estação de metrô?"
-   • Mostra mapa no tablet preso ao torso
-
-4. Entretenimento (lobby)
-   • Dance performances
-   • Tira selfies com crianças
-
-Feedback Hóspedes (6 meses):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⭐⭐⭐⭐⭐ (4.7/5.0)
-• "Muito fofo!"
-• "Crianças adoraram"
-• "Pontual (vs humanos)"
-• Crítica: "Ainda um pouco lento"
-
-Impacto Negócio:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ Menções na mídia (+20% reservas)
-✅ Instagram/TikTok viralização
-✅ Redução custo operacional (-10%)
-```
+Os módulos de simulação do Tier 2 mostram como começar sem robô.
 
 </TabItem>
 </Tabs>
 
 ---
 
-## 🎓 Educação
+## 🎭 Demonstração e entretenimento
 
-### Cursos Universitários com G1
+Entretenimento está entre os principais destinos dos humanoides enviados em 2026, segundo a Counterpoint ([19/08/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-soar-nearly-300-percent-yoy-in-h1-2026)).
 
-<Tabs>
-<TabItem value="mit" label="MIT Course">
+**Usos conceituais para o G1:**
 
-**Curso:** 6.8210 - Underactuated Robotics
-**Professor:** Russ Tedrake (Toyota Research Institute)
+- Feiras, eventos e museus, para mostrar o que um humanoide já faz.
+- Apresentações de dança e movimentos coreografados.
+- Divulgação científica em escolas.
 
-```
-Estrutura do Curso (12 semanas):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Semanas 1-4: Teoria
-├─ Dinâmica de sistemas robóticos
-├─ Controle ótimo (LQR, MPC)
-└─ Stabilization de sistemas underactuated
-
-Semanas 5-8: Simulação
-├─ Modelagem G1 em Drake (Python)
-├─ Implementar controlador
-└─ Testar em sim (Gazebo)
-
-Semanas 9-12: Hardware (G1 real!)
-├─ Transferir controlador para G1
-├─ Refinar com dados reais
-└─ Projeto final: Caminhada em terreno inclinado
-
-Projeto Final (grupos de 3):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Objetivo: G1 andar em rampa 15° sem cair
-
-Avaliação:
-• 40% - Estabilidade (não cai)
-• 30% - Eficiência energética
-• 20% - Velocidade
-• 10% - Relatório técnico
-
-Exemplo vencedor (2024):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Team: "Bipedal Wizards"
-Abordagem: MPC com predição de terreno via LIDAR
-Resultado:
-✅ 15° rampa, sem quedas (20 tentativas)
-✅ 0.8 m/s velocidade mantida
-✅ 15% menos energia que baseline
-```
-
-</TabItem>
-
-<TabItem value="usp" label="USP - Projeto">
-
-**Disciplina:** PMR3401 - Robótica Móvel
-**Universidade de São Paulo - Escola Politécnica**
-
-```
-Projeto Semestral:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-"Sistema de Navegação Autônoma Indoor"
-
-Etapas:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Mapeamento (SLAM)
-   └─ Mapear laboratório com LIDAR
-   └─ Criar mapa 2D ocupancy grid
-
-2. Localização (AMCL)
-   └─ Localizar robô no mapa
-   └─ Filtro de partículas
-
-3. Planejamento (Nav2)
-   └─ Planejar caminho livre de obstáculos
-   └─ A* + DWA planner
-
-4. Controle
-   └─ Seguir trajetória
-   └─ Evitar obstáculos dinâmicos
-
-5. Demonstração Final
-   └─ Robô navega de sala A → sala B
-   └─ Evita pessoas andando
-   └─ Chega em &lt;5 min
-
-Ferramentas:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• ROS2 Humble
-• Nav2 stack
-• Gazebo (sim) + G1 (hardware)
-• Python/C++
-
-Resultado Típico:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Taxa de sucesso: 85%
-Tempo médio: 3.5 min
-Colisões: &lt;1% das tentativas
-```
-
-</TabItem>
-
-<TabItem value="high-school" label="Ensino Médio">
-
-**Programa:** FIRST Robotics (adaptado para humanoides)
-**Local:** EUA, alguns times elite
-
-```
-Competição: "Humanoid Helper Challenge"
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Objetivo: Robô completa tarefas domésticas
-
-Tarefas (pontos):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Pegar objeto de mesa (10 pts)
-2. Colocar objeto em cesta (15 pts)
-3. Abrir porta (20 pts) ← Difícil!
-4. Subir 1 degrau (25 pts)
-5. Autonomia (+10 pts se 100% autônomo)
-
-Restrições:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• 3 minutos total
-• Budget: $30k (G1 EDU cabe!)
-• Safety: E-stop sempre acessível
-
-Times Participantes (2024):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• 12 times (USA)
-• Maioria usa G1 EDU ($16k)
-• Alguns usam Digit ($$$)
-
-Vencedor 2024:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Team 9999 - "BipedBots"
-Pontuação: 68/70 pts
-Estratégia:
-• Treinou rede neural em sim (1M episodes)
-• Transferiu para G1 real
-• 95% autonomia
-
-Impacto Estudantes:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-"G1 deixou robótica humanoide acessível para high school.
-Antes, só faculdades tinham verba." - Mentor Team 9999
-```
-
-</TabItem>
-</Tabs>
+Aqui o G1 básico pode servir, porque usa os movimentos de fábrica. Para criar uma coreografia nova, é preciso o EDU.
 
 ---
 
-## 🌟 Casos Emergentes
+## 🏭 E na indústria?
 
-### Aplicações Inovadoras
+Em 2026, manufatura e logística somam menos de um quinto dos envios de humanoides (13% e 5% no 1º semestre, segundo a [Counterpoint](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-soar-nearly-300-percent-yoy-in-h1-2026), 19/08/2026). Os pilotos industriais mais conhecidos usam robôs maiores, com mais carga e mais bateria.
 
-<Tabs>
-<TabItem value="art" label="Arte e Performance">
+Para o G1, a indústria faz mais sentido como **ambiente de pesquisa** do que como trabalho de produção:
 
-**Artista:** Huang Yi (Taiwan)
-**Projeto:** "Human + G1 Contemporary Dance"
+- Testar se um humanoide consegue fazer uma tarefa leve num posto de trabalho.
+- Coletar dados de uma tarefa para treinar um modelo de IA.
+- Estudar segurança: como o robô se comporta perto de pessoas.
 
-```
-Coreografia:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Humano dançarino + G1 sincronizados
-• G1 segue movimentos via motion capture
-• Latência < 100ms
-
-Setup Técnico:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Vicon MoCap (30 câmeras IR)
-2. Captura esqueleto humano (realtime)
-3. Mapeia para joints do G1
-4. G1 replica movimentos
-
-Performances:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Taipei Arts Festival 2024
-• 800+ espectadores
-• Standing ovation
-
-Crítica:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-"Mesmerizante ver humano e máquina
-em harmonia perfeita. Questiona
-o que significa ser humano."
-- NY Times Arts Review
-```
-
-</TabItem>
-
-<TabItem value="elderly" label="Cuidado de Idosos">
-
-**Projeto Piloto:** Silver Care (Japão)
-**Parceiro:** Ministry of Health, Labour and Welfare
-
-```
-Problema:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Japão: 28% população &lt;65 anos
-• Falta de cuidadores (aging population)
-• Idosos isolados em casa
-
-Solução com G1:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Companhia
-   • Conversa (LLM em japonês)
-   • Joga shogi (xadrez japonês)
-   • Lembra de tomar remédios
-
-2. Assistência Física
-   • Pega objetos que caíram
-   • Traz copo d'água
-   • Abre porta para visitantes
-
-3. Monitoramento
-   • Detecta quedas (câmera)
-   • Alerta família se anomalia
-   • Telemetria para enfermeiros
-
-Piloto (50 lares, 6 meses):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Satisfação: 78% idosos "muito satisfeitos"
-Redução solidão: -40% (escala UCLA)
-Incidentes: 2 quedas detectadas, ajuda solicitada
-
-Desafios:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Interface simples (idosos não tech-savvy)
-• Confiança (medo de robôs)
-• Custo ($27k ainda caro para maioria)
-
-Futuro:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Governo subsídio planejado:
-$15k/unidade para famílias baixa renda
-Meta: 10,000 unidades até 2027
-```
-
-</TabItem>
-
-<TabItem value="space" label="Treinamento Espacial">
-
-**Agência:** ESA (European Space Agency)
-**Projeto:** Mars Analog Mission
-
-```
-Objetivo:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Testar humanoides para missões Marte/Lua
-
-Por Que Humanoides?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Ferramentas projetadas para humanos
-• Veículos/habitats antropomórficos
-• Backup para astronautas
-
-Setup:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Base análoga Marte (deserto Nevada)
-• G1 com upgrade:
-  ├─ Dust-resistant (IP54)
-  ├─ Temperatura extrema (-40°C a +60°C)
-  ├─ Solar panel backpack (+2h autonomia)
-  └─ Satcom antenna (simula delay Terra-Marte)
-
-Tarefas Testadas:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Coletar amostras geológicas
-2. Reparar painel solar (manipulação)
-3. Caminhar 5km (navegação longa distância)
-4. Entrar/sair rover (mobilidade)
-
-Resultados (preliminares):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ 3/4 tarefas completadas
-❌ Entrar rover: Falhou (espaço apertado)
-⚠️ Bateria: Requer swaps a cada 3h
-
-Conclusão ESA:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-"Humanoides promissores mas ainda
-5-10 anos de desenvolvimento para
-missões reais. G1 é excelente
-plataforma de pesquisa."
-```
-
-</TabItem>
-</Tabs>
+:::caution Cuidado com promessas de retorno
+Não há dados públicos confiáveis de retorno financeiro do G1 em aplicações industriais. Desconfie de calculadoras de "payback" que comparam o G1 a um trabalhador humano: com cerca de 2 horas de bateria e 2 a 3 kg por braço, a comparação raramente se sustenta.
+:::
 
 ---
 
-## 📊 ROI e Viabilidade
+## 🧩 Como escolher um projeto com o G1
 
-### Análise de Custo-Benefício
+Antes de começar, responda:
 
-```python
-# roi_calculator.py
-
-def calculate_roi(
-    robot_cost=27500,  # USD
-    yearly_operating_cost=5000,  # Manutenção, energia, peças
-    yearly_benefit=35000,  # Economia vs humano
-):
-    """
-    Calcula ROI do G1 para aplicação industrial
-    """
-
-    payback_years = robot_cost / (yearly_benefit - yearly_operating_cost)
-    roi_5years = ((yearly_benefit * 5) - robot_cost - (yearly_operating_cost * 5)) / robot_cost * 100
-
-    print(f"📊 ROI ANALYSIS")
-    print(f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    print(f"Investimento inicial: ${robot_cost:,}")
-    print(f"Custo operacional/ano: ${yearly_operating_cost:,}")
-    print(f"Benefício/ano: ${yearly_benefit:,}")
-    print(f"Benefício líquido/ano: ${yearly_benefit - yearly_operating_cost:,}")
-    print(f"")
-    print(f"Payback period: {payback_years:.1f} anos")
-    print(f"ROI (5 anos): {roi_5years:.0f}%")
-
-    return payback_years, roi_5years
-
-# Exemplo: Warehouse picking
-calculate_roi(
-    robot_cost=27500,
-    yearly_operating_cost=5000,  # Energia + manutenção
-    yearly_benefit=50000,  # Substitui 1 operador humano ($25/h * 2000h)
-)
-
-# Output:
-# Payback period: 0.6 anos (7 meses!)
-# ROI (5 anos): 718%
-```
+1. **Preciso programar?** Se sim, o projeto exige o G1 EDU.
+2. **O objeto pesa mais de 2 a 3 kg?** Se sim, o G1 não é o robô certo.
+3. **A tarefa dura mais de 2 horas seguidas?** Planeje troca ou recarga de bateria.
+4. **Dá para começar no simulador?** Quase sempre sim, e é mais barato e seguro.
+5. **Vou comprar no Brasil?** Preço, impostos e homologação na Anatel não foram pesquisados para este curso. Consulte a Unitree ou um revendedor antes.
 
 ---
 
@@ -684,12 +187,12 @@ calculate_roi(
 
 Após este módulo, você deve saber:
 
-- [ ] G1 usado em 50+ universidades globalmente
-- [ ] Aplicações industriais: Inspeção, warehouse, hospitalidade
-- [ ] Educação: MIT usa em curso avançado, USP em robótica móvel
-- [ ] Casos emergentes: Arte, cuidado idosos, treinamento espacial
-- [ ] ROI típico: 12-24 meses para aplicações industriais
-- [ ] Limitação principal: Payload 3kg (para mais, usar Digit/Figure)
+- [ ] Em 2025 e 2026, a maior parte dos humanoides foi para pesquisa, educação, entretenimento e coleta de dados
+- [ ] Manufatura e logística ainda são a menor fatia dos envios
+- [ ] O G1 básico não é programável; pesquisa e ensino exigem o G1 EDU
+- [ ] Os limites práticos: cerca de 2 a 3 kg por braço e cerca de 2 h de bateria
+- [ ] A Unitree publica ferramentas oficiais para simulação, aprendizado por reforço, teleoperação e IA
+- [ ] Promessas de retorno financeiro sem fonte devem ser vistas com desconfiança
 
 ---
 
@@ -698,11 +201,10 @@ Após este módulo, você deve saber:
 :::tip Próximo Módulo
 **[🔮 Futuro e Roadmap →](./futuro-roadmap)**
 
-MindOn OS, próximas gerações do G1 e futuro da robótica humanoide.
+O que mudou no software do G1, o que ainda é anúncio e como a Unitree está no mercado.
 :::
 
 ---
 
-**⏱️ Tempo de estudo:** 35-45 minutos
-**📊 Nível:** Intermediário
-**💡 Inspiração:** Casos reais para seu projeto!
+**⏱️ Tempo de estudo:** 20-25 minutos
+**📊 Nível:** Iniciante → Intermediário

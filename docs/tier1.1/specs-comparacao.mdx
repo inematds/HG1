@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: 7. Especificações vs Concorrentes
-description: G1 vs Tesla Optimus, Figure 01, Atlas
+description: Unitree G1 e G1 EDU comparados a Figure 03, Atlas, Digit 5, NEO, Optimus e outros (dezembro de 2026)
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,495 +9,154 @@ import TabItem from '@theme/TabItem';
 
 # 🎯 Especificações vs Concorrentes
 
+:::info Atualizado em dezembro de 2026
+Os dados deste módulo vêm de fontes datadas, com link e data. Quase todos os números são dos próprios fabricantes, sem auditoria independente. O mercado de humanoides muda rápido: um robô "anunciado" hoje pode estar à venda ou cancelado daqui a poucos meses.
+:::
+
 :::tip Objetivo
-Comparação técnica completa do Unitree G1 com principais concorrentes: Tesla Optimus, Figure 01, Atlas e outros.
+Comparar o Unitree G1 com os principais humanoides de 2026 e entender o que muda entre o G1 básico e o G1 EDU.
 :::
 
 ---
 
-## 📊 Tabela Comparativa Completa
+## ⚠️ Antes de comparar: qual G1?
 
-### Hardware e Performance
+Quando alguém fala "G1", pode estar falando de duas versões bem diferentes:
 
-| Especificação | **Unitree G1** | Tesla Optimus Gen 2 | Figure 01 | Boston Dynamics Atlas | Agility Digit |
-|---------------|----------------|---------------------|-----------|----------------------|---------------|
-| **Altura** | 1.32m | 1.73m | 1.68m | 1.50m | 1.75m |
-| **Peso** | 55kg | 73kg | 70kg | 89kg | 65kg |
-| **DOF** | 35 (standard) | 28 | 16 | 28 | 20 |
-| **Velocidade Máx** | 2 m/s (walk) | 2.2 m/s | 1.2 m/s | 3.5 m/s | 1.5 m/s |
-| **Payload** | 3kg | 10kg | 20kg | 25kg | 16kg |
-| **Autonomia** | 4.5h | ~8h (est.) | 5h | 1h | 4h |
-| **Computador** | Jetson Orin NX | Custom Tesla FSD | Custom | N/D | Qualcomm RB5 |
-| **IA Power** | 100 TOPS | 300+ TOPS (est.) | 50 TOPS (est.) | N/D | 15 TOPS |
+:::danger Só o G1 EDU programa
+O **G1 básico** (US$ 13,5 mil) **não permite desenvolvimento secundário**: não dá para usar o SDK nem rodar programas seus. O **G1 EDU** (preço sob consulta) libera o SDK. Fonte: [unitree.com/g1](https://www.unitree.com/g1) (acesso em 22/12/2026).
+:::
 
----
+| Item | G1 (básico) | G1 EDU |
+|---|---|---|
+| **Preço** (sem imposto e frete) | US$ 13,5 mil | sob consulta |
+| **Programar (SDK)** | ❌ **não** | ✅ **sim** |
+| Graus de liberdade (DoF) | 23 | 23 a 43 |
+| Torque máximo do joelho | 90 N.m | 120 N.m |
+| Carga do braço | cerca de 2 kg | cerca de 3 kg |
+| Computação de alto desempenho | não | opcional (ex.: Orin) |
+| Mão de 3 dedos (Dex3-1) | não | opcional, com tato opcional |
+| Garantia | 8 meses | 18 meses |
 
-### Sensores
+Fonte: [site oficial da Unitree](https://www.unitree.com/g1) (acesso em 22/12/2026). Números da própria empresa.
 
-| Sensor | **Unitree G1** | Tesla Optimus | Figure 01 | Atlas | Digit |
-|--------|----------------|---------------|-----------|-------|-------|
-| **LIDAR** | ✅ Livox Mid-360 | ❌ (cameras only) | ❌ | ❌ | ✅ Velodyne |
-| **Câmeras** | 3x RGB | 8x cameras | 6x RGB + depth | Multiple | 5x stereo |
-| **IMU** | ✅ 6-axis | ✅ | ✅ | ✅ | ✅ |
-| **Force Sensors** | Pés + mãos | Tesla (proprietary) | Whole-body | Pés + corpo | Pés |
-| **Depth Sensing** | Stereo + LIDAR | Stereo (Tesla Vision) | Depth cameras | LIDAR histórico | Stereo |
+**Dados comuns às duas** (mesma fonte): 1320 x 450 x 200 mm em pé, câmera de profundidade e LiDAR 3D, CPU de 8 núcleos, Wi-Fi 6, bateria de 9.000 mAh (cerca de 2 horas), carregador de 54 V e 5 A.
 
----
+**Linha G1-D / G1-A**: versões com coluna elevatória ou base fixa ou com rodas, 4 kg por braço, garras ou mãos de 3 ou 5 dedos ([página oficial](https://www.unitree.com/mobile/G1-D/), acesso em 22/12/2026).
 
-### Disponibilidade e Custo
-
-| Aspecto | **Unitree G1** | Tesla Optimus | Figure 01 | Atlas | Digit |
-|---------|----------------|---------------|-----------|-------|-------|
-| **Preço** | 💰 $16k-$90k | $20k-$30k (futuro) | N/D | Não comercial | ~$150k+ |
-| **Disponibilidade** | ✅ **Comercial AGORA** | ❌ Protótipo (2025-2026?) | ❌ Beta privado | ❌ Pesquisa | ⚠️ Comercial (lotes pequenos) |
-| **Prazo Entrega** | 2-4 semanas | N/A | N/A | N/A | 6-12 meses |
-| **SDK Aberto** | ✅ **Sim** (Python, ROS2) | ⚠️ Limitado (futuro) | ❌ Fechado | ❌ Fechado | ⚠️ Parcial |
-| **Comunidade** | ✅ Ativa (3k+ devs) | ❌ Inexistente | ❌ Restrita | ❌ Acadêmica | ⚠️ Pequena |
+**SDK do EDU**: [unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2) em C++ (exemplos para g1 e outros robôs; última versão marcada 2.0.2, de 07/07/2025, com mudanças até 21/12/2026) e [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python) em Python (atualizado em 21/09/2026). Acesso em 22/12/2026.
 
 ---
 
-## 🤖 Análise Detalhada por Concorrente
+## 📊 Tabela comparativa (22/12/2026)
 
-### Tesla Optimus Gen 2
+"n/c" = não confirmado nas fontes consultadas. Não preenchemos lacunas com estimativas.
+
+| Modelo | Altura | Peso | DoF | Bateria | Carga | Preço | Situação |
+|---|---|---|---|---|---|---|---|
+| **G1 / G1 EDU** | 1,32 m | ~35 kg / 35 kg+ | 23 / 23 a 43 | 9.000 mAh, ~2 h | braço ~2 kg / ~3 kg | US$ 13,5 mil / sob consulta | à venda |
+| Unitree R1 | 1,23 m | ~27 a 29 kg | 20 a 26 / até 40 | n/c | n/c | a partir de US$ 4.900 | à venda |
+| Unitree H2 | 1,82 m | ~70 kg | 31 | n/c | braço: pico ~15 kg, nominal ~7 kg | vitrine US$ 29.900 (confirme com a Unitree) | à venda |
+| Figure 03 | 1,73 m | 61 kg | n/c | 5 h | 20 kg | n/c | pilotos comerciais |
+| Atlas (produto) | 1,9 m | 90 kg | 56 | troca a própria bateria | 50 kg instantânea / 30 kg contínua | n/c | pilotos / frota inicial |
+| Digit 5 | 1,81 m | 129 kg | n/c | 90 min, recarga em 9 min | 22,7 kg | n/c | anunciado (2027) |
+| 1X NEO | n/c | 29,9 kg | n/c | 842 Wh, 4 h | levanta 68 kg, carrega 25 kg | US$ 20 mil ou US$ 499/mês | pré-venda |
+| Fourier GR-3 | 1,65 m | 71 kg | 55 | n/c | n/c | n/c | lançado |
+| Tesla Optimus V3 | n/c | n/c | n/c | n/c | n/c | n/c | produção inicial, uso interno |
+
+Fontes da tabela:
+- Unitree: [G1](https://www.unitree.com/g1), [R1](https://www.unitree.com/R1), [H2](https://www.unitree.com/H2) (acesso em 22/12/2026). O R1 tem rótulo de carga confuso na página, por isso ficou "n/c".
+- Figure 03: [figure.ai/figure](https://www.figure.ai/figure) (acesso em 22/12/2026).
+- Atlas: [bostondynamics.com/products/atlas](https://bostondynamics.com/products/atlas/) (acesso em 22/12/2026).
+- Digit 5: [Agility, 15/09/2026](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale).
+- NEO: [1x.tech/neo](https://www.1x.tech/neo) (acesso em 22/12/2026) e [página da pré-venda](https://www.1x.tech/discover/neo-home-robot).
+- GR-3: [TechNode, 07/08/2025](https://technode.com/2025/08/07/fourier-intelligence-unveils-the-care-bot-gr-3-its-first-full-sized-companion-humanoid-robot/).
+- Optimus: a Tesla não publicou especificações do V3. Início de produção em [21/10/2026](https://ir.tesla.com/_flysystem/s3/sec/000162828026066738/tsla-20261021-gen.pdf).
+
+---
+
+## 🤖 O G1 frente a cada concorrente
 
 <Tabs>
-<TabItem value="specs" label="Especificações">
+<TabItem value="figure" label="Figure 03">
 
-**Anunciado:** Dezembro 2024 (Gen 2)
+**O que é**: humanoide redesenhado para casa e produção em massa, com capa de tecido lavável, carregamento sem fio pelos pés e 9% menos massa que o Figure 02, segundo a [Figure](https://www.figure.ai/news/introducing-figure-03) (09/10/2025).
 
-```
-Hardware:
-├─ Altura: 1.73m (closer to human)
-├─ Peso: 73kg
-├─ DOF: 28 (hands with 11 DOF each!)
-├─ Mãos: 5 dedos dextros, 11 DOF por mão
-└─ Bateria: Estimado 2.3 kWh (vs 432Wh do G1)
+**Onde está**: chegou à BMW de Spartanburg (EUA) para logística ([30/06/2026](https://www.figure.ai/news/f-03-at-bmw)). Não tem preço público.
 
-Computador:
-├─ Custom Tesla chip (baseado em FSD)
-├─ Estimado 300+ TOPS
-└─ Inference otimizado para Tesla Neural Net
-
-Sensores:
-├─ 8x câmeras (360° coverage)
-├─ ZERO LIDAR (Tesla Vision only)
-├─ Force/torque sensors em toda estrutura
-└─ Processamento: Tesla Autopilot stack adaptado
-```
+**Comparando com o G1:**
+- Figure 03 é maior e carrega muito mais (20 kg contra cerca de 2 a 3 kg no braço do G1).
+- O G1 tem preço publicado e venda aberta. O Figure 03 está em pilotos com empresas.
 
 </TabItem>
+<TabItem value="atlas" label="Atlas">
 
-<TabItem value="comparison" label="G1 vs Optimus">
+**O que é**: versão de produto do Atlas elétrico, apresentada na CES em janeiro de 2026. A frota de 2026 está toda reservada para a Hyundai e a Google DeepMind; outros clientes só a partir do início de 2027, segundo promessa da [Boston Dynamics](https://bostondynamics.com/blog/boston-dynamics-unveils-new-atlas-robot-to-revolutionize-industry/) (05/01/2026).
 
-**Vantagens do G1:**
+**Resultado divulgado**: num teste de uma semana na fábrica, completou 98% das sequências de peças, com intervenção humana em 9,5% delas, números da própria [Boston Dynamics](https://bostondynamics.com/blog/actions-and-agents-for-long-horizon-work) (16/12/2026).
 
-1. **Disponível AGORA**
-   - Você pode comprar e receber em semanas
-   - Optimus: "maybe 2026" segundo Elon
-
-2. **LIDAR Incluído**
-   - Navegação mais robusta em ambientes complexos
-   - Optimus depende 100% de câmeras (funciona, mas mais difícil)
-
-3. **SDK Aberto**
-   - G1: Python SDK completo, ROS2 nativo
-   - Optimus: Será limitado (Tesla quer controlar ecosystem)
-
-4. **Comunidade Existente**
-   - G1: 3k+ desenvolvedores, fóruns ativos
-   - Optimus: Zero (ainda não lançado)
-
-5. **Preço Conhecido**
-   - G1: $16k-$90k (real, hoje)
-   - Optimus: "$20k someday" (Elon time = +5 years?)
-
-**Vantagens do Optimus:**
-
-1. **Mãos Dextras Superiores**
-   - 11 DOF por mão vs 1 DOF (garra) do G1
-   - Manipulação fina possível
-
-2. **Integração Tesla**
-   - Se você tem fábrica Tesla, integra direto
-   - Fleet management by Tesla
-
-3. **Bateria Maior**
-   - ~8h autonomia vs 4.5h do G1
-   - Melhor para turnos longos
-
-4. **Escala de Produção**
-   - Tesla planeja milhões/ano
-   - G1: Centenas a milhares/ano
-
-**Veredicto:**
-```
-Escolha G1 se:
-✅ Precisa AGORA (pesquisa, desenvolvimento)
-✅ Quer SDK aberto e customização
-✅ Orçamento limitado ($16k entry)
-
-Escolha Optimus se:
-⏳ Pode esperar 2-3 anos
-⏳ Precisa de mãos dextras avançadas
-⏳ Quer integração com ecossistema Tesla
-```
+**Comparando com o G1:**
+- O Atlas é industrial: 1,9 m, 90 kg, carga de até 50 kg.
+- Não se compra hoje. O G1 se compra.
 
 </TabItem>
+<TabItem value="digit" label="Digit 5">
 
-<TabItem value="tech" label="Diferenças Técnicas">
+**O que é**: novo humanoide da Agility, feito para trabalhar perto de pessoas, com ferramentas trocáveis. Acesso antecipado previsto para o 1º semestre de 2027 e venda geral no fim de 2027, segundo a [Agility](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale) (15/09/2026). É anúncio, ainda não entregue.
 
-**Abordagem de Controle:**
+**Histórico**: o Digit 4 somou mais de 65 mil horas em clientes, segundo a mesma fonte (número da empresa).
 
-```python
-# Unitree G1: Model-based + Learning
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Usa modelo físico + RL para refinamento
+**Comparando com o G1:**
+- O Digit é para logística: levantamento repetido de 22,7 kg.
+- O G1 é menor, mais leve e voltado a aprendizado e pesquisa.
 
-class G1Controller:
-    def __init__(self):
-        self.physics_model = load_urdf('g1.urdf')
-        self.rl_policy = load('locomotion_policy.pt')
+</TabItem>
+<TabItem value="neo" label="1X NEO">
 
-    def step(self, command):
-        # 1. Modelo físico calcula torques base
-        torques = self.physics_model.inverse_dynamics(command)
+**O que é**: robô doméstico em pré-venda por US$ 20 mil ou US$ 499 por mês, com entregas nos EUA prometidas a partir de 2026, segundo a [1X](https://www.1x.tech/discover/neo-home-robot) (acesso em 22/12/2026). Não achamos confirmação de entrega a consumidores até 22/12/2026.
 
-        # 2. RL refina em tempo real
-        torques_refined = self.rl_policy(state, torques)
+**Comparando com o G1:**
+- O NEO mira a casa. O G1 mira aprendizado, pesquisa e demonstração.
+- O NEO ainda é pré-venda. O G1 já é vendido.
 
-        return torques_refined
+</TabItem>
+<TabItem value="optimus" label="Tesla Optimus">
 
+**O que é**: a Tesla começou a produção do Optimus V3 em Fremont e chamou os primeiros robôs de "qualidade de produção" ([21/10/2026](https://ir.tesla.com/_flysystem/s3/sec/000162828026066738/tsla-20261021-gen.pdf)). Entregas a clientes de fora só por volta do fim de 2027, como previsão ([Electrek, 22/10/2026](https://electrek.co/2026/10/22/tesla-optimus-delivery-late-2027-hands-ai-problems/)).
 
-# Tesla Optimus: End-to-end Learning
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Neural net faz TUDO (visão → ação)
+**Comparando com o G1:**
+- O Optimus não tem especificações nem preço públicos.
+- Por enquanto é uso interno da Tesla. Não dá para comprar.
 
-class OptimusController:
-    def __init__(self):
-        # Único modelo neural gigante
-        self.end_to_end_net = TeslaNN(
-            inputs=['cameras_8x'],
-            outputs=['joint_commands_28x']
-        )
+</TabItem>
+<TabItem value="unitree" label="Outros da Unitree">
 
-    def step(self):
-        # Cameras → NN → Joint commands direto
-        images = self.cameras.read_all()
-        joint_targets = self.end_to_end_net(images)
-        return joint_targets
-```
-
-**Implicações:**
-- **G1**: Mais interpretável, debug mais fácil
-- **Optimus**: "Magia negra" mas potencialmente melhor performance
+- **R1**: a partir de US$ 4.900, menor que o G1 (1,23 m). Fonte: [unitree.com/R1](https://www.unitree.com/R1) (acesso em 22/12/2026).
+- **H2**: 1,82 m e 31 DoF. A loja mostra US$ 29.900 como preço de vitrine ([loja Unitree](https://shop.unitree.com/products/unitree-g1), acesso em 22/12/2026). Confirme o valor real com a Unitree antes de contar com ele.
 
 </TabItem>
 </Tabs>
 
 ---
 
-### Figure 01
+## 📈 O mercado em poucas linhas
 
-<Tabs>
-<TabItem value="overview" label="Visão Geral">
+- No 3º trimestre de 2026 foram enviados mais de 16 mil humanoides no mundo. AgiBot ficou com 28,8%, Unitree com 26,1% e UBTech com 19,8%, segundo a [Counterpoint](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service) (03/12/2026).
+- A maior parte dos envios ainda vai para entretenimento, pesquisa e coleta de dados. No 1º semestre de 2026, essas categorias passavam de 60%; manufatura era 13% ([Counterpoint, 19/08/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-soar-nearly-300-percent-yoy-in-h1-2026)).
 
-**Figure AI - Backed by OpenAI, Nvidia, Microsoft**
-
-```
-Hardware:
-├─ Altura: 1.68m
-├─ Peso: 70kg
-├─ DOF: 16 (simplified for cost)
-├─ Mãos: Custom grippers (simple)
-├─ Payload: 20kg (foco em warehouse)
-
-Software:
-├─ GPT-4V integration (multimodal LLM)
-├─ Voice commands ("Pick up the box")
-├─ Vision-language-action model
-└─ Cloud-connected (requires internet)
-
-Status:
-└─ Beta testing em warehouse BMW
-   └─ Não disponível para venda pública ainda
-```
-
-</TabItem>
-
-<TabItem value="vs-g1" label="G1 vs Figure 01">
-
-**Vantagens do G1:**
-
-1. **Mais DOF** (35 vs 16)
-   - G1 mais versátil para tarefas complexas
-   - Figure 01 otimizado para warehouse (pick/place)
-
-2. **LIDAR**
-   - Navegação mais robusta
-   - Figure depende de depth cameras
-
-3. **Disponível para Compra**
-   - G1: Sim
-   - Figure 01: Beta privado apenas
-
-4. **Funciona Offline**
-   - G1: Sim (100% onboard)
-   - Figure 01: Requer conexão cloud para LLM
-
-**Vantagens do Figure 01:**
-
-1. **Payload** (20kg vs 3kg)
-   - Muito melhor para tarefas industriais pesadas
-   - G1 limitado a objetos leves
-
-2. **Integração LLM**
-   - GPT-4V embarcado
-   - Comandos naturais: "Find the red box and bring it to me"
-
-3. **Backing Financeiro**
-   - $675M em funding (OpenAI, Nvidia, Microsoft)
-   - G1: Empresa menor, menos recursos
-
-**Casos de Uso:**
-```
-Use G1 para:
-✅ Pesquisa acadêmica
-✅ Desenvolvimento de algoritmos
-✅ Tarefas leves/médias
-
-Use Figure 01 para:
-✅ Warehouse automation (quando disponível)
-✅ Manufatura (linhas de produção)
-✅ Tarefas com comandos de linguagem natural
-```
-
-</TabItem>
-</Tabs>
+Isso ajuda a entender o G1: ele está no segmento que mais vende hoje, o de pesquisa e educação.
 
 ---
 
-### Boston Dynamics Atlas
+## 🏆 Resumo: quando o G1 faz sentido
 
-<Tabs>
-<TabItem value="legend" label="A Lenda">
-
-**Atlas: O Robô Mais Famoso do Mundo**
-
-```
-Specs (2024 Electric Version):
-├─ Altura: 1.50m
-├─ Peso: 89kg
-├─ DOF: 28
-├─ Velocidade: 3.5 m/s (corrida!)
-├─ Agilidade: Backflips, parkour
-└─ Autonomia: ~1h (elétrico)
-
-Histórico:
-├─ 2013: Versão hidráulica (DARPA Robotics Challenge)
-├─ 2016: Parkour demonstrations
-├─ 2023: Retirado (hidráulico)
-└─ 2024: Versão elétrica anunciada (não comercial)
-```
-
-**Por que Atlas NÃO é concorrente direto:**
-- ❌ Não é comercial (Boston Dynamics não vende)
-- ❌ Preço: >$1M estimado (se vendesse)
-- ❌ Foco: Pesquisa avançada, não produtos
-
-</TabItem>
-
-<TabItem value="what-if" label="E Se Fosse?">
-
-**Hipótese: Se Atlas fosse comercial...**
-
-| Aspecto | Atlas | Unitree G1 |
-|---------|-------|------------|
-| **Performance** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ |
-| **Agilidade** | ⭐⭐⭐⭐⭐ (backflips!) | ⭐⭐⭐ (walking/jogging) |
-| **Robustez** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
-| **Custo** | 💰💰💰💰💰 ($1M+) | 💰 ($16k-$90k) |
-| **Praticidade** | ⭐⭐ (1h bateria) | ⭐⭐⭐⭐ (4.5h) |
-| **SDK** | ❌ Fechado | ✅ Aberto |
-
-**Por Que G1 Ainda Vence para Maioria:**
-- 📦 Disponível AGORA
-- 💵 100x mais barato (?)
-- 🔓 SDK aberto (pesquisa)
-- 🔋 4x mais autonomia
-
-**Quando Atlas Seria Melhor:**
-- 🏗️ Construção (terreno extremo)
-- 🚒 Resgate (precisa de agilidade extrema)
-- 🎪 Demonstrações (wow factor)
-
-</TabItem>
-</Tabs>
-
----
-
-### Agility Digit
-
-<Tabs>
-<TabItem value="industrial" label="Foco Industrial">
-
-**Agility Robotics Digit - Warehouse Specialist**
-
-```
-Specs:
-├─ Altura: 1.75m
-├─ Peso: 65kg
-├─ DOF: 20
-├─ Payload: 16kg (optimized for boxes)
-├─ Design: Pássaro (bird-like legs)
-└─ Autonomia: 4h
-
-Diferencial:
-├─ Projetado ESPECIFICAMENTE para warehouse
-├─ Braços simples (apenas pegar caixas)
-├─ Pernas bird-like (mais eficientes)
-└─ Já em produção (Ford, Amazon testando)
-
-Preço:
-└─ Estimado $150k-$250k
-   └─ Mas vendido em lotes/fleet
-```
-
-</TabItem>
-
-<TabItem value="digit-vs-g1" label="Digit vs G1">
-
-**G1 Vence em:**
-- 💰 **Custo** ($16k vs $150k+)
-- 🔓 **SDK** (aberto vs limitado)
-- 🎯 **Versatilidade** (35 DOF vs 20)
-- 🏫 **Educação/Pesquisa** (acessível)
-
-**Digit Vence em:**
-- 📦 **Payload** (16kg vs 3kg)
-- 🏭 **Industrial-Grade** (built for 24/7)
-- 🚛 **Suporte Enterprise** (Agility oferece fleet management)
-- ⚙️ **Warehouse-Optimized** (design específico)
-
-**Conclusão:**
-```
-G1 = Pesquisa, desenvolvimento, educação, versatilidade
-Digit = Produção industrial, warehouse, ROI comercial
-```
-
-</TabItem>
-</Tabs>
-
----
-
-## 📈 Roadmap e Futuro
-
-### Próximas Gerações (2025-2027)
-
-<Tabs>
-<TabItem value="g1-roadmap" label="Unitree G1 Roadmap">
-
-```
-2024 Q4 - G1 v1.0 (ATUAL)
-├─ 35 DOF
-├─ Jetson Orin NX
-└─ Garra simples
-
-2025 Q2 - G1 v1.5 (Planejado)
-├─ Mãos 5 dedos (10 DOF/mão)
-├─ Sensores táteis no corpo todo
-├─ Bateria 12Ah (6h autonomia)
-└─ MindOn OS beta
-
-2026 Q1 - G1 v2.0
-├─ Jetson Thor (1000 TOPS)
-├─ Navigation sem LIDAR (cameras only)
-├─ LLM embarcado (Llama 3 quantized)
-└─ Preço reduzido: $12k (EDU)
-
-2027 - G1 Pro
-├─ Versão industrial reforçada
-├─ IP65 (dust/water resistant)
-├─ 8h+ autonomia
-└─ Fleet management cloud
-```
-
-</TabItem>
-
-<TabItem value="market" label="Mercado">
-
-**Projeções de Vendas (Unitree):**
-
-```
-2024: ~500 unidades
-├─ 60% Universidades
-├─ 30% Empresas tech
-└─ 10% Indivíduos
-
-2025: ~3,000 unidades (est.)
-├─ Expansão comercial
-└─ Preço reduzindo
-
-2027: ~20,000 unidades (goal)
-├─ Mass production
-└─ Competição com Tesla Optimus
-```
-
-**Comparação com Concorrentes:**
-
-| Empresa | 2024 | 2025 (est.) | 2027 (goal) |
-|---------|------|-------------|-------------|
-| Unitree | 500 | 3,000 | 20,000 |
-| Tesla | 0 | 100 (beta) | 1,000,000 (!?) |
-| Figure | 10 (beta) | 500 | 10,000 |
-| Agility | 50 | 500 | 5,000 |
-| Boston D. | 0 | 0 | 0 (não vende) |
-
-</TabItem>
-</Tabs>
-
----
-
-## 🏆 Veredito Final
-
-### Quando Escolher Cada Robô
-
-```
-┌─────────────────────────────────────────────────────┐
-│ Use Case: Pesquisa Acadêmica                       │
-│ Vencedor: UNITREE G1 ⭐                             │
-│ Razão: Custo acessível + SDK aberto + disponível   │
-└─────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────┐
-│ Use Case: Desenvolvimento de Software              │
-│ Vencedor: UNITREE G1 ⭐                             │
-│ Razão: ROS2 nativo, comunidade, documentação       │
-└─────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────┐
-│ Use Case: Warehouse Automation (2024)              │
-│ Vencedor: AGILITY DIGIT                            │
-│ Razão: Payload, industrial-grade, já disponível    │
-└─────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────┐
-│ Use Case: Manufatura com LLM (futuro)              │
-│ Vencedor: FIGURE 01 (se ficar disponível)          │
-│ Razão: GPT-4V integration, backing forte           │
-└─────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────┐
-│ Use Case: Mass Market Consumer (2026+)             │
-│ Vencedor: TESLA OPTIMUS (se cumprir promessas)     │
-│ Razão: Escala de produção, custo, brand            │
-└─────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────┐
-│ Use Case: Melhor Custo-Benefício HOJE (2024)       │
-│ Vencedor: UNITREE G1 ⭐⭐⭐                          │
-│ Razão: $16k, disponível, completo, open            │
-└─────────────────────────────────────────────────────┘
-```
+| Situação | O G1 serve? |
+|---|---|
+| Aprender e operar um humanoide | ✅ G1 básico serve |
+| Programar o robô (Python, C++) | ✅ só o **G1 EDU** |
+| Pesquisa com IA, simulação, aprendizado por reforço | ✅ só o **G1 EDU** |
+| Carregar peso (caixas, peças) | ❌ carga do braço de 2 a 3 kg |
+| Robô para tarefas domésticas | ❌ não é a proposta |
 
 ---
 
@@ -505,13 +164,12 @@ Digit = Produção industrial, warehouse, ROI comercial
 
 Após este módulo, você deve saber:
 
-- [ ] G1 é o mais acessível ($16k-$90k vs &gt;$150k outros)
-- [ ] G1 é ÚNICO disponível comercialmente hoje (2024)
-- [ ] Optimus tem mãos superiores mas ainda é vaporware
-- [ ] Figure 01 tem melhor payload (20kg vs 3kg)
-- [ ] Atlas é lenda mas não comercial
-- [ ] Digit é especialista em warehouse
-- [ ] Para pesquisa/educação: G1 é escolha óbvia
+- [ ] Que só o **G1 EDU** permite programar (o básico não tem SDK)
+- [ ] O preço oficial do G1 básico (US$ 13,5 mil) e que o EDU é sob consulta
+- [ ] Ler a tabela comparativa e o que "n/c" significa
+- [ ] Que Atlas, Figure 03 e Optimus não estão à venda aberta
+- [ ] Que Digit 5 e NEO ainda são anúncio ou pré-venda
+- [ ] Que os números são dos fabricantes, sem auditoria
 
 ---
 
@@ -520,11 +178,11 @@ Após este módulo, você deve saber:
 :::tip Próximo Módulo
 **[🛒 Aquisição e Setup Inicial →](./aquisicao-setup)**
 
-Como comprar, importar, unbox e fazer primeiro boot do G1.
+Preço oficial, garantia, regras de importação conhecidas e primeiros passos com o G1.
 :::
 
 ---
 
-**⏱️ Tempo de estudo:** 35-45 minutos
+**⏱️ Tempo de estudo:** 25-35 minutos
 **📊 Nível:** Iniciante-Intermediário
-**📝 Comparação**: Atualizada Dezembro 2024
+**📝 Comparação:** atualizada em dezembro de 2026

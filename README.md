@@ -22,13 +22,13 @@ Inspirada no padrão **FETD (Formação em Engenharia de Tecnologia Digital)**, 
 - ✅ **Open Source** - Código aberto no GitHub
 - ✅ **Progressivo** - Do básico ao avançado, passo a passo
 - ✅ **Prático** - Aplicações reais, simuladores e exemplos de código
-- ✅ **Base sólida** - Módulos escritos em 2024–2025, com os robôs daquela época (Tesla Optimus, Unitree H1, Figure 02)
+- ✅ **Atualizado em dez/2026** - Modelos, mercado, aplicações e compra do G1 com fontes datadas; tutoriais de 2024–2025
 
 ---
 
 ## 🆕 Atualização (dezembro de 2026)
 
-Os fundamentos daqui continuam valendo. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga as trilhas novas do INEMA. Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
+Reescritos com fontes datadas: modelos, história, aplicações e futuro (Tier 1) e introdução, specs, compra, casos de uso e roadmap do G1 (Tier 1.1). Os tutoriais de operação e programação (Tiers 2 a 4) são de 2024–2025 e não foram revisados. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga as trilhas novas do INEMA. Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
 
 - [FTH 0 · O corpo do humanoide](https://inematds.github.io/formacao-fth-anatomia-v72/) · [FTH 1 · Ensinar a andar](https://inematds.github.io/formacao-fth-locomocao-v72/) · [FTH 2 · Do simulador ao chão](https://inematds.github.io/formacao-fth-sim2real-v72/) · [FTH 3 · Corpo inteiro](https://inematds.github.io/formacao-fth-corpo-inteiro-v72/) · [FTH 4 · Operar um humanoide real](https://inematds.github.io/formacao-fth-operar-v72/)
 - [VLA Mastery: a IA que vê, entende e age](https://inematds.github.io/vla-mastery/)
@@ -46,7 +46,7 @@ Os fundamentos daqui continuam valendo. Para treinar e operar humanoides com as 
 | # | Módulo | Tempo | Conteúdo |
 |---|--------|-------|----------|
 | 1 | 🤖 Introdução aos Humanoides | 10 min | O que são, história, aplicações |
-| 2 | 📜 História e Evolução | 15 min | WABOT-1 até Tesla Optimus (2024) |
+| 2 | 📜 História e Evolução | 15 min | WABOT-1 até 2026 |
 | 3 | 🤖 Principais Modelos | 20 min | Unitree H1, Optimus, Figure 02, Atlas |
 | 4 | 🎯 Sensores | 18 min | Câmeras, LIDAR, IMU, força, e-skin |
 | 5 | 🦾 Atuadores e Controle | 20 min | Servos, QDD, hidráulica, controle de torque |
@@ -54,7 +54,7 @@ Os fundamentos daqui continuam valendo. Para treinar e operar humanoides com as 
 | 7 | 🔋 Energia e Bateria | 14 min | Li-Ion, LFP, BMS, autonomia |
 | 8 | 🧠 Software e IA | 22 min | ROS2, RL, LLMs, SLAM, visão |
 | 9 | 🏭 Aplicações Práticas | 16 min | Tesla, BMW, Amazon (casos reais) |
-| 10 | 🔮 O Futuro dos Humanoides | 18 min | Projeções 2025-2050 |
+| 10 | 🔮 O Futuro dos Humanoides | 18 min | Projeções datadas, IA e regulação |
 
 **Total:** ~3 horas de conteúdo rico com tabs interativos, tabelas comparativas e exemplos de código.
 
@@ -281,17 +281,14 @@ Este projeto está licenciado sob a **Licença MIT** - veja o arquivo [LICENSE](
 
 - **GitHub Issues:** [Reporte bugs ou sugira features](https://github.com/inematds/HG1/issues)
 - **Discussions:** [Perguntas e discussões](https://github.com/inematds/HG1/discussions)
-- **Email:** [nmaldaner@example.com](mailto:nmaldaner@example.com)
 
 ---
 
 ## 🗺️ Roadmap
 
-- [x] **Q4 2024:** Tier 1 completo (10 módulos)
-- [ ] **Q1 2025:** Tier 2 - Operação e Simuladores
-- [ ] **Q2 2025:** Tier 3 - Programação ROS2
-- [ ] **Q3 2025:** Projetos práticos e certificados
-- [ ] **Q4 2025:** Integração com simuladores online
+- **2024–2025:** Tiers 1 a 4 escritos (fundamentos, operação, programação ROS 2, MindOn).
+- **Dezembro de 2026:** módulos de mercado, modelos, aplicações, futuro e compra do G1 reescritos com fontes datadas.
+- O curso é gratuito e aberto e não emite certificado.
 
 ---
 

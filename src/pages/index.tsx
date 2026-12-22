@@ -181,11 +181,12 @@ export default function Home(): JSX.Element {
             Atualização · dezembro de 2026
           </p>
           <h2 className="text-3xl font-bold mb-3 text-neutral-900 dark:text-white">
-            Os módulos abaixo foram escritos em 2024 e 2025
+            O panorama dos humanoides foi reescrito em dezembro de 2026
           </h2>
           <p className="text-lg mb-6 text-neutral-700 dark:text-neutral-300">
-            Os fundamentos continuam valendo. Os robôs citados (Optimus, Unitree H1, Figure 02) são os
-            daquela época. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga estas trilhas do INEMA.
+            Modelos, história, aplicações, futuro e a compra do G1 (Tiers 1 e 1.1) agora trazem fonte e data em
+            cada fato. Os tutoriais de operação e programação (Tiers 2 a 4) são de 2024–2025. Para treinar e operar
+            humanoides com as ferramentas dos cursos de 2026, siga estas trilhas do INEMA.
             Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
           </p>
           <ul className="space-y-2 text-lg">
