@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: 4. Sistema Computacional
-description: Jetson Orin NX, processamento e IA
+description: Os computadores do Unitree G1 e do G1 EDU, o que a Unitree publica e o que conferir no seu robô
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,549 +9,103 @@ import TabItem from '@theme/TabItem';
 
 # 🖥️ Sistema Computacional
 
+:::info Revisado em dezembro de 2026
+A versão anterior afirmava que todo G1 vem com Jetson Orin NX 16 GB, Ubuntu 20.04, JetPack 5.1.2, ROS 2 Humble pré-instalado, senha padrão e nós ROS como `/camera_node`, e trazia código de TensorRT e "zero-copy" sem relação com o G1. Nada disso está na documentação oficial. O módulo foi refeito com a [página oficial do G1](https://www.unitree.com/g1), o **G1 User Manual (V1.6)** e os repositórios da Unitree no [GitHub](https://github.com/unitreerobotics) (acessos em 22/12/2026).
+:::
+
 :::tip Objetivo
-Entender o computador embarcado do G1: Jetson Orin NX, arquitetura, ROS2, processamento de IA e otimizações.
+Entender quantos computadores o G1 tem, o que cada um faz, o que muda no G1 EDU e como descobrir com segurança o que está instalado no seu robô.
 :::
 
 ---
 
-## 🧠 NVIDIA Jetson Orin NX 16GB
+## 🧠 O que a Unitree publica
 
-### Arquitetura do SoM (System on Module)
+Da [página oficial](https://www.unitree.com/g1) (acesso em 22/12/2026):
 
-```
-┌────────────────────────────────────────────────┐
-│       NVIDIA Jetson Orin NX 16GB SOM           │
-├────────────────────────────────────────────────┤
-│  CPU: 8-core ARM Cortex-A78AE @ 2.0 GHz       │
-│  ├─ 4x Big cores (high performance)            │
-│  └─ 4x Little cores (energy efficient)         │
-├────────────────────────────────────────────────┤
-│  GPU: 1024-core NVIDIA Ampere                  │
-│  ├─ 32 Tensor Cores (IA acelerada)             │
-│  ├─ 8 RT Cores (raytracing - não usado)        │
-│  └─ 100 TOPS (INT8) / 50 TFLOPS (FP16)         │
-├────────────────────────────────────────────────┤
-│  Memory: 16GB LPDDR5                            │
-│  ├─ Bandwidth: 102 GB/s                        │
-│  └─ Shared entre CPU/GPU (unified memory)      │
-├────────────────────────────────────────────────┤
-│  Storage: 64GB eMMC (sistema)                  │
-│  └─ Slot NVMe M.2 para expansão (até 2TB)      │
-├────────────────────────────────────────────────┤
-│  Conectividade:                                 │
-│  ├─ 2x GbE (Gigabit Ethernet)                  │
-│  ├─ 4x USB 3.2                                 │
-│  ├─ HDMI 2.1 (debug/desenvolvimento)           │
-│  ├─ 3x MIPI CSI-2 (câmeras)                    │
-│  ├─ 2x CAN Bus                                 │
-│  └─ GPIO, I2C, SPI, UART                       │
-├────────────────────────────────────────────────┤
-│  Power: 10-25W (configurável)                  │
-│  OS: Ubuntu 20.04 (JetPack 5.1.2)              │
-└────────────────────────────────────────────────┘
-```
+| Item | G1 | G1 EDU |
+|---|---|---|
+| Computador básico | CPU de 8 núcleos de alto desempenho | igual |
+| Módulo de alto desempenho | não tem | opcional, "de várias marcas e modelos, como Orin" |
+| Programação (SDK) | **não** | sim |
+| Atualização pelo ar (OTA) | sim | sim |
+
+O manual do usuário repete: CPU de 8 núcleos; no EDU, NVIDIA Jetson Orin.
+
+A Unitree **não publica** na página o modelo exato da CPU, a memória, o armazenamento nem o sistema operacional.
 
 ---
 
-### Por Que Jetson Orin NX?
+## 🧩 Dois papéis: controlar o corpo e rodar o seu programa
 
-<Tabs>
-<TabItem value="ai" label="IA Acelerada">
+Mesmo sem todos os detalhes, a ideia é simples:
 
-**100 TOPS de Performance**
+```text
+pseudocódigo para entender a ideia (não é a arquitetura oficial)
 
-TOPS = Tera Operations Per Second (trilhões ops/seg)
-
-```python
-# Exemplo: YOLO detection com GPU
-import tensorrt as trt
-
-# Modelo YOLO otimizado para Jetson
-model = trt.load_engine('yolov8n_fp16.trt')
-
-# Inference em uma imagem 1920x1080
-frame = camera.read()
-detections = model.infer(frame)  # ~3ms (333 FPS!)
-
-# Mesmo modelo sem GPU: ~150ms (6 FPS)
-# Aceleração: 50x mais rápido
+[computador de locomoção]  ← vem em todo G1, roda o controle de equilíbrio e passos da Unitree
+        │
+        │  rede interna do robô (Ethernet, 192.168.123.x)
+        │
+[computador de desenvolvimento]  ← só no G1 EDU (opcional), roda o SEU programa
+        │
+[seu PC]  ← também pode rodar o seu programa, ligado por cabo na mesma rede
 ```
 
-**Aplicações que Usam 100 TOPS:**
-1. **Visão Computacional** (40 TOPS)
-   - YOLO object detection
-   - Pose estimation (detectar pessoas)
-   - Depth estimation
+- **Computador de locomoção.** Faz o robô ficar de pé e andar. É o "programa de movimento interno" que o manual cita. No G1 básico, é o único caminho: você comanda pelo controle remoto e pelo app.
+- **Computador de desenvolvimento (EDU).** Recebe o seu código. O [xr_teleoperate](https://github.com/unitreerobotics/xr_teleoperate), projeto oficial da Unitree, usa por padrão o endereço **192.168.123.164** para esse computador.
+- **Seu PC.** Os exemplos do SDK rodam também num PC externo ligado por cabo. O README do [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) manda o PC usar o IP **192.168.123.99**, máscara 255.255.255.0.
 
-2. **Navegação** (30 TOPS)
-   - SLAM (mapeamento simultâneo)
-   - Path planning
-   - Obstacle avoidance
-
-3. **Controle** (20 TOPS)
-   - Modelo preditivo de estabilidade
-   - Otimização de marcha em tempo real
-
-4. **Reserva** (10 TOPS)
-   - Tarefas customizadas do usuário
-
-</TabItem>
-
-<TabItem value="comparison" label="Comparação">
-
-**Jetson Orin NX vs Alternativas:**
-
-| Plataforma | TOPS | CPU | RAM | Preço | Consumo |
-|------------|------|-----|-----|-------|---------|
-| **Orin NX 16GB** | 100 | 8-core A78 | 16GB | $800 | 10-25W |
-| Orin Nano 8GB | 40 | 6-core A78 | 8GB | $500 | 7-15W |
-| Orin AGX 64GB | 275 | 12-core A78 | 64GB | $2000 | 15-60W |
-| Xavier NX | 21 | 6-core Carmel | 16GB | $400 | 10-20W |
-| Raspberry Pi 5 | ~2 | 4-core A76 | 8GB | $80 | 5W |
-| Intel NUC i7 | ~5 | x86 i7 | 32GB | $1200 | 30-65W |
-
-**Por que NX é ideal para G1:**
-- ✅ Balance perfeito: performance/custo/energia
-- ✅ 16GB suficiente para múltiplos modelos IA simultâneos
-- ✅ Compatível com ROS2 nativo (ARM)
-- ✅ Ecossistema maduro (JetPack, TensorRT)
-
-</TabItem>
-
-<TabItem value="power-modes" label="Modos de Energia">
-
-**NVP Model (NVIDIA Power Model):**
-
-```bash
-# Listar modos disponíveis
-sudo nvpmodel -q
-
-Available modes:
-- Mode 0: MAXN (max performance) - 25W
-- Mode 1: 15W - balanced
-- Mode 2: 10W - power save
-
-# G1 usa Mode 1 (15W) por padrão
-sudo nvpmodel -m 1
-
-# Para desenvolvimento intenso, usar MAXN
-sudo nvpmodel -m 0
-```
-
-**Comparação de Performance:**
-
-| Modo | CPU Max | GPU Max | RAM BW | TOPS | Uso |
-|------|---------|---------|--------|------|-----|
-| MAXN (25W) | 2.0GHz | 918MHz | 102GB/s | 100 | Desenvolvimento |
-| 15W | 1.5GHz | 765MHz | 85GB/s | 70 | **Produção (G1)** |
-| 10W | 1.2GHz | 624MHz | 68GB/s | 50 | Economia extrema |
-
-**Quando Trocar:**
-```python
-# Detectar carga de trabalho
-if heavy_ai_task:
-    os.system('sudo nvpmodel -m 0')  # MAXN
-else:
-    os.system('sudo nvpmodel -m 1')  # Default
-```
-
-</TabItem>
-</Tabs>
+:::warning Modo de depuração e conflito de comandos
+O manual avisa: no modo de desenvolvedor, comandos do controle remoto e da API de alto nível podem **conflitar** e deixar o robô instável. Para controle de baixo nível pelo SDK, o programa de movimento interno precisa parar de mandar comandos: isso é o **modo de depuração** (segurar L2 + clicar R2, a partir de torque zero ou amortecimento). Veja [Modos de Operação](./modos-operacao).
+:::
 
 ---
 
-## 🐧 Sistema Operacional
+## 🔍 Qual Jetson vem no EDU?
 
-### Ubuntu 20.04 + JetPack 5.1.2
+A página oficial diz só "como Orin", e o manual diz "NVIDIA Jetson Orin", sem dar o modelo exato (Nano, NX ou AGX), a memória nem o armazenamento. O EDU tem opções. **Confira no seu robô.**
 
-**O que vem instalado:**
+Comandos Linux padrão para conferir (rode no computador de desenvolvimento, por SSH ou com monitor):
 
+```bash
+uname -a                      # kernel e arquitetura (aarch64 = ARM, típico de Jetson)
+cat /etc/os-release           # versão do Ubuntu
+nproc                         # número de núcleos
+free -h                       # memória
+df -h                         # armazenamento
+cat /etc/nv_tegra_release     # só em Jetson: versão do Linux for Tegra (base do JetPack)
 ```
-┌─ Base System ─────────────────────┐
-│ Ubuntu 20.04.6 LTS (Focal Fossa)  │
-│ Kernel: 5.10.104-tegra            │
-│ Python: 3.8.10                    │
-└───────────────────────────────────┘
 
-┌─ NVIDIA JetPack 5.1.2 ────────────┐
-│ CUDA 11.4                          │
-│ cuDNN 8.6                          │
-│ TensorRT 8.5.2                     │
-│ VPI (Vision Programming Interface) │
-│ DeepStream SDK 6.2                 │
-└───────────────────────────────────┘
-
-┌─ ROS & Robotics ──────────────────┐
-│ ROS2 Humble (LTS)                  │
-│ Gazebo 11                          │
-│ MoveIt 2                           │
-└───────────────────────────────────┘
-
-┌─ AI Frameworks ───────────────────┐
-│ PyTorch 1.13 (ARM + CUDA)          │
-│ TensorFlow 2.11                    │
-│ ONNX Runtime 1.14                  │
-└───────────────────────────────────┘
-```
+Usuário e senha do computador de desenvolvimento **não estão nos repositórios oficiais**, e as fontes de terceiros não concordam entre si. Use o que vem no manual ou na documentação entregue com o seu robô.
 
 ---
 
-### Acesso ao Sistema
+## 🧪 O que dá para rodar no computador de desenvolvimento
 
-<Tabs>
-<TabItem value="ssh" label="SSH">
+Se o seu EDU tem um Jetson, ele é um computador Linux ARM com GPU NVIDIA. Em princípio roda o que roda em Jetson: Python, o SDK da Unitree, ROS 2 e modelos de IA.
 
-**Conectar via WiFi/Ethernet:**
+O que a Unitree e a NVIDIA publicam para isso (acesso em 22/12/2026):
 
-```bash
-# G1 cria hotspot WiFi quando ligado
-SSID: Unitree-G1-XXXX
-Password: (fornecida com robô)
+| Para quê | Projeto oficial |
+|---|---|
+| Programar o robô (Python) | [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python) |
+| Programar o robô (C++) | [unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2) |
+| ROS 2 | [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) (README cita foxy e humble, com CycloneDDS 0.10.x) |
+| Teleoperação com óculos XR | [xr_teleoperate](https://github.com/unitreerobotics/xr_teleoperate) |
+| Modelos de IA da NVIDIA no Jetson Orin | [Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T) (tem guia para Jetson Orin) |
 
-# IP padrão: 192.168.123.1
-
-# SSH
-ssh unitree@192.168.123.1
-# Senha padrão: 123
-
-# Trocar senha
-passwd
-```
-
-**Desenvolvimento Remoto:**
-```bash
-# VS Code Remote SSH
-# Instalar extensão: Remote - SSH
-
-# .ssh/config
-Host unitree-g1
-    HostName 192.168.123.1
-    User unitree
-    ForwardX11 yes  # Para GUIs
-
-# Conectar
-code --remote ssh-remote+unitree-g1 /home/unitree/workspace
-```
-
-</TabItem>
-
-<TabItem value="monitor" label="Monitor Direto">
-
-**Conectar HDMI + USB:**
-
-```
-G1 possui:
-├─ Porta HDMI (lado torso)
-├─ Porta USB (teclado/mouse)
-└─ Boot direto para Ubuntu Desktop
-
-Uso: Debugging, setup inicial
-Não recomendado para operação (cabos limitam movimento)
-```
-
-</TabItem>
-
-<TabItem value="jupyter" label="Jupyter Notebook">
-
-**Desenvolvimento Interativo:**
-
-```bash
-# No G1 via SSH
-jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser
-
-# No seu PC
-# Acessar: http://192.168.123.1:8888
-
-# Token aparece no terminal do G1
-```
-
-**Exemplo - Testar Câmera:**
-```python
-# Jupyter cell
-import cv2
-from unitree_sdk import Robot
-
-robot = Robot()
-frame = robot.camera_front.read()
-
-# Mostrar inline
-from IPython.display import Image, display
-_, encoded = cv2.imencode('.jpg', frame)
-display(Image(data=encoded.tobytes()))
-```
-
-</TabItem>
-</Tabs>
+:::note Pense na energia e no calor
+O computador extra gasta bateria e esquenta. A página oficial diz que o G1 usa refrigeração a ar local. Programas pesados (visão, IA) encurtam a sessão. Teste com o robô pendurado e por pouco tempo.
+:::
 
 ---
 
-## 🤖 ROS2 Humble
-
-### Arquitetura ROS2 no G1
-
-```
-┌────────────────── ROS2 Nodes ──────────────────┐
-│                                                 │
-│  /camera_node → /camera/image_raw (topic)       │
-│       ↓                                         │
-│  /yolo_detector → /detections (topic)           │
-│       ↓                                         │
-│  /navigation → /cmd_vel (topic) → Motores       │
-│                                                 │
-└─────────────────────────────────────────────────┘
-```
-
----
-
-### Nodes Principais do G1
-
-<Tabs>
-<TabItem value="sensors" label="Sensor Nodes">
-
-```bash
-# Listar nodes ativos
-ros2 node list
-
-/lidar_node          # Publica point clouds
-/camera_front_node   # Câmera principal
-/camera_left_node    # Stereo esquerda
-/camera_right_node   # Stereo direita
-/imu_node            # IMU (acelerômetro + gyro)
-/joint_state_node    # Posições de todos motores
-```
-
-**Exemplo - Ler Câmera:**
-```bash
-# Ver imagem (requer X11 forwarding)
-ros2 run image_tools showimage --ros-args \
-  -r image:=/camera/front/image_raw
-
-# Salvar frame
-ros2 run image_view image_saver --ros-args \
-  -r image:=/camera/front/image_raw
-```
-
-</TabItem>
-
-<TabItem value="control" label="Control Nodes">
-
-```bash
-/locomotion_controller    # Controle de caminhada
-/arm_left_controller      # Braço esquerdo
-/arm_right_controller     # Braço direito
-/balance_controller       # Estabilização
-/gait_planner             # Planejamento de marcha
-```
-
-**Comandar Movimento:**
-```bash
-# Caminhar para frente a 0.5 m/s
-ros2 topic pub --once /cmd_vel geometry_msgs/Twist \
-  "{linear: {x: 0.5, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
-
-# Girar (0.5 rad/s)
-ros2 topic pub --once /cmd_vel geometry_msgs/Twist \
-  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.5}}"
-```
-
-</TabItem>
-
-<TabItem value="ai" label="AI Nodes">
-
-```python
-# Node customizado - YOLO detector
-import rclpy
-from rclpy.node import Node
-from sensor_msgs.msg import Image
-from vision_msgs.msg import Detection2DArray
-from cv_bridge import CvBridge
-import cv2
-import tensorrt as trt
-
-class YOLODetector(Node):
-    def __init__(self):
-        super().__init__('yolo_detector')
-
-        # Subscriber para câmera
-        self.sub = self.create_subscription(
-            Image,
-            '/camera/front/image_raw',
-            self.image_callback,
-            10
-        )
-
-        # Publisher para detecções
-        self.pub = self.create_publisher(
-            Detection2DArray,
-            '/detections',
-            10
-        )
-
-        self.bridge = CvBridge()
-        self.model = trt.load_engine('yolov8n.trt')
-
-    def image_callback(self, msg):
-        # Converter ROS Image -> OpenCV
-        cv_image = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
-
-        # Inferência
-        detections = self.model.infer(cv_image)
-
-        # Publicar detecções
-        detection_msg = self.format_detections(detections)
-        self.pub.publish(detection_msg)
-
-def main():
-    rclpy.init()
-    node = YOLODetector()
-    rclpy.spin(node)
-
-if __name__ == '__main__':
-    main()
-```
-
-</TabItem>
-</Tabs>
-
----
-
-## ⚡ Otimizações de Performance
-
-### TensorRT - Otimização de Modelos IA
-
-**Converter PyTorch → TensorRT:**
-
-```python
-import torch
-import torch_tensorrt
-
-# Modelo PyTorch original
-model = torch.hub.load('ultralytics/yolov8', 'yolov8n')
-model.eval().cuda()
-
-# Converter para TensorRT
-trt_model = torch_tensorrt.compile(
-    model,
-    inputs=[torch_tensorrt.Input(shape=[1, 3, 640, 640])],
-    enabled_precisions={torch.float16},  # FP16 (2x mais rápido)
-)
-
-# Salvar
-torch.jit.save(trt_model, 'yolov8n_fp16.ts')
-```
-
-**Ganhos de Performance:**
-
-| Modelo | Framework | Precision | FPS | Latência |
-|--------|-----------|-----------|-----|----------|
-| YOLOv8n | PyTorch | FP32 | 15 | 66ms |
-| YOLOv8n | PyTorch | FP16 | 28 | 35ms |
-| YOLOv8n | **TensorRT** | **FP16** | **120** | **8ms** |
-| YOLOv8s | TensorRT | FP16 | 60 | 16ms |
-
----
-
-### Unified Memory - Zero-Copy
-
-**Jetson usa memória compartilhada CPU↔GPU:**
-
-```python
-import cupy as cp  # NumPy-like para CUDA
-import numpy as np
-
-# ❌ Método tradicional (com cópia)
-data_cpu = np.random.rand(1920, 1080, 3).astype(np.uint8)
-data_gpu = cp.array(data_cpu)  # Copia CPU→GPU (lento!)
-
-# ✅ Método Jetson (zero-copy)
-import pycuda.driver as cuda
-
-# Alocar em unified memory
-data_unified = cuda.managed_empty(
-    shape=(1920, 1080, 3),
-    dtype=np.uint8,
-    mem_flags=cuda.mem_attach_flags.GLOBAL
-)
-
-# CPU e GPU acessam MESMA memória
-# Sem cópia, 10x mais rápido para grandes dados
-```
-
----
-
-### Cooling e Throttling
-
-**Monitorar Temperatura:**
-
-```bash
-# Ver temperaturas
-tegrastats
-
-# Output:
-# CPU@38.5°C GPU@42°C ...
-```
-
-**Cooling Ativo:**
-```
-G1 possui:
-├─ 2x Ventiladores 40mm (torso)
-├─ PWM controlado (0-100%)
-└─ Trigger: &lt;60°C = 100% fan
-
-Configuração:
-/etc/nvidia/nvfancontrol.conf
-```
-
-**Evitar Thermal Throttling:**
-```python
-# Monitorar clock real vs max
-import subprocess
-
-def get_gpu_clock():
-    result = subprocess.run(
-        ['nvidia-smi', '--query-gpu=clocks.gr', '--format=csv,noheader,nounits'],
-        capture_output=True,
-        text=True
-    )
-    return int(result.stdout.strip())
-
-clock = get_gpu_clock()
-if clock < 900:  # Max: 918 MHz em mode MAXN
-    print(f"⚠️ Throttling detectado! Clock: {clock} MHz")
-    print("GPU muito quente, reduzir carga de trabalho")
-```
-
----
-
-## 📦 Expansão de Armazenamento
-
-### Adicionar SSD NVMe
-
-**Slot M.2 2280 disponível:**
-
-```bash
-# Recomendado: Samsung 980 PRO 512GB
-# Custo: ~$80
-
-# 1. Instalar fisicamente (parafuso M2)
-# 2. Formatar
-sudo mkfs.ext4 /dev/nvme0n1
-
-# 3. Montar automaticamente
-sudo mkdir /mnt/nvme
-echo "/dev/nvme0n1 /mnt/nvme ext4 defaults 0 2" | sudo tee -a /etc/fstab
-
-# 4. Mover datasets/models para SSD
-mv ~/datasets /mnt/nvme/
-ln -s /mnt/nvme/datasets ~/datasets
-```
-
-**Benefícios:**
-- 📦 500GB+ espaço (vs 64GB eMMC)
-- ⚡ 3000 MB/s leitura (vs 300 MB/s eMMC)
-- 🎥 Gravar vídeos das câmeras
-- 💾 Armazenar logs/telemetria
+## 🧭 Por onde começar
+
+1. **Tem G1 básico?** Não há como instalar programas nele. Use o controle e o app.
+2. **Tem G1 EDU?** Comece pelo [Introdução ao SDK](../tier3.1/introducao-sdk-g1), que roda exemplos oficiais num PC ligado por cabo.
+3. **Não tem robô?** Use o simulador oficial [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco), que fala o mesmo protocolo do robô.
 
 ---
 
@@ -559,12 +113,11 @@ ln -s /mnt/nvme/datasets ~/datasets
 
 Após este módulo, você deve saber:
 
-- [ ] Specs do Jetson Orin NX (8-core CPU, 1024 GPU cores, 16GB RAM)
-- [ ] O que são 100 TOPS e para que servem
-- [ ] Como conectar via SSH ao G1
-- [ ] ROS2 Humble é o middleware padrão
-- [ ] TensorRT otimiza modelos IA (8x speedup)
-- [ ] Como expandir armazenamento com NVMe
+- [ ] Que todo G1 tem CPU de 8 núcleos e só o EDU pode ter um módulo extra (ex.: Jetson Orin)
+- [ ] A diferença entre o computador de locomoção e o de desenvolvimento
+- [ ] Que o computador de desenvolvimento usa 192.168.123.164 e o PC externo, 192.168.123.x (ex.: .99)
+- [ ] Que o modelo do Jetson, o sistema e a senha devem ser conferidos no seu robô
+- [ ] Que o modo de depuração (L2 + R2) é o que libera o controle de baixo nível pelo SDK
 
 ---
 
@@ -573,11 +126,10 @@ Após este módulo, você deve saber:
 :::tip Próximo Módulo
 **[📡 Comunicação e Conectividade →](./comunicacao-conectividade)**
 
-Redes, WiFi, 4G, API remota e multi-robô.
+Wi-Fi, Bluetooth, controle remoto, app e a rede por cabo do SDK.
 :::
 
 ---
 
-**⏱️ Tempo de estudo:** 50-60 minutos
-**📊 Nível:** Intermediário-Avançado
-**💻 Hands-on:** SSH ao G1, explorar ROS2 topics
+**⏱️ Tempo de estudo:** 20-30 minutos
+**📊 Nível:** Iniciante

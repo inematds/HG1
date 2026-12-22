@@ -19,9 +19,13 @@ import TabItem from '@theme/TabItem';
   <span className="badge badge-level">📊 Fundamentos</span>
 </div>
 
+:::info Revisado em dezembro de 2026
+Código conferido nos tutoriais oficiais do ROS 2 Jazzy (docs.ros.org), na documentação do Stable-Baselines3 e do Gymnasium, no README do SAM e no model card Intel/dpt-large, e o RT-2 no arXiv (acesso em 22/12/2026); o resto está marcado como pseudocódigo.
+:::
+
 ## 🎯 O que você vai aprender
 
-Neste módulo, você vai descobrir o cérebro digital dos humanoides: ROS2, visão computacional, aprendizado por reforço, modelos de linguagem e como IA está revolucionando robótica.
+Neste módulo, você vai descobrir o "cérebro digital" dos humanoides: ROS 2, visão computacional, aprendizado por reforço, modelos de linguagem e os modelos visão-linguagem-ação (VLA) que hoje controlam robôs.
 
 ---
 
@@ -32,20 +36,20 @@ Neste módulo, você vai descobrir o cérebro digital dos humanoides: ROS2, vis�
 ```
 ┌─────────────────────────────────────┐
 │ CAMADA 5: Aplicação                 │
-│ - Missões/Tarefas (pegar caixa)     │
+│ - Missões/tarefas (pegar caixa)     │
 │ - Interface com humano              │
 └──────────────┬──────────────────────┘
                ↓
 ┌─────────────────────────────────────┐
 │ CAMADA 4: Cognição/IA               │
-│ - GPT-4 (linguagem natural)         │
-│ - YOLO (detecção de objetos)        │
+│ - Modelos de linguagem e VLA        │
+│ - Detecção de objetos (ex.: YOLO)   │
 │ - Planejamento de trajetória        │
 └──────────────┬──────────────────────┘
                ↓
 ┌─────────────────────────────────────┐
-│ CAMADA 3: Middleware (ROS2)         │
-│ - Pub/Sub de dados                  │
+│ CAMADA 3: Middleware (ex.: ROS 2)   │
+│ - Troca de mensagens (pub/sub)      │
 │ - SLAM, navegação                   │
 │ - Controle de movimentos            │
 └──────────────┬──────────────────────┘
@@ -53,50 +57,54 @@ Neste módulo, você vai descobrir o cérebro digital dos humanoides: ROS2, vis�
 ┌─────────────────────────────────────┐
 │ CAMADA 2: Drivers                   │
 │ - Interface com sensores/motores    │
-│ - RealSense, LIDAR, CANbus          │
+│ - Câmeras, LiDAR, barramento        │
 └──────────────┬──────────────────────┘
                ↓
 ┌─────────────────────────────────────┐
 │ CAMADA 1: Sistema Operacional       │
-│ - Ubuntu 22.04                      │
-│ - Kernel Linux (drivers)            │
+│ - Linux (ex.: Ubuntu)               │
+│ - Kernel e drivers                  │
 └─────────────────────────────────────┘
 ```
 
 ---
 
-## 🤖 ROS2 (Robot Operating System 2)
+## 🤖 ROS 2 (Robot Operating System 2)
 
-### O que é ROS2?
+### O que é ROS 2?
 
-**Definição:** Framework open-source para desenvolvimento de software de robôs
+**Definição:** Conjunto de bibliotecas e ferramentas de código aberto para desenvolver software de robôs
 
-**NÃO é um sistema operacional**, é uma camada de middleware sobre Linux.
+**NÃO é um sistema operacional**: é uma camada de middleware que roda sobre o Linux (e também tem suporte a Windows e macOS).
+
+:::note Qual versão usar
+O ROS 2 sai em "distros". Em dezembro de 2026 há duas com suporte longo (LTS): **Jazzy Jalisco** (maio de 2024, suporte até maio de 2029) e a mais nova, **Lyrical Luth** (maio de 2026, suporte até maio de 2031). A Humble vai até maio de 2027 ([docs.ros.org/Releases](https://docs.ros.org/en/rolling/Releases.html), acesso em 22/12/2026). Os exemplos abaixo são do tutorial oficial da Jazzy.
+:::
 
 <div className="feature-grid">
 
 <div className="feature-card">
 <div className="feature-icon">📡</div>
 <h3>Comunicação</h3>
-<p>Publish/Subscribe entre processos</p>
+<p>Publish/subscribe entre processos (sobre DDS)</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">📦</div>
 <h3>Pacotes</h3>
-<p>Milhares de bibliotecas prontas (SLAM, navegação, etc)</p>
+<p>Muitas bibliotecas prontas (SLAM, navegação, etc.)</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🛠️</div>
 <h3>Ferramentas</h3>
-<p>Visualização (RViz), simulação (Gazebo), debug</p>
+<p>Visualização (RViz), simulação (Gazebo), depuração</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🌐</div>
 <h3>Ecossistema</h3>
-<p>Comunidade gigantesca, suporte industrial</p>
+<p>Comunidade grande em universidades e empresas</p>
 </div>
 
 </div>
@@ -128,9 +136,9 @@ Neste módulo, você vai descobrir o cérebro digital dos humanoides: ROS2, vis�
 ```
 
 **Vantagens:**
-- ✅ Cada node pode crashar sem derrubar sistema todo
-- ✅ Desenvolvimento paralelo (times diferentes trabalham em nodes diferentes)
-- ✅ Reutilização (node de câmera funciona em qualquer robô)
+- ✅ Um node pode falhar sem derrubar o sistema todo
+- ✅ Times diferentes trabalham em nodes diferentes
+- ✅ Reutilização (um node de câmera serve em vários robôs)
 
 </TabItem>
 
@@ -138,141 +146,180 @@ Neste módulo, você vai descobrir o cérebro digital dos humanoides: ROS2, vis�
 
 ### Topics - Canais de Comunicação
 
-**Publish/Subscribe Pattern:**
+**Publish/Subscribe:** o código abaixo é o exemplo oficial do tutorial [Writing a simple publisher and subscriber (Python)](https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html), do ROS 2 Jazzy, resumido (sem os comentários de licença).
+
 ```python
-# Node 1: Publica posição da junta
+# publisher_member_function.py (exemplo oficial ROS 2 Jazzy)
 import rclpy
-from sensor_msgs.msg import JointState
+from rclpy.node import Node
 
-publisher = node.create_publisher(JointState, '/joint_states', 10)
-
-joint_msg = JointState()
-joint_msg.name = ['knee_left', 'knee_right']
-joint_msg.position = [1.57, 1.57]  # 90 graus em radianos
-
-publisher.publish(joint_msg)
+from std_msgs.msg import String
 
 
-# Node 2: Subscreve posição
-def joint_callback(msg):
-    print(f"Joelho esquerdo: {msg.position[0]} rad")
+class MinimalPublisher(Node):
 
-subscription = node.create_subscription(
-    JointState,
-    '/joint_states',
-    joint_callback,
-    10
-)
+    def __init__(self):
+        super().__init__('minimal_publisher')
+        self.publisher_ = self.create_publisher(String, 'topic', 10)
+        timer_period = 0.5  # seconds
+        self.timer = self.create_timer(timer_period, self.timer_callback)
+        self.i = 0
+
+    def timer_callback(self):
+        msg = String()
+        msg.data = 'Hello World: %d' % self.i
+        self.publisher_.publish(msg)
+        self.get_logger().info('Publishing: "%s"' % msg.data)
+        self.i += 1
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    minimal_publisher = MinimalPublisher()
+    rclpy.spin(minimal_publisher)
+    minimal_publisher.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
 ```
 
-**Topics típicos em humanoide:**
+```python
+# subscriber_member_function.py (exemplo oficial ROS 2 Jazzy)
+import rclpy
+from rclpy.node import Node
+
+from std_msgs.msg import String
+
+
+class MinimalSubscriber(Node):
+
+    def __init__(self):
+        super().__init__('minimal_subscriber')
+        self.subscription = self.create_subscription(
+            String,
+            'topic',
+            self.listener_callback,
+            10)
+        self.subscription  # prevent unused variable warning
+
+    def listener_callback(self, msg):
+        self.get_logger().info('I heard: "%s"' % msg.data)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    minimal_subscriber = MinimalSubscriber()
+    rclpy.spin(minimal_subscriber)
+    minimal_subscriber.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
 ```
-/camera/image_raw         (sensor_msgs/Image)
-/imu/data                 (sensor_msgs/Imu)
-/joint_states             (sensor_msgs/JointState)
-/cmd_vel                  (geometry_msgs/Twist)
-/tf                       (Transformações 3D)
-/odometry                 (nav_msgs/Odometry)
+
+Num robô, a ideia é a mesma, só muda o tipo de mensagem: em vez de `String`, por exemplo `sensor_msgs/msg/JointState` para o ângulo das juntas.
+
+**Tópicos comuns em robôs (nomes de convenção; cada robô define os seus):**
+```
+/camera/image_raw         (sensor_msgs/msg/Image)
+/imu/data                 (sensor_msgs/msg/Imu)
+/joint_states             (sensor_msgs/msg/JointState)
+/cmd_vel                  (geometry_msgs/msg/Twist)
+/tf                       (transformações entre partes do robô)
+/odom                     (nav_msgs/msg/Odometry)
 ```
 
 </TabItem>
 
 <TabItem value="services" label="Services (Serviços)">
 
-### Services - Requisição/Resposta
+### Services - Pedido e Resposta
 
 **Diferença de Topic:**
-- **Topic:** Streaming contínuo (câmera publicando imagens)
-- **Service:** Chamada única (ex: "calcule trajetória para X")
+- **Topic:** fluxo contínuo (câmera publicando imagens)
+- **Service:** chamada única com resposta (ex.: "calcule a trajetória até X")
 
-**Exemplo:**
+**Exemplo oficial (servidor):** do tutorial [Writing a simple service and client (Python)](https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Service-And-Client.html), que soma dois números:
+
 ```python
-# Servidor: Calcula cinemática inversa
-from robot_interfaces.srv import InverseKinematics
+from example_interfaces.srv import AddTwoInts
 
-def handle_ik_request(request, response):
-    # request.target_position = [x, y, z]
-    joint_angles = calculate_ik(request.target_position)
-    response.joint_angles = joint_angles
-    return response
-
-service = node.create_service(
-    InverseKinematics,
-    'inverse_kinematics',
-    handle_ik_request
-)
+import rclpy
+from rclpy.node import Node
 
 
-# Cliente: Solicita cinemática
-client = node.create_client(InverseKinematics, 'inverse_kinematics')
-request = InverseKinematics.Request()
-request.target_position = [0.5, 0.2, 0.8]  # x, y, z em metros
+class MinimalService(Node):
 
-future = client.call_async(request)
-# Quando retornar: future.result().joint_angles
+    def __init__(self):
+        super().__init__('minimal_service')
+        self.srv = self.create_service(AddTwoInts, 'add_two_ints', self.add_two_ints_callback)
+
+    def add_two_ints_callback(self, request, response):
+        response.sum = request.a + request.b
+        self.get_logger().info('Incoming request\na: %d b: %d' % (request.a, request.b))
+        return response
+
+
+def main():
+    rclpy.init()
+    minimal_service = MinimalService()
+    rclpy.spin(minimal_service)
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
 ```
+
+Num humanoide, o mesmo padrão serviria para um serviço de cinemática inversa: o pedido leva a posição desejada da mão e a resposta traz os ângulos das juntas. Para isso, você criaria a sua própria interface `.srv` (o tutorial oficial ensina como).
 
 </TabItem>
 
 <TabItem value="actions" label="Actions (Ações)">
 
-### Actions - Tarefas Longas com Feedback
+### Actions - Tarefas Longas com Retorno de Progresso
 
-**Para quê:** Operações que levam tempo e você quer progresso
+**Para quê:** operações que levam tempo e das quais você quer acompanhar o progresso (andar até um ponto, pegar um objeto)
 
-**Exemplo - Caminhar até ponto:**
-```python
-# Action definition (walk_to_point.action)
-# Goal
+**Estrutura de uma action (pseudocódigo para entender a ideia; `WalkToPoint` não existe pronta):**
+```
+# walk_to_point.action  (você definiria este arquivo)
+# Goal (objetivo)
 geometry_msgs/Point target
 ---
-# Result
+# Result (resultado)
 bool success
 ---
-# Feedback
+# Feedback (progresso)
 float32 distance_remaining
-float32 percent_complete
-
-
-# Cliente
-action_client = ActionClient(node, WalkToPoint, 'walk_to_point')
-
-goal = WalkToPoint.Goal()
-goal.target = Point(x=2.0, y=1.0, z=0.0)
-
-send_goal_future = action_client.send_goal_async(
-    goal,
-    feedback_callback=lambda fb: print(f"{fb.percent_complete}% done")
-)
-
-# Feedback aparece durante execução:
-# "25% done"
-# "50% done"
-# "75% done"
-# "100% done"
 ```
+
+O cliente envia o objetivo, recebe feedback durante a execução e o resultado no fim. O exemplo oficial completo, com servidor e cliente em Python, usa uma action de Fibonacci: [Writing an action server and client (Python)](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Writing-an-Action-Server-Client/Py.html).
 
 </TabItem>
 </Tabs>
 
 ---
 
-### ROS2 vs ROS1
+### ROS 2 x ROS 1
 
 <div className="comparison-table">
 
-| Característica | ROS1 (2007-2020) | ROS2 (2017-hoje) |
-|---------------|------------------|------------------|
-| **Comunicação** | Custom TCP | DDS (padrão industrial) |
-| **Tempo-real** | ❌ Não | ✅ Sim (com RTOS) |
-| **Segurança** | ❌ Nenhuma | ✅ Encriptação, autenticação |
-| **Multiplataforma** | Só Linux | Linux, Windows, macOS, RTOS |
-| **Python** | 2.7 | 3.6+ |
-| **Status** | Fim de vida 2025 | Ativo |
+| Característica | ROS 1 | ROS 2 |
+|---------------|-------|-------|
+| **Comunicação** | Protocolo próprio (TCPROS) | DDS (padrão industrial) |
+| **Tempo real** | Não foi pensado para isso | Projetado para permitir (com sistema e configuração adequados) |
+| **Segurança** | Nenhuma nativa | Criptografia e autenticação (SROS2) |
+| **Plataformas** | Principalmente Linux | Linux, Windows, macOS |
+| **Python** | Python 2 até a Melodic; Python 3 na Noetic | Python 3 |
+| **Situação** | Última versão (Noetic) chegou ao fim do suporte em maio de 2025 | Ativo |
 
 </div>
 
-**Todos os humanoides novos usam ROS2** (Unitree, Figure, Apollo, etc.)
+**ROS 2 em humanoides:** a Unitree, por exemplo, mantém o [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) (para o G1 EDU, que é o que permite programar).
 
 ---
 
@@ -283,14 +330,14 @@ send_goal_future = action_client.send_goal_async(
 ```
 ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐
 │ Câmera   │──▶│ Pré-     │──▶│ Detecção │──▶│ Decisão  │
-│ (1080p   │   │ processa-│   │ (IA)     │   │ (o que   │
-│  30 FPS) │   │ mento    │   │          │   │  fazer)  │
+│          │   │ processa-│   │ (IA)     │   │ (o que   │
+│          │   │ mento    │   │          │   │  fazer)  │
 └──────────┘   └──────────┘   └──────────┘   └──────────┘
                     │              │
                     ▼              ▼
-              [Resize,       [YOLO, SAM,
-               Denoise,       Depth Est]
-               Calibração]
+              [Redimensionar, [YOLO, SAM,
+               reduzir ruído,  profundidade]
+               calibrar]
 ```
 
 ### Tarefas Comuns
@@ -298,72 +345,72 @@ send_goal_future = action_client.send_goal_async(
 <Tabs>
 <TabItem value="detection" label="Detecção de Objetos" default>
 
-### Object Detection - YOLO
+### Detecção de Objetos - YOLO
 
-**O que faz:** Identifica e localiza objetos em imagem
+**O que faz:** Identifica e localiza objetos na imagem
 
-**Modelo popular: YOLOv8**
+**Exemplo com o pacote ultralytics** ([docs.ultralytics.com](https://docs.ultralytics.com/)):
 ```python
 from ultralytics import YOLO
 
-model = YOLO('yolov8n.pt')  # Nano (rápido)
-results = model(image)
+model = YOLO("yolov8n.pt")       # modelo "nano" (rápido); baixa na 1ª vez
+results = model("foto.jpg")      # pode ser caminho, URL ou imagem em memória
 
-for detection in results[0].boxes:
-    class_id = detection.cls
-    confidence = detection.conf
-    bbox = detection.xyxy  # [x1, y1, x2, y2]
-
-    if class_id == 39:  # Classe "garrafa"
-        print(f"Garrafa detectada em {bbox} com {confidence:.2f}")
+for box in results[0].boxes:
+    class_id = int(box.cls[0])
+    confianca = float(box.conf[0])
+    x1, y1, x2, y2 = box.xyxy[0].tolist()
+    nome = model.names[class_id]   # ex.: "bottle" (garrafa) no conjunto COCO
+    print(f"{nome} em ({x1:.0f}, {y1:.0f}, {x2:.0f}, {y2:.0f}) com {confianca:.2f}")
 ```
 
-**Performance no Jetson Orin:**
-```
-YOLOv8n (Nano): 120 FPS @ 640x480
-YOLOv8s (Small): 80 FPS
-YOLOv8m (Medium): 45 FPS
-YOLOv8l (Large): 25 FPS
-```
+A Ultralytics lança novas versões com frequência (YOLO11, YOLO26...). O código é o mesmo; só muda o nome do arquivo do modelo.
+
+**Velocidade:** depende do modelo, da resolução e do hardware. Meça no seu computador antes de confiar num número.
 
 **Uso em humanoide:**
-- "Pegue a garrafa azul na mesa" → YOLO detecta garrafa
+- "Pegue a garrafa azul na mesa" → YOLO detecta a garrafa
 
 </TabItem>
 
 <TabItem value="segmentation" label="Segmentação">
 
-### Semantic Segmentation
+### Segmentação
 
-**O que faz:** Classifica cada pixel da imagem
+**O que faz:** Classifica cada pixel da imagem (qual pixel é de qual objeto)
 
-**Exemplo - Segment Anything (Meta SAM):**
+**Exemplo - Segment Anything (Meta SAM),** seguindo o [README oficial](https://github.com/facebookresearch/segment-anything):
 ```python
+import numpy as np
 from segment_anything import SamPredictor, sam_model_registry
 
-sam = sam_model_registry["vit_b"](checkpoint="sam_vit_b.pth")
+# checkpoint baixado dos links do README oficial
+sam = sam_model_registry["vit_b"](checkpoint="sam_vit_b_01ec64.pth")
 predictor = SamPredictor(sam)
 
-predictor.set_image(image)
+predictor.set_image(image)   # imagem RGB como array numpy (altura × largura × 3)
 
-# Clicar em ponto para segmentar objeto
-masks = predictor.predict(point_coords=[[320, 240]])
+# Clicar num ponto para segmentar o objeto
+masks, scores, logits = predictor.predict(
+    point_coords=np.array([[320, 240]]),
+    point_labels=np.array([1]),   # 1 = ponto dentro do objeto
+)
 # masks[0] = pixels do objeto clicado
 ```
 
+A Meta publicou depois o SAM 2, com repositório e API próprios (o README do SAM aponta para ele).
+
 **Uso:**
-- Identificar superfícies andar (chão vs parede vs escada)
-- Segmentar objeto para pegar (qual parte é a alça?)
+- Separar superfícies (chão, parede, escada)
+- Achar a parte do objeto que dá para segurar (a alça)
 
 </TabItem>
 
-<TabItem value="depth" label="Estimativa de Profundidade">
+<TabItem value="depth" label="Profundidade">
 
-### Depth Estimation
+### Estimativa de Profundidade
 
-**Opções:**
-
-**1. Câmera de profundidade (hardware):**
+**1. Câmera de profundidade (hardware), com pyrealsense2:**
 ```python
 import pyrealsense2 as rs
 
@@ -375,51 +422,52 @@ pipeline.start(config)
 frames = pipeline.wait_for_frames()
 depth_frame = frames.get_depth_frame()
 
-distance = depth_frame.get_distance(320, 240)  # Centro da imagem
-print(f"Objeto a {distance}m")
+distancia = depth_frame.get_distance(320, 240)  # centro da imagem
+print(f"Objeto a {distancia:.2f} m")
+pipeline.stop()
 ```
 
-**2. IA (monocular depth):**
+**2. IA (profundidade com uma câmera comum), com o pipeline do Hugging Face, como no [model card Intel/dpt-large](https://huggingface.co/Intel/dpt-large):**
 ```python
-from transformers import DPTForDepthEstimation
+from transformers import pipeline
+from PIL import Image
 
-model = DPTForDepthEstimation.from_pretrained("Intel/dpt-large")
-depth_map = model(image)
+estimador = pipeline(task="depth-estimation", model="Intel/dpt-large")
+resultado = estimador(Image.open("sala.jpg"))
 
-# depth_map: Matriz com profundidade estimada por pixel
+mapa = resultado["depth"]   # imagem em tons de cinza: profundidade relativa por pixel
+mapa.save("profundidade.png")
 ```
 
 **Trade-off:**
-- Hardware (RealSense): Preciso, rápido, mas sensor extra
-- IA: Só câmera RGB, menos preciso, mais processamento
+- Hardware (câmera de profundidade): distância em metros, rápido, mas é um sensor a mais
+- IA: só câmera RGB, em geral profundidade relativa (não em metros), mais processamento
 
 </TabItem>
 
-<TabItem value="pose" label="Pose Estimation">
+<TabItem value="pose" label="Pose Humana">
 
-### Human Pose Estimation
+### Estimativa de Pose Humana
 
-**O que faz:** Detecta esqueleto humano (17-21 keypoints)
+**O que faz:** Detecta o "esqueleto" de uma pessoa (pontos-chave: ombros, cotovelos, joelhos...). O MediaPipe, do Google, usa 33 pontos; o conjunto COCO usa 17.
 
-**Modelo: OpenPose / MediaPipe:**
+**Ideia do código (pseudocódigo):**
 ```python
-import mediapipe as mp
+# Pseudocódigo para entender a ideia. Para o código real, use o
+# Pose Landmarker do MediaPipe (link abaixo), que muda de API entre versões.
+pontos = detector_de_pose.processar(imagem)
 
-mp_pose = mp.solutions.pose
-pose = mp_pose.Pose()
-
-results = pose.process(image)
-
-if results.pose_landmarks:
-    for landmark in results.pose_landmarks.landmark:
-        # landmark.x, landmark.y, landmark.z
-        print(f"Joelho: ({landmark.x}, {landmark.y})")
+if pontos:
+    joelho_esq = pontos["joelho_esquerdo"]
+    print(f"Joelho esquerdo em ({joelho_esq.x:.2f}, {joelho_esq.y:.2f})")
 ```
 
+Código oficial: [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker).
+
 **Uso em humanoide:**
-- Imitar movimentos humanos (motion capture)
-- Detectar gestos ("acenar com mão" = comando)
-- Evitar colisão com pessoa (saber onde estão membros)
+- Imitar movimentos humanos (captura de movimento para teleoperação e treino)
+- Detectar gestos ("acenar" = comando)
+- Evitar colisão com pessoas
 
 </TabItem>
 </Tabs>
@@ -434,44 +482,44 @@ if results.pose_landmarks:
 
 <div className="feature-card">
 <div className="feature-icon">🎯</div>
-<h3>Supervised Learning</h3>
+<h3>Aprendizado Supervisionado</h3>
 <p>Treina com exemplos rotulados</p>
 <p><strong>Uso:</strong> Classificação de objetos</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🎮</div>
-<h3>Reinforcement Learning</h3>
-<p>Aprende por tentativa/erro</p>
+<h3>Aprendizado por Reforço</h3>
+<p>Aprende por tentativa e erro</p>
 <p><strong>Uso:</strong> Locomoção, manipulação</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🤝</div>
-<h3>Imitation Learning</h3>
+<h3>Aprendizado por Imitação</h3>
 <p>Copia demonstrações humanas</p>
-<p><strong>Uso:</strong> Tarefas complexas</p>
+<p><strong>Uso:</strong> Tarefas complexas com as mãos</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">💬</div>
-<h3>Large Language Models</h3>
-<p>Entende linguagem natural</p>
-<p><strong>Uso:</strong> Interface com humano</p>
+<h3>Modelos de Linguagem e VLA</h3>
+<p>Entendem linguagem e imagem e geram ações</p>
+<p><strong>Uso:</strong> Interface com humanos e planejamento</p>
 </div>
 
 </div>
 
 ---
 
-### Reinforcement Learning (RL)
+### Aprendizado por Reforço (RL)
 
 <Tabs>
 <TabItem value="concept" label="Conceito" default>
 
 ### Como Funciona
 
-**Analogia:** Ensinar cachorro com petiscos
+**Analogia:** ensinar um cachorro com petiscos
 
 ```
 Estado (State):
@@ -481,25 +529,24 @@ Estado (State):
   - Alvo a alcançar
 
 Ação (Action):
-  - Torque aplicado em cada junta
-  - Exemplo: [10, -5, 20, ...] N·m
+  - Comando para cada junta (torque ou posição-alvo)
 
-Recompensa (Reward):
-  - +1: Se robô andou para frente
-  - -10: Se robô caiu
-  - +100: Se alcançou objetivo
+Recompensa (Reward), valores de exemplo:
+  - +1:   se o robô andou para frente
+  - -10:  se o robô caiu
+  - +100: se alcançou o objetivo
 
 Objetivo:
-  Maximizar recompensa acumulada
+  Maximizar a recompensa acumulada
 ```
 
 **Processo:**
 ```
-1. Robô tenta andar (ação aleatória)
-2. Cai (recompensa -10)
-3. IA ajusta: "Torque no tornozelo deve ser maior"
-4. Tenta novamente...
-5. Após milhões de tentativas: Aprende a andar
+1. O robô tenta andar (no começo, quase ao acaso)
+2. Cai (recompensa negativa)
+3. O algoritmo ajusta a política para evitar o que levou à queda
+4. Tenta de novo...
+5. Depois de milhões de tentativas (em simulação): aprende a andar
 ```
 
 </TabItem>
@@ -508,47 +555,38 @@ Objetivo:
 
 ### Proximal Policy Optimization
 
-**O mais usado em robótica (2024)**
+**Muito usado em locomoção de robôs**
 
 **Por quê:**
-- ✅ Estável (não diverge facilmente)
-- ✅ Sample-efficient (aprende rápido)
-- ✅ Funciona bem em simulação → mundo real
+- ✅ Estável (raramente "desanda" no treino)
+- ✅ Simples de ajustar
+- ✅ Funciona bem com milhares de simulações em paralelo na GPU
+- ⚠️ Precisa de muitas amostras (não é dos mais eficientes em dados), por isso se treina em simulação
 
-**Código simplificado:**
+**Exemplo adaptado do [exemplo oficial de PPO do Stable-Baselines3](https://stable-baselines3.readthedocs.io/en/master/modules/ppo.html)** (lá é CartPole; aqui, o humanoide simulado `Humanoid-v5` do Gymnasium, não um robô real). Não foi executado nesta revisão:
 ```python
-import torch
+# pip install "stable-baselines3" "gymnasium[mujoco]"
+import gymnasium as gym
 from stable_baselines3 import PPO
-from stable_baselines3.common.vec_env import SubprocVecEnv
+from stable_baselines3.common.env_util import make_vec_env
 
-# Criar múltiplos ambientes em paralelo (simuladores)
-env = SubprocVecEnv([lambda: HumanoidEnv() for _ in range(16)])
+# Vários ambientes em paralelo
+env = make_vec_env("Humanoid-v5", n_envs=8)
 
-# Treinar
-model = PPO(
-    'MlpPolicy',
-    env,
-    learning_rate=3e-4,
-    n_steps=2048,
-    batch_size=64,
-    n_epochs=10,
-    verbose=1
-)
+model = PPO("MlpPolicy", env, verbose=1)
+model.learn(total_timesteps=1_000_000)   # demora; aumente para resultados melhores
+model.save("ppo_humanoid")
 
-model.learn(total_timesteps=10_000_000)  # 10M passos (~24h em GPU)
-model.save("humanoid_walk")
-
-
-# Usar modelo treinado
+# Usar o modelo treinado
 obs = env.reset()
 for _ in range(1000):
     action, _ = model.predict(obs, deterministic=True)
-    obs, reward, done, info = env.step(action)
+    obs, rewards, dones, infos = env.step(action)
 ```
 
-**Sucesso real:**
-- Boston Dynamics Atlas: Aprendeu parkour com RL
-- Unitree H1: Locomoção dinâmica
+Com poucos passos de treino o boneco ainda cai muito; é normal. A documentação está em [stable-baselines3.readthedocs.io](https://stable-baselines3.readthedocs.io/) e [gymnasium.farama.org](https://gymnasium.farama.org/environments/mujoco/humanoid/).
+
+**Para o Unitree G1:** a Unitree publica repositórios oficiais de RL, como [unitree_rl_gym](https://github.com/unitreerobotics/unitree_rl_gym) e [unitree_rl_lab](https://github.com/unitreerobotics/unitree_rl_lab) (acesso em 22/12/2026). Levar uma política para o robô real exige o G1 EDU.
 
 </TabItem>
 
@@ -560,201 +598,152 @@ for _ in range(1000):
 ```
 RL precisa de milhões de tentativas
   ↓
-Se treinar em robô real:
-  - Levaria meses
-  - Robô quebraria 1000x
-  - Perigo para humanos
+Treinar direto no robô real:
+  - Levaria tempo demais
+  - O robô quebraria
+  - Seria perigoso para as pessoas
 ```
 
-**Solução: Treinar em simulador**
+**Solução: treinar em simulador**
 
-**Simuladores populares:**
-- **Isaac Sim (NVIDIA):** GPU-accelerated, fotorrealista
-- **MuJoCo (DeepMind):** Física precisa, rápido
-- **Gazebo (Open Robotics):** Integrado com ROS2
-- **PyBullet (Google):** Python-friendly
+**Simuladores usados:**
+- **Isaac Sim / Isaac Lab (NVIDIA):** física acelerada por GPU, muito usado para RL de humanoides
+- **MuJoCo (Google DeepMind):** física rápida e precisa, código aberto desde 2022
+- **Gazebo:** integrado ao ROS 2
+- **PyBullet:** simples de usar em Python
 
-**Desafio: Reality Gap**
+**Desafio: "reality gap" (diferença entre simulação e realidade)**
 ```
-Simulador é perfeito demais:
-  - Física ideal (sem atrito variável)
-  - Sem ruído de sensores
+Simulador:
+  - Física idealizada
+  - Sensores sem ruído
   - Sem atrasos
 
 Robô real:
-  - Atrito muda com temperatura
+  - Atrito que muda
   - Sensores ruidosos
-  - Latência de comunicação
+  - Atraso de comunicação
 ```
 
-**Técnica: Domain Randomization**
+**Técnica: Domain Randomization (aleatorização do ambiente)**
 ```python
-# Randomizar parâmetros na simulação
-for episode in training:
-    # Aleatorizar física
+# Pseudocódigo para entender a ideia (sim.set_friction etc. são fictícios)
+for episodio in treino:
     sim.set_friction(random.uniform(0.5, 1.5))
-    sim.set_mass(random.uniform(45, 50))  # kg
+    sim.set_mass(massa_nominal * random.uniform(0.9, 1.1))
 
-    # Aleatorizar sensores
-    imu_noise = random.normal(0, 0.1)
-    encoder_delay = random.randint(1, 5)  # ms
+    ruido_imu = random.gauss(0, 0.1)
+    atraso_encoder = random.randint(1, 5)   # passos de simulação
 
-    # Aleatorizar ambiente
-    ground_texture = random.choice(['concrete', 'grass', 'carpet'])
+    tipo_chao = random.choice(['concreto', 'grama', 'carpete'])
 
-# Resultado: Política robusta que funciona no mundo real
+# Resultado: uma política que aguenta variações e funciona melhor no robô real
 ```
 
-**Sucesso comprovado:**
-- OpenAI: Cubo de Rubik resolvido por robô (treinado 100% em sim)
-- Tesla: Optimus aprende tarefas em Isaac Sim
+**Caso com fonte:** em 2019, a OpenAI mostrou uma mão robótica resolvendo o cubo de Rubik com políticas treinadas só em simulação, graças a uma aleatorização automática de ambientes (ADR) ([arXiv 1910.07113](https://arxiv.org/abs/1910.07113)).
 
 </TabItem>
 </Tabs>
 
 ---
 
-### Foundation Models (LLMs + VLMs)
+### Modelos de Fundação (LLMs, VLMs e VLAs)
 
 <Tabs>
-<TabItem value="llm" label="Language Models" default>
+<TabItem value="llm" label="Modelos de Linguagem" default>
 
-### GPT-4, Claude, etc. em Humanoides
+### Modelos de Linguagem como Planejadores
 
-**Como integram:**
+**Como se integram:**
 ```
-Humano: "Robô, pegue a garrafa azul que está na mesa e traga para mim"
+Humano: "Robô, pegue a garrafa azul na mesa e traga para mim"
          ↓
 ┌────────────────────────────┐
-│ LLM (GPT-4)                │
-│ Entende intenção:          │
-│ 1. Localizar mesa          │
-│ 2. Identificar garrafa azul│
-│ 3. Planejar caminho        │
-│ 4. Executar pick & place   │
-│ 5. Navegar até humano      │
+│ Modelo de linguagem        │
+│ Entende a intenção:        │
+│ 1. Localizar a mesa        │
+│ 2. Identificar a garrafa   │
+│ 3. Planejar o caminho      │
+│ 4. Pegar e soltar          │
+│ 5. Voltar até a pessoa     │
 └────────┬───────────────────┘
          ↓
-    ROS2 Actions
-    (walk_to, pick_object, etc.)
+    Habilidades do robô
+    (andar_ate, pegar_objeto, etc.)
 ```
 
-**Exemplo real - Figure 02 + OpenAI:**
+**Exemplo de código:**
 ```python
-# Integração via API
-import openai
-
-def process_command(speech_text, image):
-    prompt = f"""
-    Você é um robô humanoide. O humano disse: "{speech_text}"
-    Imagem atual: [imagem da câmera]
-
-    Gere uma sequência de ações ROS2 para executar.
-    """
-
-    response = openai.ChatCompletion.create(
-        model="gpt-4-vision",
-        messages=[{
-            "role": "user",
-            "content": [
-                {"type": "text", "text": prompt},
-                {"type": "image_url", "image_url": image}
-            ]
-        }]
+# Pseudocódigo para entender a ideia: llm, parse_actions e execute_actions são fictícios.
+# Cada provedor de modelo tem sua própria API; consulte a documentação dele.
+def processar_comando(fala, imagem):
+    prompt = (
+        f'Você controla um robô. A pessoa disse: "{fala}". '
+        "Responda só com uma lista de habilidades do robô, em ordem."
     )
-
-    actions = parse_actions(response['choices'][0]['message']['content'])
-    execute_actions(actions)
+    resposta = llm.gerar(prompt, imagem=imagem)
+    acoes = parse_actions(resposta)
+    if acoes_sao_seguras(acoes):          # nunca execute sem validar
+        execute_actions(acoes)
 ```
+
+:::note Do planejador ao VLA
+Esse esquema (modelo de linguagem que chama habilidades prontas) foi comum até 2024. Em fevereiro de 2025, a Figure apresentou o Helix, um modelo visão-linguagem-ação que gera os movimentos diretamente ([Figure, 20/02/2025](https://www.figure.ai/news/helix)). Veja a aba "VLA".
+:::
 
 **Vantagens:**
 - ✅ Interface natural (fala, não código)
-- ✅ Raciocínio complexo (LLM planeja passos)
-- ✅ Contexto (lembra conversas anteriores)
+- ✅ Planejamento em vários passos
+- ✅ Contexto da conversa
 
 **Desafios:**
-- ❌ Latência (API call = 1-3s)
-- ❌ Alucinação (LLM pode gerar ação impossível)
-- ⚠️ Requer validação de segurança
+- ❌ Latência (chamar um modelo grande leva tempo)
+- ❌ Alucinação (o modelo pode pedir uma ação impossível)
+- ⚠️ Exige validação de segurança antes de mover o robô
 
 </TabItem>
 
-<TabItem value="vlm" label="Vision-Language Models">
+<TabItem value="vlm" label="Modelos Visão-Linguagem">
 
-### VLMs (GPT-4V, Gemini, etc.)
+### VLMs
 
-**O que fazem:** Entendem imagem + texto juntos
+**O que fazem:** entendem imagem e texto juntos
 
-**Exemplo de prompt:**
+**Exemplo de uso:**
 ```
-Imagem: [Foto da cozinha]
+Imagem: [foto da cozinha]
 Pergunta: "Onde está a caneca?"
 
-VLM: "A caneca está na mesa, à esquerda do laptop,
-      próximo à janela. É uma caneca branca com
-      alça voltada para a direita."
+VLM: "A caneca está na mesa, à esquerda do notebook."
 ```
 
 **Uso em robótica:**
 ```python
-def find_object(object_name, camera_image):
-    prompt = f"Localize {object_name} nesta imagem e me dê coordenadas (x, y) aproximadas."
+# Pseudocódigo para entender a ideia (vlm, depth_camera e pixel_to_world são fictícios)
+def achar_objeto(nome, imagem):
+    resposta = vlm.perguntar(f"Onde está {nome}? Dê as coordenadas em pixels.", imagem)
+    x, y = extrair_coordenadas(resposta)
 
-    vlm_response = vlm.query(prompt, camera_image)
-    # "O objeto está aproximadamente em (320, 240) pixels, centro-esquerda"
-
-    # Converter pixel → coordenadas 3D (com depth camera)
-    x_pixel, y_pixel = extract_coordinates(vlm_response)
-    depth = depth_camera.get_distance(x_pixel, y_pixel)
-
-    world_coords = pixel_to_world(x_pixel, y_pixel, depth)
-    return world_coords
+    profundidade = depth_camera.get_distance(x, y)   # junta com a câmera de profundidade
+    return pixel_to_world(x, y, profundidade)        # posição 3D para o braço
 ```
 
-**Modelos open-source:**
-- **LLaVA:** 7B-13B params, roda em Jetson Orin
-- **CLIP:** Associa imagem ↔ texto
-- **BLIP-2:** Image captioning
+**Modelos abertos conhecidos:**
+- **CLIP:** associa imagem e texto
+- **LLaVA:** conversa sobre imagens
+- **BLIP-2:** descreve imagens
 
 </TabItem>
 
-<TabItem value="embodied" label="Embodied AI">
+<TabItem value="embodied" label="VLA: IA que Age">
 
-### IA Embodied (Incorporada)
+### Modelos Visão-Linguagem-Ação (VLA)
 
-**Conceito:** IA que aprende através de interação física
+**Conceito:** um único modelo recebe imagem e instrução e devolve os movimentos do robô.
 
-**Diferença:**
-```
-IA tradicional (GPT):
-  Treina com texto da internet
-  Não tem corpo
-  Não entende física
+**O marco: RT-2 (Google DeepMind, 2023).** O artigo mostra que um modelo visão-linguagem treinado com dados da internet pode ser ajustado para controlar um robô, escrevendo as ações como se fossem palavras. Segundo os autores, isso melhorou a generalização para objetos novos e permitiu entender comandos que não estavam nos dados do robô, como colocar um objeto sobre um número ou ícone específico ([arXiv 2307.15818](https://arxiv.org/abs/2307.15818)). Foi o artigo que popularizou o nome "VLA".
 
-IA Embodied:
-  Treina controlando robô
-  Aprende "peso", "atrito", "equilíbrio"
-  Conhecimento sensoriomotor
-```
-
-**Exemplo - RT-2 (Google):**
-```
-Modelo treinado com:
-  - 13 robôs diferentes
-  - 100,000 horas de demonstrações
-  - Visão + linguagem + ações
-
-Capacidade:
-  "Pegue a fruta com maior vitamina C"
-  → Robô identifica laranja (não banana)
-  → Pega a laranja
-  (Combinou conhecimento de LLM + visão + controle motor)
-```
-
-**Tendência 2024-2025:**
-- Modelos foundation para robótica (tipo "GPT para robôs")
-- Treinamento com dados de milhões de robôs
-- Transfer learning entre diferentes humanoides
+**Em dezembro de 2026:** já existem vários VLAs para humanoides: Figure Helix, NVIDIA Isaac GR00T, Google DeepMind Gemini Robotics, Physical Intelligence π e o UnifoLM da Unitree. Quem são, o que já foi entregue e o que ainda é anúncio está na seção de "cérebros" de IA do [Módulo 3](./03-modelos.mdx).
 
 </TabItem>
 </Tabs>
@@ -765,50 +754,48 @@ Capacidade:
 
 ### SLAM (Simultaneous Localization and Mapping)
 
-**Problema:** Robô em ambiente desconhecido precisa:
+**Problema:** um robô num ambiente desconhecido precisa:
 1. Saber onde está (localização)
-2. Construir mapa (mapeamento)
+2. Construir o mapa (mapeamento)
 
-**Paradoxo:** Para mapear, precisa saber posição. Para saber posição, precisa ter mapa!
+**Paradoxo:** para mapear, precisa saber a posição; para saber a posição, precisa do mapa!
 
-**Solução:** SLAM faz ambos simultaneamente
+**Solução:** o SLAM faz os dois ao mesmo tempo
 
 ### Tipos de SLAM
 
 <Tabs>
-<TabItem value="lidar" label="LIDAR SLAM" default>
+<TabItem value="lidar" label="SLAM com LiDAR" default>
 
-**Entrada:** Scans de LIDAR 2D/3D
+**Entrada:** varreduras de LiDAR 2D/3D
 
-**Algoritmos populares:**
-- **Cartographer (Google):** Usado em robôs do Alphabet
-- **SLAM Toolbox:** ROS2 nativo
-- **LIO-SAM:** LIDAR + IMU fusion
+**Algoritmos e pacotes conhecidos:**
+- **SLAM Toolbox:** muito usado no ROS 2 ([GitHub](https://github.com/SteveMacenski/slam_toolbox))
+- **Cartographer (Google):** popular; o repositório principal não recebe commits desde janeiro de 2024 (GitHub, acesso em 22/12/2026)
+- **LIO-SAM:** combina LiDAR e IMU
 
-**Output:**
-- Mapa 2D (occupancy grid)
+**Saída:**
+- Mapa (ex.: grade de ocupação 2D)
 - Posição do robô (x, y, θ)
-
-**Precisão:** 1-5 cm
 
 </TabItem>
 
-<TabItem value="visual" label="Visual SLAM">
+<TabItem value="visual" label="SLAM Visual">
 
-**Entrada:** Câmeras RGB ou RGB-D
+**Entrada:** câmeras RGB ou RGB-D
 
 **Algoritmos:**
-- **ORB-SLAM3:** Monocular/Estéreo/RGB-D
-- **RTAB-Map:** ROS2, RGB-D
-- **OpenVSLAM:** Open-source
+- **ORB-SLAM3:** monocular, estéreo e RGB-D
+- **RTAB-Map:** integrado ao ROS 2, RGB-D ([site](https://introlab.github.io/rtabmap/))
+- **stella_vslam:** continuação de código aberto do antigo OpenVSLAM ([GitHub](https://github.com/stella-cv/stella_vslam))
 
-**Vantagem:**
-- ✅ Não precisa de LIDAR (mais barato)
-- ✅ Informação semântica (cor, textura)
+**Vantagens:**
+- ✅ Não precisa de LiDAR (mais barato)
+- ✅ Informação de cor e textura
 
-**Desvantagem:**
-- ❌ Falha em ambientes sem features (parede branca)
-- ❌ Sensível a iluminação
+**Desvantagens:**
+- ❌ Falha em ambientes sem detalhes (parede branca lisa)
+- ❌ Sensível à iluminação
 
 </TabItem>
 </Tabs>
@@ -821,70 +808,71 @@ Capacidade:
 
 <div className="comparison-table">
 
-| Simulador | Física | Gráficos | ROS2 | GPU | Ideal para |
-|-----------|--------|----------|------|-----|------------|
-| **Isaac Sim** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ✅ | NVIDIA | RL, visão |
-| **Gazebo** | ⭐⭐⭐⭐ | ⭐⭐⭐ | ✅ | Opcional | ROS dev |
-| **MuJoCo** | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⚠️ | Sim | RL research |
-| **PyBullet** | ⭐⭐⭐ | ⭐⭐ | ⚠️ | Sim | Prototipagem |
-| **Webots** | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ✅ | Não | Educação |
+| Simulador | Ponto forte | Integração com ROS 2 | GPU | Bom para |
+|-----------|-------------|---------------------|-----|----------|
+| **Isaac Sim + Isaac Lab** | Física em GPU, gráfico realista | Sim | Exige GPU NVIDIA | RL, visão |
+| **Gazebo** | Feito para o ecossistema ROS | Sim (Jazzy usa Gazebo Harmonic) | Opcional | Desenvolvimento com ROS |
+| **MuJoCo** | Física rápida e precisa | Por pacotes da comunidade | Versões em GPU (MJX) | Pesquisa em RL |
+| **PyBullet** | Simples, em Python | Limitada | Não precisa | Protótipos |
+| **Webots** | Fácil de começar | Sim | Não precisa | Educação |
 
 </div>
+
+Links: [Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html), [Isaac Lab](https://isaac-sim.github.io/IsaacLab/main/index.html), [Gazebo](https://gazebosim.org/docs), [MuJoCo](https://mujoco.readthedocs.io/en/stable/overview.html), [Webots](https://cyberbotics.com/) (acesso em 22/12/2026).
 
 ---
 
 ### Visualização - RViz2
 
-**O que é:** Ferramenta ROS2 para visualizar dados do robô em 3D
+**O que é:** ferramenta do ROS 2 para ver os dados do robô em 3D
 
 **Mostra:**
 - Modelo 3D do robô (URDF)
-- Nuvem de pontos (LIDAR)
-- Câmeras
+- Nuvem de pontos (LiDAR)
+- Imagens das câmeras
 - Trajetórias planejadas
 - Mapa (SLAM)
 
-**Screenshot típico:**
+**Tela típica (esquema):**
 ```
 ┌─────────────────────────────────────┐
-│ [Modelo 3D do H1]  [Nuvem LIDAR]   │
+│ [Modelo 3D do robô]  [Nuvem LiDAR]  │
 │                                     │
-│ Juntas coloridas   Obstáculos em   │
-│ por torque         vermelho         │
+│ Juntas e eixos        Obstáculos    │
 │                                     │
-│ [Mapa 2D]          [Trajetória]    │
-│ Grid ocupado       Caminho planejado│
+│ [Mapa 2D]          [Trajetória]     │
+│ Grade de ocupação  Caminho planejado│
 └─────────────────────────────────────┘
 ```
 
 ---
 
-## 💡 Tendências Futuras
+## 💡 Tendências
 
 <div className="feature-grid">
 
 <div className="feature-card">
 <div className="feature-icon">🌐</div>
-<h3>Modelos Foundation para Robótica</h3>
-<p>"ChatGPT para robôs" - Um modelo que controla qualquer humanoide</p>
+<h3>Modelos de Fundação para Robôs</h3>
+<p>VLAs que funcionam em mais de um tipo de robô (veja o Módulo 3)</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🔄</div>
-<h3>Fleet Learning</h3>
-<p>Milhares de robôs compartilham aprendizado (como Tesla FSD)</p>
+<h3>Aprendizado em Frota</h3>
+<p>Dados de muitos robôs juntos para treinar um modelo comum</p>
 </div>
 
 <div className="feature-card">
-<div className="feature-icon">🧬</div>
-<h3>IA Neuromórfica</h3>
-<p>Chips que imitam cérebro (1000x mais eficiente)</p>
+<div className="feature-icon">🎥</div>
+<h3>Dados Humanos e Teleoperação</h3>
+<p>Vídeos e demonstrações de pessoas como matéria-prima de treino</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🤖</div>
-<h3>End-to-End Learning</h3>
-<p>Câmera → IA → Controle de motor (sem programação manual)</p>
+<h3>Aprendizado de Ponta a Ponta</h3>
+<p>Câmera → IA → comando de motor, com menos regras escritas à mão</p>
 </div>
 
 </div>
@@ -894,14 +882,14 @@ Capacidade:
 ## 🎓 Conceitos-Chave
 
 :::tip Lembre-se
-1. **ROS2 é padrão da indústria** - Aprenda se quiser trabalhar com humanoides
-2. **RL domina locomoção** - Milhões de tentativas em simulador
-3. **LLMs são o futuro da interface** - "Fale com o robô" ao invés de programar
-4. **Sim-to-Real funciona** - Domain randomization é chave
+1. **ROS 2 é muito usado** em pesquisa e protótipos; vale aprender
+2. **RL é a base da locomoção moderna**: milhões de tentativas em simulador
+3. **VLAs juntam visão, linguagem e ação** num só modelo
+4. **Sim-to-real funciona**, mas pede aleatorização e testes cuidadosos no robô real
 :::
 
 :::info Você Sabia?
-O **Boston Dynamics Atlas aprendeu a fazer backflip com RL**! Mas levou 100 milhões de iterações em simulação (equivalente a 278 anos de tentativas contínuas se fosse no robô real).
+O nome "VLA" (visão-linguagem-ação) ficou conhecido com o RT-2, do Google DeepMind, em 2023. Em 2026, Figure, NVIDIA, Google DeepMind, Physical Intelligence e Unitree já publicam modelos desse tipo (veja o Módulo 3).
 :::
 
 ---
@@ -921,19 +909,19 @@ Agora vamos ver onde tudo isso é aplicado no mundo real:
 <div className="module-footer">
   <div className="footer-section">
     <h4>🎯 Teste Seus Conhecimentos</h4>
-    <p>Por que treinar RL em simulação ao invés do robô real?</p>
+    <p>Por que treinar RL em simulação em vez de no robô real?</p>
     <details>
       <summary>Ver Resposta</summary>
-      <p><strong>3 razões:</strong> 1) Velocidade - simulador roda 100-1000x mais rápido que tempo real, 2) Segurança - robô não quebra/machuca ninguém, 3) Custo - não precisa de hardware físico.</p>
+      <p><strong>3 razões:</strong> 1) velocidade: o simulador roda muitas cópias em paralelo e mais rápido que o tempo real; 2) segurança: o robô não quebra nem machuca ninguém; 3) custo: não gasta hardware. Depois, técnicas como a aleatorização do ambiente ajudam a política a funcionar no robô real.</p>
     </details>
   </div>
 
   <div className="footer-section">
     <h4>📚 Recursos</h4>
     <ul>
-      <li><a href="https://docs.ros.org/en/humble/" target="_blank">ROS2 Documentation</a></li>
-      <li><a href="https://docs.omniverse.nvidia.com/isaacsim/" target="_blank">NVIDIA Isaac Sim</a></li>
-      <li><a href="https://stable-baselines3.readthedocs.io/" target="_blank">Stable Baselines3 (RL)</a></li>
+      <li><a href="https://docs.ros.org/en/jazzy/" target="_blank">Documentação do ROS 2 Jazzy</a></li>
+      <li><a href="https://docs.isaacsim.omniverse.nvidia.com/latest/index.html" target="_blank">NVIDIA Isaac Sim</a></li>
+      <li><a href="https://stable-baselines3.readthedocs.io/" target="_blank">Stable-Baselines3 (RL)</a></li>
     </ul>
   </div>
 </div>

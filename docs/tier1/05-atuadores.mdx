@@ -19,9 +19,13 @@ import TabItem from '@theme/TabItem';
   <span className="badge badge-level">📊 Fundamentos</span>
 </div>
 
+:::info Revisado em dezembro de 2026
+Conceitos mantidos; torque do G1 conferido em unitree.com/g1, campos de comando de motor no repositório oficial unitree_sdk2_python e Atlas no blog da Boston Dynamics (acesso em 22/12/2026); funções fictícias marcadas como pseudocódigo.
+:::
+
 ## 🎯 O que você vai aprender
 
-Neste módulo, você vai descobrir os "músculos" dos robôs humanoides: servomotores, atuadores hidráulicos, quasi-direct drive e como sistemas de controle coordenam dezenas de juntas simultaneamente.
+Neste módulo, você vai descobrir os "músculos" dos robôs humanoides: servomotores, atuadores hidráulicos, quasi-direct drive e como sistemas de controle coordenam dezenas de juntas ao mesmo tempo.
 
 ---
 
@@ -71,132 +75,106 @@ Neste módulo, você vai descobrir os "músculos" dos robôs humanoides: servomo
 **O que é:** Motor elétrico + caixa de redução + encoder + controlador integrado
 
 **Como funciona:**
-1. Você envia comando: "Mover para 90°"
-2. Controlador lê encoder: "Estou em 45°"
-3. Motor gira até atingir 90°
-4. Mantém posição com feedback contínuo
+1. Você envia o comando: "Mover para 90°"
+2. O controlador lê o encoder: "Estou em 45°"
+3. O motor gira até atingir 90°
+4. Mantém a posição com realimentação contínua
 
 **Componentes:**
 ```
 ┌──────────────────────────┐
 │ Servo Motor              │
 │                          │
-│  ┌─────┐  ┌─────┐       │
-│  │Motor│→ │Caixa│ → Eixo│
-│  │ DC  │  │Redu-│   Saída
-│  └─────┘  │ção │       │
-│           └─────┘       │
-│              ↓          │
-│         ┌────────┐      │
-│         │Encoder │      │
-│         └────────┘      │
-│              ↓          │
-│      ┌──────────────┐   │
-│      │Controlador   │   │
-│      │(PID)         │   │
-│      └──────────────┘   │
+│  ┌─────┐  ┌─────┐        │
+│  │Motor│→ │Caixa│ → Eixo │
+│  │     │  │Redu-│   Saída│
+│  └─────┘  │ção  │        │
+│           └─────┘        │
+│              ↓           │
+│         ┌────────┐       │
+│         │Encoder │       │
+│         └────────┘       │
+│              ↓           │
+│      ┌──────────────┐    │
+│      │Controlador   │    │
+│      │(PID)         │    │
+│      └──────────────┘    │
 └──────────────────────────┘
 ```
 
 </div>
 
-**Tipos de Servos:**
+**Famílias de atuadores elétricos:**
 
 <Tabs>
 <TabItem value="hobby" label="Hobby/RC" default>
 
 ### Servos RC (Radio Control)
 
-**Características:**
-- Tensão: 4.8V - 7.4V
-- Torque: 1 - 30 kg·cm
-- Ângulo: 180° (limitado)
-- Interface: PWM (1-2ms)
-- Preço: $5 - $100
+**Características gerais:**
+- Baixa tensão (poucos volts)
+- Comando por PWM (pulso de 1 a 2 ms)
+- Ângulo limitado (em geral cerca de 180°)
+- Baratos e fáceis de achar
 
-**Modelos Populares:**
-- **SG90**: 1.8 kg·cm, $2 (micro)
-- **MG996R**: 11 kg·cm, $8 (metal gear)
-- **Dynamixel AX-12A**: 15 kg·cm, $45 (robotics)
+**Exemplos:** SG90 (micro), MG996R (engrenagens metálicas).
 
-**Uso em Humanoides:** ❌ **Não recomendado** - Torque insuficiente para peso do robô
+**Uso em Humanoides:** só em robôs pequenos de hobby. O torque não basta para um humanoide de tamanho real.
 
 </TabItem>
 
-<TabItem value="industrial" label="Servos Industriais">
+<TabItem value="industrial" label="Servos Inteligentes e Industriais">
 
-### Servos de Alta Performance
+### Servos com Redução Alta
 
-**Características:**
-- Tensão: 24V - 48V
-- Torque: 50 - 500 kg·cm
-- Ângulo: 360° contínuo
-- Interface: CANbus, EtherCAT
-- Preço: $500 - $5,000
-
-**Modelos em Humanoides:**
-- **Dynamixel Pro H54-200**: 200 kg·cm, $1,500
-- **Maxon EC-4pole**: 300 kg·cm, $2,000
-- **Kollmorgen AKM**: 500 kg·cm, $3,500
-
-**Uso:** ✅ Atlas (versões antigas), humanoides de pesquisa
+**Características gerais:**
+- Tensões maiores (dezenas de volts)
+- Comunicação digital (RS-485, CAN, EtherCAT)
+- Giro contínuo e controle de posição, velocidade e, em alguns, corrente
+- Exemplo conhecido em pesquisa e educação: linha Dynamixel, da Robotis ([documentação](https://emanual.robotis.com/))
 
 **Vantagens:**
 - ✅ Controle preciso de posição
-- ✅ Feedback em tempo real
-- ✅ Fácil de programar
+- ✅ Realimentação em tempo real
+- ✅ Fáceis de programar
 
 **Desvantagens:**
-- ❌ Pesado (caixa de redução grande)
-- ❌ Backdrivability ruim (difícil mover manualmente)
-- ❌ Latência em controle de força
+- ❌ Caixa de redução grande pesa
+- ❌ Ruim de mover com a mão (pouca "backdrivability")
+- ❌ Controle de força menos direto
 
 </TabItem>
 
 <TabItem value="qdd" label="Quasi-Direct Drive">
 
-### QDD - A Revolução Moderna
+### QDD (Quasi-Direct Drive)
 
-**O que é:** Motor de alto torque + redução mínima (5:1 a 10:1)
+**O que é:** Motor de alto torque + redução pequena
 
-**Diferença Fundamental:**
-- **Servo tradicional:** Redução 50:1 a 300:1
-- **QDD:** Redução 6:1 típica
+**Diferença de ordem de grandeza:**
+- **Servo tradicional:** redução de dezenas a centenas para 1
+- **QDD:** redução de poucas unidades para 1 (algo como 6:1 a 10:1)
 
 **Por que isso importa:**
 ```
-Redução alta (100:1):
+Redução alta (ex.: 100:1):
   + Torque alto com motor pequeno
-  - Lento
-  - Não "sente" forças externas (ruim para contato)
+  - Mais lento
+  - "Sente" mal as forças externas (ruim para contato)
 
-Redução baixa (6:1):
+Redução baixa (ex.: 6:1):
   + Rápido e responsivo
-  + Backdrivable (pode mover manualmente)
-  + Sente colisões instantaneamente
-  - Motor precisa ser mais potente
+  + Backdrivable (dá para mover com a mão)
+  + Percebe colisões rapidamente
+  - O motor precisa ser mais potente
 ```
 
-**Exemplos de QDD:**
-- **MIT Cheetah Motor**: Usado no Unitree H1
-- **Tmotor AK80-9**: 9 N·m, $400, open-source
-- **RoboDrive ILM**: 360 N·m (quadril)
+**De onde veio:** a ideia ficou conhecida com os robôs de pernas do MIT (Cheetah e Mini Cheetah) e depois se espalhou por quadrúpedes e humanoides comerciais. Hoje há motores QDD com driver integrado vendidos por vários fabricantes (ex.: série AK, da T-Motor).
 
-**Especificações Típicas:**
-```
-Tmotor AK80-9:
-  Torque: 9 N·m (continuo), 27 N·m (pico)
-  Velocidade: 360 RPM (sem carga)
-  Peso: 485g
-  Tensão: 24V
-  Controle: Posição, Velocidade, Torque
-  Interface: CANbus
-```
-
-**Por que Unitree H1 usa QDD:**
+**Por que QDD combina com robôs de pernas:**
 - ✅ Locomoção dinâmica (saltos, corrida)
-- ✅ Reação rápida a perturbações
-- ✅ Controle de impedância (compliance)
+- ✅ Reação rápida a empurrões
+- ✅ Controle de impedância (junta "macia")
 
 </TabItem>
 </Tabs>
@@ -207,41 +185,30 @@ Tmotor AK80-9:
 
 <div className="actuator-card">
 
-#### 💧 **Força Máxima**
+#### 💧 **Muita Força em Pouco Espaço**
 
-**O que é:** Pistão movido por fluido pressurizado
+**O que é:** Pistão movido por fluido sob pressão
 
 **Como funciona:**
-1. Bomba hidráulica gera pressão (3000 PSI típico)
-2. Válvula direciona fluido para pistão
-3. Pistão empurra com força enorme
+1. Bomba hidráulica gera pressão
+2. Válvula direciona o fluido para o pistão
+3. Pistão empurra com muita força
 
 **Vantagens:**
-- ✅ **Relação potência/peso imbatível**
-- ✅ Torque altíssimo (10,000+ N·m)
-- ✅ Durabilidade em ambientes extremos
+- ✅ Alta relação potência/peso no atuador
+- ✅ Forças muito altas
 
 **Desvantagens:**
-- ❌ Barulhento (bomba hidráulica)
-- ❌ Pesado (fluido + bomba + bateria)
+- ❌ Barulhento (bomba)
+- ❌ Pesado (fluido + bomba + mangueiras)
 - ❌ Manutenção complexa (vazamentos)
-- ❌ Eficiência energética baixa (~30%)
+- ❌ Perde mais energia que o elétrico
 
 </div>
 
-**Exemplo Clássico: Boston Dynamics Atlas (2013-2023)**
-```
-Especificações:
-  28 juntas hidráulicas
-  Pressão: 3000 PSI
-  Peso: 89 kg (incluindo bomba)
-  Autonomia: 20 minutos (bomba consome muito)
-  Barulho: 80 dB (como liquidificador)
-```
+**Exemplo histórico: Boston Dynamics Atlas hidráulico**
 
-**Por que Atlas migrou para elétrico (2024):**
-- Hidráulica era excelente para DARPA Challenge (terreno extremo)
-- Aplicações industriais preferem elétrico (silencioso, limpo)
+O Atlas hidráulico ficou famoso por parkour e saltos. Em abril de 2024 a Boston Dynamics anunciou a aposentadoria dele e apresentou um Atlas totalmente elétrico, pensado para aplicações reais na indústria ([Boston Dynamics](https://bostondynamics.com/blog/electric-new-era-for-atlas/)). A versão de produto do Atlas elétrico está no [Módulo 3](./03-modelos.mdx).
 
 ---
 
@@ -257,19 +224,19 @@ Especificações:
 
 #### **Pistões Pneumáticos**
 - Cilindros que expandem/contraem
-- Força: Moderada
-- Uso: Grippers simples
+- Força moderada
+- Uso: garras simples
 
 #### **Músculos Pneumáticos (PAM)**
 - Tubos que encolhem quando inflados
 - Imitam músculos biológicos
-- Compliance natural
+- "Macios" por natureza
 
 </div>
 
 **Vantagens:**
 - ✅ Leve
-- ✅ Seguro (compliance natural)
+- ✅ Seguro (cede naturalmente)
 - ✅ Barato
 
 **Desvantagens:**
@@ -277,7 +244,7 @@ Especificações:
 - ❌ Precisa de compressor
 - ❌ Lento
 
-**Uso em Humanoides:** ⚠️ Raro - Usado em protótipos de pesquisa (ex: ECCEROBOT)
+**Uso em Humanoides:** ⚠️ raro, quase só em protótipos de pesquisa.
 
 ---
 
@@ -290,13 +257,13 @@ Especificações:
 **O que é:** Motor que converte rotação em movimento linear
 
 **Mecanismo:**
-- Fuso de esfera (ball screw)
-- Motor gira → Porca se move linearmente
+- Fuso de esferas (ball screw) ou fuso de rolos
+- Motor gira → porca se move em linha reta
 
 **Aplicações:**
-- ✅ Extensão de coluna vertebral
-- ✅ Grippers paralelos
-- ⚠️ Raramente usado em pernas (rotacional é melhor)
+- ✅ Garras paralelas
+- ✅ Colunas elevatórias (ex.: a linha G1-D da Unitree tem coluna elevatória; [unitree.com](https://www.unitree.com/mobile/G1-D/), acesso em 22/12/2026)
+- ⚠️ Em pernas, alguns robôs usam atuadores lineares; outros, rotativos. Não há padrão único.
 
 </div>
 
@@ -308,7 +275,7 @@ Especificações:
 
 ```
          ┌──────────────┐
-         │  Controle de │  ← Mais difícil, mais útil
+         │  Controle de │  ← Mais difícil, mais útil para contato
          │  Impedância  │
          ├──────────────┤
          │  Controle de │
@@ -327,41 +294,39 @@ Especificações:
 
 ### Controle de Posição
 
-**Comando:** "Vá para ângulo X"
+**Comando:** "Vá para o ângulo X"
 
 **Exemplo:**
 ```python
-servo.set_position(joint_id=3, angle=90)  # Joelho a 90°
+# Pseudocódigo para entender a ideia (servo.set_position é fictício)
+servo.set_position(junta=3, angulo=90)  # Joelho a 90°
 ```
 
-**Algoritmo PID (Proporcional-Integral-Derivativo):**
+**Algoritmo PID (Proporcional-Integral-Derivativo), versão que roda:**
 ```python
-def pid_control(target, current, dt):
-    error = target - current
+class PID:
+    def __init__(self, kp, ki, kd):
+        self.kp, self.ki, self.kd = kp, ki, kd
+        self.integral = 0.0
+        self.erro_anterior = 0.0
 
-    # Proporcional: Quanto mais longe, mais força
-    P = Kp * error
+    def calcular(self, alvo, atual, dt):
+        erro = alvo - atual
+        self.integral += erro * dt                       # I: corrige erro acumulado
+        derivada = (erro - self.erro_anterior) / dt      # D: amortece oscilação
+        self.erro_anterior = erro
+        return self.kp * erro + self.ki * self.integral + self.kd * derivada
 
-    # Integral: Corrige erro acumulado
-    integral += error * dt
-    I = Ki * integral
-
-    # Derivativo: Amortece oscilação
-    D = Kd * (error - last_error) / dt
-
-    output = P + I + D
-    return output
-
-# Exemplo de ganhos
-Kp = 10.0   # Força proporcional
-Ki = 0.1    # Correção lenta
-Kd = 2.0    # Amortecimento
+# Ganhos de exemplo; em robô real, são ajustados junta por junta
+pid = PID(kp=10.0, ki=0.1, kd=2.0)
+saida = pid.calcular(alvo=1.57, atual=1.40, dt=0.001)
+print(saida)
 ```
 
 **Uso:**
 - ✅ Poses estáticas (ficar em pé parado)
 - ✅ Movimentos planejados (dança, tai-chi)
-- ❌ Interação com ambiente (empurrar caixa)
+- ❌ Interação com o ambiente (empurrar caixa)
 
 </TabItem>
 
@@ -373,12 +338,13 @@ Kd = 2.0    # Amortecimento
 
 **Exemplo:**
 ```python
-servo.set_velocity(joint_id=5, velocity=3.14)  # π rad/s
+# Pseudocódigo para entender a ideia
+servo.set_velocity(junta=5, velocidade=3.14)  # π rad/s
 ```
 
 **Uso:**
-- ✅ Rodinhas (continuous rotation)
-- ⚠️ Raramente usado em humanoides
+- ✅ Rodas (rotação contínua)
+- ⚠️ Pouco usado sozinho nas juntas de humanoides
 
 </TabItem>
 
@@ -386,11 +352,12 @@ servo.set_velocity(joint_id=5, velocity=3.14)  # π rad/s
 
 ### Controle de Torque
 
-**Comando:** "Aplique X N·m de força"
+**Comando:** "Aplique X N·m"
 
 **Exemplo:**
 ```python
-servo.set_torque(joint_id=8, torque=50.0)  # 50 N·m no quadril
+# Pseudocódigo para entender a ideia
+servo.set_torque(junta=8, torque=50.0)  # 50 N·m no quadril
 ```
 
 **Por que é poderoso:**
@@ -400,18 +367,16 @@ servo.set_torque(joint_id=8, torque=50.0)  # 50 N·m no quadril
 
 **Exemplo - Subir Escada:**
 ```python
-# Sensor detecta degrau à frente
-if terrain == "stair":
-    # Aplicar torque extra no joelho para levantar perna
-    knee_torque = 80  # N·m
+# Pseudocódigo para entender a ideia (valores ilustrativos)
+if terreno == "escada":
+    torque_joelho = 80   # N·m extra para levantar o corpo
 else:
-    # Terreno plano, torque normal
-    knee_torque = 40
+    torque_joelho = 40
 
-motor.set_torque(knee_joint, knee_torque)
+motor.set_torque(junta_joelho, torque_joelho)
 ```
 
-**Requisito:** Atuador precisa ter sensor de torque
+**Requisito:** medir ou estimar o torque (sensor de torque ou corrente do motor)
 
 </TabItem>
 
@@ -419,38 +384,34 @@ motor.set_torque(knee_joint, knee_torque)
 
 ### Controle de Impedância (Compliance)
 
-**O que é:** Controlar rigidez da junta
+**O que é:** Controlar a rigidez da junta
 
 **Analogia:**
 - **Rigidez alta** = Braço de ferro (não cede)
-- **Rigidez baixa** = Braço relaxado (cede facilmente)
+- **Rigidez baixa** = Braço relaxado (cede fácil)
 
 **Equação:**
 ```
-Torque = K_stiffness × (θ_target - θ_atual) + D_damping × (ω_target - ω_atual)
+Torque = K × (θ_alvo - θ_atual) + D × (ω_alvo - ω_atual) + τ_extra
 
 Onde:
-  K_stiffness: Rigidez (N·m/rad)
-  D_damping: Amortecimento (N·m·s/rad)
+  K: Rigidez (N·m/rad)
+  D: Amortecimento (N·m·s/rad)
+  τ_extra: torque adicional opcional (feed-forward)
 ```
 
 **Exemplo Prático:**
 ```python
-# Braço segurando bandeja
-def impedance_control(target_pos, current_pos, velocity):
-    # Rigidez moderada: Resiste a movimento mas cede se forçado
-    K = 50  # N·m/rad
-    D = 10  # N·m·s/rad
+# Braço segurando bandeja (função completa, roda como está)
+def impedance_control(pos_alvo, pos_atual, velocidade):
+    K = 50   # N·m/rad: resiste ao movimento, mas cede se forçado
+    D = 10   # N·m·s/rad
+    erro_pos = pos_alvo - pos_atual
+    erro_vel = 0 - velocidade   # queremos velocidade zero
+    return K * erro_pos + D * erro_vel
 
-    error_pos = target_pos - current_pos
-    error_vel = 0 - velocity  # Queremos velocidade zero
-
-    torque = K * error_pos + D * error_vel
-    return torque
-
-# Se humano empurrar bandeja:
-# - Braço cede (não quebra)
-# - Depois volta à posição original
+print(impedance_control(0.5, 0.45, 0.1))
+# Se alguém empurrar a bandeja, o braço cede e depois volta
 ```
 
 **Aplicações:**
@@ -458,7 +419,7 @@ def impedance_control(target_pos, current_pos, velocity):
 - ✅ Manipulação de objetos frágeis
 - ✅ Andar em terreno irregular
 
-**Unitree H1:** Controle de impedância em todas as juntas (graças a QDD)
+**Exemplo real de interface (Unitree, só G1 EDU):** no SDK oficial, cada comando de motor (`MotorCmd_`, mensagem `unitree_hg`) traz os campos `mode`, `q` (posição alvo), `dq` (velocidade alvo), `tau` (torque extra), `kp` (rigidez) e `kd` (amortecimento). Os campos correspondem aos termos da equação de impedância acima (alvo de posição e velocidade, rigidez, amortecimento e torque extra), no controle de baixo nível. Veja o arquivo [`_MotorCmd_.py`](https://github.com/unitreerobotics/unitree_sdk2_python/blob/master/unitree_sdk2py/idl/unitree_hg/msg/dds_/_MotorCmd_.py) no repositório oficial (acesso em 22/12/2026). Lembre: o G1 básico não permite programar; o SDK é só do G1 EDU.
 
 </TabItem>
 </Tabs>
@@ -472,114 +433,82 @@ def impedance_control(target_pos, current_pos, velocity):
 ```
 ┌────────────────────────────────────┐
 │  Nível Alto: Planejamento          │ ← "Ande até a porta"
-│  (Computador principal)            │
+│  (computador principal)            │
 └────────────────┬───────────────────┘
                  ↓
 ┌────────────────────────────────────┐
-│  Nível Médio: Geração de Trajetória│ ← "Mova perna 30cm, 2s"
-│  (ROS2, Python)                    │
+│  Nível Médio: Geração de Movimento │ ← "Mova a perna 30 cm em 2 s"
+│  (ROS 2, Python, política de IA)   │
 └────────────────┬───────────────────┘
                  ↓
 ┌────────────────────────────────────┐
-│  Nível Baixo: Controle de Motor    │ ← "Joelho: 90°→110° em 0.1s"
-│  (Controlador embarcado, 1kHz)     │
+│  Nível Baixo: Controle de Motor    │ ← "Joelho: 90°→110° em 0,1 s"
+│  (controlador embarcado, ~1 kHz)   │
 └────────────────┬───────────────────┘
                  ↓
               [ Motor ]
 ```
 
-### Exemplo Real - Unitree H1
-
-**Hardware:**
-```
-Computador Principal (opcional):
-  - NVIDIA Jetson Orin
-  - Executa: IA, visão, planejamento
-  - Frequência: 30 Hz
-
-Controlador Embarcado:
-  - MCU ARM (Cortex-M7 ou similar)
-  - Executa: Controle de balanço, torque
-  - Frequência: 1000 Hz (1 ms loop)
-
-Drivers de Motor (um por junta):
-  - FOC (Field-Oriented Control)
-  - Lê encoder, aplica PWM
-  - Frequência: 20 kHz
-```
-
-**Comunicação:**
-```
-Jetson ←[Ethernet]→ MCU ←[CANbus]→ Motores (21 nós)
-
-Latência total:
-  Comando do Jetson → Movimento do motor: ~3-5 ms
-```
+Cada nível roda numa velocidade diferente: o planejamento pode rodar poucas vezes por segundo; o controle de motor, centenas ou milhares de vezes. Um exemplo com fonte: o Helix 02, da Figure, divide o controle em S2 (planeja), S1 (ações a 200 Hz) e S0 (equilíbrio a 1 kHz) ([Figure, 27/01/2026](https://www.figure.ai/news/helix-02)). O Módulo 6 detalha o hardware de cada nível.
 
 ---
 
-## ⚡ Especificações por Junta
+## ⚡ Torque por Junta
 
-### Torque Necessário por Região
+### Onde o Robô Precisa de Mais Força
+
+Valores exatos variam muito com o tamanho e o peso do robô. A ordem relativa é parecida em quase todos:
 
 <div className="comparison-table">
 
-| Junta | Torque (N·m) | Por quê? | Tipo de Atuador |
-|-------|-------------|----------|-----------------|
-| **Tornozelo** | 80-150 | Equilibra corpo inteiro | QDD / Servo industrial |
-| **Joelho** | 150-250 | Levanta corpo ao subir | QDD / Hidráulico |
-| **Quadril (pitch)** | 200-360 | Move perna inteira | QDD potente |
-| **Quadril (roll)** | 100-150 | Estabilização lateral | QDD |
-| **Quadril (yaw)** | 50-100 | Rotação da perna | Servo industrial |
-| **Coluna** | 100-200 | Inclinar tronco | QDD / Linear |
-| **Ombro** | 50-100 | Levantar braço | Servo industrial |
-| **Cotovelo** | 30-60 | Dobrar braço | Servo |
-| **Punho** | 10-30 | Rotação da mão | Servo pequeno |
-| **Dedos** | 1-5 | Aperto | Micro servo |
+| Junta | Exigência de torque | Por quê? |
+|-------|---------------------|----------|
+| **Joelho e quadril** | Alta | Levantam o corpo todo (agachar, subir degrau) |
+| **Tornozelo** | Alta | Equilibra o corpo inteiro |
+| **Tronco/cintura** | Média | Inclina e gira o tronco |
+| **Ombro e cotovelo** | Média | Levantam o braço e a carga |
+| **Punho** | Baixa | Gira a mão |
+| **Dedos** | Muito baixa | Aperto |
 
 </div>
 
-**Cálculo de Torque - Exemplo Joelho:**
+**Dado oficial para comparar:** o torque máximo do joelho do Unitree G1 é 90 N·m no G1 básico e 120 N·m no G1 EDU ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026).
+
+**Cálculo de Torque - Exemplo Joelho (simplificado):**
 ```
 Torque = Força × Distância
 
-Cenário: Levantar de agachamento
+Cenário: levantar de um agachamento (valores ilustrativos)
   Massa acima do joelho: 40 kg
-  Distância do centro de massa ao joelho: 0.3 m
-  Aceleração: 2 m/s² (movimento rápido)
+  Distância horizontal do centro de massa ao joelho: 0,3 m
+  Aceleração para cima: 2 m/s² (movimento rápido)
 
-Torque = 40 kg × (9.81 + 2) m/s² × 0.3 m
-       = 141.6 N·m
+Torque = 40 kg × (9,81 + 2) m/s² × 0,3 m
+       = 141,7 N·m
 
-Adicionar margem de segurança: 150-200 N·m
+Com margem de segurança: 150 a 200 N·m
+(A conta supõe toda a carga num só joelho e a alavanca na horizontal;
+ serve para mostrar a ordem de grandeza.)
 ```
 
 ---
 
 ## 🔋 Eficiência Energética
 
-### Consumo por Tipo
-
 <Tabs>
 <TabItem value="electric" label="Elétrico" default>
 
-**Servos / QDD Elétricos**
+**Servos / QDD elétricos**
 
-**Eficiência:** 70-90%
-
-**Consumo típico - Unitree H1:**
-```
-Em pé parado: 50W (mantém torque)
-Caminhando: 200-400W
-Correndo: 800-1200W
-Bateria: 48V, 15Ah = 720 Wh
-Autonomia caminhando: ~2 horas
-```
+- Motores elétricos modernos convertem a maior parte da energia em movimento; as perdas ficam na redução, na eletrônica e no calor.
+- Ficar em pé parado também gasta: os motores fazem força o tempo todo contra a gravidade.
 
 **Fatores que afetam:**
 - ✅ Caixa de redução eficiente
-- ✅ Controle otimizado (não força contra gravidade desnecessariamente)
+- ✅ Controle otimizado (não forçar contra a gravidade sem necessidade)
 - ❌ Peso do robô
+
+**Dado oficial:** o G1 traz bateria de 9.000 mAh, com cerca de 2 horas de uso ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026). O Módulo 7 trata de baterias.
 
 </TabItem>
 
@@ -587,26 +516,18 @@ Autonomia caminhando: ~2 horas
 
 **Atuadores Hidráulicos**
 
-**Eficiência:** 20-40% (muito baixa!)
-
-**Por que tão ruim:**
+**Por que perdem mais energia:**
 ```
-Energia da bateria (100%)
-  → Bomba hidráulica (perde 40%)
-  → Válvulas (perde 20%)
-  → Pistão (perde 10%)
-  = 30% chega ao movimento
+Energia da bateria
+  → bomba (perde parte)
+  → válvulas (perde mais uma parte)
+  → pistão
+  = só uma fração chega ao movimento
 
-Além disso: Bomba sempre ligada (consumo constante)
+Além disso: a bomba precisa manter a pressão mesmo com o robô parado.
 ```
 
-**Consumo típico - Atlas Hidráulico:**
-```
-Bomba sempre ligada: 2-3 kW
-Autonomia: 20 minutos
-```
-
-**Por isso Atlas mudou para elétrico!**
+Esse é um dos motivos que levaram a indústria a preferir humanoides elétricos.
 
 </TabItem>
 </Tabs>
@@ -615,14 +536,13 @@ Autonomia: 20 minutos
 
 ## 🛠️ Construindo um Sistema de Atuação DIY
 
-### Opção 1: Hobby (Pequeno Humanoide, &lt;50cm)
+### Opção 1: Hobby (humanoide pequeno, abaixo de 50 cm)
 
-**Componentes:**
+**Componentes típicos:**
 ```
-16 Servos MG996R: $8 × 16 = $128
-Controlador PCA9685: $12
-Bateria 7.4V 3000mAh: $25
-Total: ~$165
+~16 servos RC com engrenagem metálica (ex.: MG996R)
+Placa controladora de servos (ex.: PCA9685)
+Bateria de baixa tensão (ex.: LiPo 2S)
 ```
 
 **O que você pode fazer:**
@@ -632,16 +552,13 @@ Total: ~$165
 
 ---
 
-### Opção 2: Semi-Profissional (Humanoide 1m)
+### Opção 2: Semi-Profissional (humanoide de cerca de 1 m)
 
-**Componentes:**
+**Componentes típicos:**
 ```
-6x Dynamixel MX-64: $200 × 6 = $1,200 (pernas)
-6x Dynamixel MX-28: $150 × 6 = $900 (braços)
-4x Dynamixel AX-12: $45 × 4 = $180 (mãos)
-Controlador OpenCM9.04: $50
-Bateria 12V 20Ah LiPo: $200
-Total: ~$2,530
+Servos inteligentes maiores nas pernas e menores nos braços (ex.: linha Dynamixel)
+Controladora compatível
+Bateria de maior capacidade
 ```
 
 **O que você pode fazer:**
@@ -653,48 +570,47 @@ Total: ~$2,530
 
 ### Opção 3: Profissional (QDD, pesquisa)
 
-**Componentes:**
+**Componentes típicos:**
 ```
-10x Tmotor AK80-9: $400 × 10 = $4,000 (core joints)
-6x Tmotor AK70-10: $350 × 6 = $2,100 (outros)
-Controlador ODrive Pro: $200 × 8 = $1,600
-Bateria 48V 30Ah: $800
-Total: ~$8,500
+Motores QDD com driver integrado nas juntas principais
+Drivers FOC externos onde preciso (ex.: ODrive)
+Bateria de dezenas de volts com BMS
 ```
 
 **O que você pode fazer:**
 - ✅ Locomoção dinâmica
 - ✅ Controle de força
-- ✅ Publicar papers!
+
+Preços de motores mudam muito; consulte os fabricantes na hora de montar.
 
 ---
 
-## 💡 Tendências Futuras
+## 💡 Tendências
 
 <div className="feature-grid">
 
 <div className="feature-card">
 <div className="feature-icon">🧲</div>
 <h3>Motores Mais Densos</h3>
-<p>Torque density de 10 N·m/kg → 20 N·m/kg nos próximos 5 anos</p>
+<p>Mais torque por quilo de motor</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🔌</div>
 <h3>Eletrônica Integrada</h3>
-<p>Driver + motor + encoder em um único pacote</p>
+<p>Driver + motor + encoder num único pacote</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🤖</div>
 <h3>Controle por IA</h3>
-<p>Redes neurais substituindo PID tradicional</p>
+<p>Políticas treinadas (redes neurais) geram os alvos que os controladores de motor seguem</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">💸</div>
 <h3>Custo Caindo</h3>
-<p>QDD open-source (Tmotor) democratizando acesso</p>
+<p>Motores QDD vendidos por vários fabricantes facilitam o acesso</p>
 </div>
 
 </div>
@@ -704,14 +620,14 @@ Total: ~$8,500
 ## 🎓 Conceitos-Chave
 
 :::tip Lembre-se
-1. **QDD é o padrão ouro atual** para humanoides de alta performance
-2. **Controle de torque > controle de posição** para locomoção dinâmica
-3. **Hidráulica está morrendo** (muito barulho, pouca eficiência)
-4. **Backdrivability** (poder mover manualmente) é crítico para segurança
+1. **QDD é muito usado** em robôs de pernas porque responde rápido e sente o contato
+2. **Controle de torque e impedância** são a base da locomoção dinâmica; posição pura é rígida demais para contato
+3. **Hidráulica perdeu espaço** em humanoides comerciais (barulho, manutenção, eficiência)
+4. **Backdrivability** (poder mover com a mão) ajuda na segurança
 :::
 
 :::info Você Sabia?
-O MIT Cheetah Motor (usado no H1) foi **open-sourced** em 2020! Qualquer pessoa pode construir um QDD seguindo os planos. Isso democratizou humanoides de alta performance.
+No comando de motor do SDK do G1 EDU, os campos `kp` e `kd` são os mesmos K e D da equação de impedância deste módulo. Ou seja: o conceito que você acabou de ver aparece direto na interface de programação.
 :::
 
 ---
@@ -731,19 +647,19 @@ Motores precisam de **cérebros** para coordenar. Vamos aprender sobre computaç
 <div className="module-footer">
   <div className="footer-section">
     <h4>🎯 Teste Seus Conhecimentos</h4>
-    <p>Por que Unitree H1 escolheu QDD ao invés de servos tradicionais?</p>
+    <p>Por que robôs de pernas preferem atuadores QDD a servos com redução alta?</p>
     <details>
       <summary>Ver Resposta</summary>
-      <p><strong>3 razões principais:</strong> 1) Locomoção dinâmica precisa de resposta rápida (QDD tem latência baixa), 2) Backdrivability permite sentir colisões, 3) Controle de torque direto para compliance.</p>
+      <p><strong>3 razões principais:</strong> 1) locomoção dinâmica precisa de resposta rápida; 2) a redução pequena deixa a junta "sentir" colisões e empurrões (backdrivability); 3) facilita controlar torque e impedância, o que deixa o contato com o chão mais suave.</p>
     </details>
   </div>
 
   <div className="footer-section">
     <h4>📚 Recursos</h4>
     <ul>
-      <li><a href="https://build-its-inprogress.blogspot.com/2020/02/tmotor-ak80-9-quasi-direct-drive.html" target="_blank">Tmotor AK80-9 Guide</a></li>
-      <li><a href="https://www.youtube.com/watch?v=QD3kRKLFu-E" target="_blank">MIT Cheetah Motor Explained</a></li>
-      <li><a href="https://emanual.robotis.com/" target="_blank">Dynamixel Documentation</a></li>
+      <li><a href="https://emanual.robotis.com/" target="_blank">Documentação Dynamixel (Robotis)</a></li>
+      <li><a href="https://github.com/unitreerobotics/unitree_sdk2_python" target="_blank">unitree_sdk2_python (SDK oficial, G1 EDU)</a></li>
+      <li><a href="https://bostondynamics.com/blog/electric-new-era-for-atlas/" target="_blank">Boston Dynamics: Atlas elétrico (abril de 2024)</a></li>
     </ul>
   </div>
 </div>

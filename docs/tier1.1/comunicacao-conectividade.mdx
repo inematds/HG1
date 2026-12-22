@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: 5. Comunicação e Conectividade
-description: WiFi, 4G, API remota e multi-robô
+description: Wi-Fi 6, Bluetooth 5.2, controle remoto, app e a rede por cabo do SDK no Unitree G1
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,641 +9,131 @@ import TabItem from '@theme/TabItem';
 
 # 📡 Comunicação e Conectividade
 
+:::info Revisado em dezembro de 2026
+A versão anterior trazia placa Intel AX200, hotspot "Unitree-G1-XXXX", SSH em 192.168.123.1, modem 4G, uma API REST com `requests`, nós ROS como `/camera_node`, gestão de frota e controle com protocolo SBUS e alcance de 300 m. Nada disso está na documentação oficial. O módulo foi refeito com a [página oficial do G1](https://www.unitree.com/g1), o **G1 User Manual (V1.6)**, o **G1 Remote Control User Manual** (ambos em [unitree.com/app/g1](https://www.unitree.com/app/g1)) e os READMEs do [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) e do [xr_teleoperate](https://github.com/unitreerobotics/xr_teleoperate) (acessos em 22/12/2026).
+:::
+
 :::tip Objetivo
-Dominar as opções de comunicação do G1: WiFi, Ethernet, 4G, controle remoto e coordenação multi-robô.
+Saber por quais caminhos se fala com o G1: controle remoto, app pelo celular e, no G1 EDU, a rede por cabo usada pelo SDK.
 :::
 
 ---
 
-## 📶 Opções de Conectividade
+## 📶 O que o G1 tem
 
-### WiFi Integrado
+| Ligação | Para quê | Fonte |
+|---|---|---|
+| **Wi-Fi 6** | App no celular e serviços do robô | página oficial e manual |
+| **Bluetooth 5.2** | Configurar o Wi-Fi pelo app | página oficial e manual |
+| **Rádio do controle remoto** | Comandar o robô com o controle | manuais do usuário e do controle |
+| **Ethernet (rede interna 192.168.123.x)** | SDK e ROS 2 no G1 EDU | READMEs oficiais do SDK e do unitree_ros2 |
 
-**Hardware**: Intel AX200 WiFi 6 (802.11ax)
+O manual do usuário descreve assim: o Wi-Fi do robô tem um serviço HTTP na porta 9991 e a sinalização WebRTC (para o app); o Bluetooth de baixo consumo serve para configurar o Wi-Fi; e o controle fala com o robô por um rádio próprio.
 
-```
-Especificações:
-├─ Bandas: 2.4GHz + 5GHz dual-band
-├─ Velocidade: Até 2.4 Gbps (teórico)
-├─ Real: 300-600 Mbps (depende distância)
-├─ Latência: ~5-10ms (local)
-├─ Alcance: 50m indoor, 150m outdoor
-└─ Antenas: 2x2 MIMO integradas no torso
-```
+:::note Sem 4G, sem API REST oficial
+A Unitree não publica para o G1 modem 4G/5G, API REST para o usuário nem sistema de gestão de frota. O manual só cita o serviço HTTP na porta 9991, sem documentação para programar em cima dele. Não use.
+:::
 
-**Modos de Operação:**
+---
+
+## 🎮 Controle remoto
+
+Do *G1 Remote Control User Manual*:
+
+- Tem **rádio próprio e Bluetooth**.
+- Alcance: **acima de 100 m em ambiente aberto**.
+- Paredes e portas **enfraquecem muito** o sinal. Opere em espaço aberto e com o robô à vista.
+- Bateria de 780 mAh, cerca de 5 h de uso.
+- Vincula ao robô pelo app: **[Settings] → Remote Control Settings**, ativar e digitar o código do controle. LED **DL** aceso = conectado.
+
+Os botões e combinações estão no módulo [Controle Remoto](../tier2.1/controle-remoto).
+
+---
+
+## 📱 App Unitree Explore
+
+O app oficial é o **Unitree Explore**, para iOS e Android ([unitree.com/app/g1](https://www.unitree.com/app/g1)). Ele mostra o estado do robô em tempo real (temperatura, alarmes, bateria), ajuda na calibração e traz vídeos e manuais.
+
+### Duas formas de conectar (manual do usuário)
 
 <Tabs>
-<TabItem value="ap" label="Access Point (Padrão)">
+<TabItem value="ap" label="Modo AP (hotspot do robô)">
 
-**G1 como Hotspot:**
+O celular se liga direto na rede Wi-Fi que o robô cria.
 
-```bash
-# Config padrão ao ligar
-SSID: Unitree-G1-XXXX  # XXXX = serial number
-Password: (fornecida com robô)
-IP do G1: 192.168.123.1
-DHCP range: 192.168.123.10-254
-
-# Conexão:
-# Laptop/PC → WiFi "Unitree-G1-XXXX"
-# SSH: ssh unitree@192.168.123.1
-```
-
-**Vantagens:**
-- ✅ Zero configuração
-- ✅ Funciona em qualquer lugar
-- ✅ Controle direto (sem internet)
-
-**Limitações:**
-- ❌ Apenas 1-5 clientes simultâneos
-- ❌ Sem acesso à internet (a menos que compartilhe via USB tethering)
+1. Bluetooth do celular ligado, perto do robô.
+2. No app: **Add Robot**.
+3. Escolha o modo AP.
+4. **Desligue os dados móveis (4G/5G) do celular.** Senão o celular pode tentar usar a internet móvel em vez do Wi-Fi do robô.
 
 </TabItem>
+<TabItem value="wifi" label="Modo Wi-Fi (roteador)">
 
-<TabItem value="client" label="Client Mode">
+Robô e celular entram na mesma rede Wi-Fi do seu roteador.
 
-**G1 conecta a WiFi existente:**
-
-```bash
-# SSH ao G1 (mode AP)
-ssh unitree@192.168.123.1
-
-# Configurar para client
-sudo nmcli dev wifi connect "SuaRedeWiFi" password "SuaSenha"
-
-# G1 pega IP via DHCP da sua rede (ex: 192.168.1.15)
-
-# Descobrir novo IP
-hostname -I
-# Output: 192.168.1.15
-```
-
-**Vantagens:**
-- ✅ G1 acessa internet (updates, cloud)
-- ✅ Múltiplos G1s na mesma rede
-- ✅ Integra com infraestrutura existente
-
-**Desvantagens:**
-- ❌ Requer WiFi disponível
-- ❌ Depende de cobertura
-
-**Switching Back to AP:**
-```bash
-# Restaurar mode AP
-sudo unitree-network-reset
-sudo reboot
-```
-
-</TabItem>
-
-<TabItem value="mesh" label="WiFi Mesh (Avançado)">
-
-**Para cobertura ampla (armazéns, fábricas):**
-
-```
-Instalação de rede mesh:
-├─ Router principal (wired backhaul)
-├─ 3-5 access points mesh
-├─ Roaming automático (802.11r)
-└─ G1 mantém conexão andando
-
-Exemplo com Ubiquiti UniFi:
-- UniFi Dream Machine Pro (controller)
-- 4x UniFi 6 Lite (APs)
-- Cobertura: área 2000m²
-- Custo: ~$800
-```
-
-**Configurar G1 para roaming:**
-```bash
-# Priorizar força do sinal (roaming rápido)
-sudo sh -c 'echo "options iwlwifi 11n_disable=1" >> /etc/modprobe.d/iwlwifi.conf'
-```
+1. Bluetooth do celular ligado, perto do robô.
+2. No app: **Add Robot**.
+3. Escolha o modo Wi-Fi e informe a rede e a senha.
+4. Use um nome de rede **sem símbolos nem espaços** (o manual aponta isso como causa de falha).
 
 </TabItem>
 </Tabs>
 
----
+**Desvincular o robô:** Settings → Robot Settings.
 
-### Ethernet Gigabit
+### Se o app não conecta (manual)
 
-**2x Portas GbE:**
-
-```
-Port 1 (eth0): Sensores (LIDAR, câmeras)
-Port 2 (eth1): Rede externa (disponível)
-
-# Usar para:
-- Conexão com switch/router
-- Uplink estável (alternativa a WiFi)
-- PoE reverse (G1 fornece energia - NÃO RECOMENDADO)
-```
-
-**Configurar IP estático:**
-```bash
-# Editar netplan
-sudo nano /etc/netplan/01-netcfg.yaml
-
-network:
-  version: 2
-  ethernets:
-    eth1:
-      addresses:
-        - 10.0.0.100/24
-      gateway4: 10.0.0.1
-      nameservers:
-        addresses: [8.8.8.8, 1.1.1.1]
-
-# Aplicar
-sudo netplan apply
-```
+1. Confira o hotspot ou a rede (nome sem símbolos nem espaços).
+2. Fique perto do robô.
+3. Reinicie o robô e o app.
+4. Se houver muitas redes Wi-Fi em volta, o manual sugere desligar as que competem.
 
 ---
 
-### 4G/5G LTE (Opcional)
+## 🔌 A rede por cabo do SDK (só G1 EDU)
 
-**USB Modem Support:**
+O SDK e o ROS 2 falam com o robô por **DDS** (CycloneDDS) na rede interna **192.168.123.x**, por cabo Ethernet.
 
-```bash
-# Compatível com modems:
-- Quectel EC25 (4G LTE)
-- Huawei E3372 (4G stick)
-- SixFab HAT (Raspberry Pi compatible)
+Do README do [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2):
 
-# Instalação:
-1. Conectar modem USB à porta do torso
-2. Instalar drivers
-   sudo apt install usb-modeswitch modemmanager
+1. Ligue o cabo do PC ao robô.
+2. Nas configurações de rede, ache a interface ligada ao robô.
+3. Em IPv4, modo manual: endereço **192.168.123.99**, máscara **255.255.255.0**.
+4. Aplique e espere reconectar.
 
-3. Configurar APN
-   sudo nmcli connection add type gsm ifname '*' con-name '4G' \
-     apn 'your.apn.com'
-
-4. Conectar
-   sudo nmcli connection up '4G'
-
-# G1 agora tem internet móvel!
-```
-
-**Casos de Uso:**
-- 🏭 Robôs em campo sem WiFi
-- 🚛 Robôs móveis outdoor
-- ☁️ Telemetria em tempo real para cloud
-- 📹 Streaming de vídeo remoto
-
-**Custo Estimado:**
-- Hardware (modem): $50-150
-- Plano de dados: $20-50/mês (10-50GB)
-
----
-
-## 🎮 Controle Remoto
-
-### Controle Físico (RC)
-
-**Incluído na caixa: Controle Unitree RC**
-
-```
-Layout do Controle:
-┌────────────────────────┐
-│  [L2]         [R2]     │ ← Gatilhos
-│                        │
-│ [Joystick L]  [Joystick R] │
-│  (move)      (camera)  │
-│                        │
-│  [L1] [START] [R1]     │
-│     [SELECT]           │
-└────────────────────────┘
-
-Comandos:
-• L1 + UP: Levantar (stand up)
-• L1 + DOWN: Sentar (sit down)
-• L stick: Mover (X=frente/trás, Y=esquerda/direita)
-• R stick: Olhar (controla cabeça)
-• L2 + B (segure mais de 5 s): parada de emergência (amortecimento)
-• L2 + R2: modo de depuração para o SDK, NÃO é parada de emergência
-```
-
-**Alcance**: 100m (2.4GHz), 300m (433MHz upgrade)
-
-**Protocolo**: SBUS (Serial Bus) - 16 canais
-
----
-
-### App Móvel (iOS/Android)
-
-**Unitree Go App:**
-
-<Tabs>
-<TabItem value="features" label="Funcionalidades">
-
-```
-📱 Unitree Go 2.0 App
-━━━━━━━━━━━━━━━━━━━━━━━━━
-📹 Live Camera Feed
-   • Stream 1080p @ 30fps
-   • Latência: 150-300ms
-
-🎮 Virtual Joystick
-   • Move robot via touchscreen
-   • Sensitivity ajustável
-
-🤖 Pose Control
-   • Pre-programmed poses
-   • "Sit", "Stand", "Wave", "Dance"
-
-📊 Telemetry
-   • Battery %
-   • Motor temps
-   • Speed, position
-
-🗺️ Waypoint Navigation
-   • Tap no mapa para ir
-   • Evita obstáculos automaticamente
-
-💬 Voice Commands (beta)
-   • "Go forward"
-   • "Turn left"
-   • "Come here"
-```
-
-**Download:**
-- iOS: App Store - "Unitree Go"
-- Android: Google Play - "Unitree Go"
-
-</TabItem>
-
-<TabItem value="connection" label="Conexão">
-
-**Conectar App ao G1:**
-
-```
-1. G1 ligado em modo AP
-   SSID: Unitree-G1-XXXX
-
-2. Smartphone conecta ao WiFi do G1
-
-3. Abrir app Unitree Go
-
-4. App auto-detecta G1 na rede
-   IP: 192.168.123.1
-   Port: 8080 (HTTP), 8081 (WebSocket)
-
-5. Conectar (senha se configurada)
-```
-
-**Troubleshooting:**
-```bash
-# Se app não conecta:
-
-# 1. Verificar firewall
-sudo ufw status
-sudo ufw allow 8080/tcp
-sudo ufw allow 8081/tcp
-
-# 2. Restart service
-sudo systemctl restart unitree-web-service
-
-# 3. Ver logs
-journalctl -u unitree-web-service -f
-```
-
-</TabItem>
-
-<TabItem value="api" label="API WebSocket">
-
-**Protocolo usado pelo app (você pode criar seu próprio app!):**
-
-```javascript
-// JavaScript example
-const ws = new WebSocket('ws://192.168.123.1:8081');
-
-ws.onopen = () => {
-    console.log('Connected to G1');
-
-    // Enviar comando de movimento
-    ws.send(JSON.stringify({
-        cmd: 'move',
-        linear_x: 0.5,  // m/s
-        angular_z: 0.0  // rad/s
-    }));
-};
-
-ws.onmessage = (event) => {
-    const data = JSON.parse(event.data);
-
-    console.log('Battery:', data.battery.soc + '%');
-    console.log('Position:', data.pose);
-};
-```
-
-**Python Client:**
-```python
-import websocket
-import json
-
-def on_message(ws, message):
-    data = json.loads(message)
-    print(f"SOC: {data['battery']['soc']}%")
-
-def on_open(ws):
-    # Comando de movimento
-    ws.send(json.dumps({
-        'cmd': 'walk',
-        'speed': 0.8,
-        'direction': 0  # 0=frente, 90=esquerda, 180=trás, 270=direita
-    }))
-
-ws = websocket.WebSocketApp(
-    'ws://192.168.123.1:8081',
-    on_message=on_message,
-    on_open=on_open
-)
-
-ws.run_forever()
-```
-
-</TabItem>
-</Tabs>
-
----
-
-## 🌐 API Remota
-
-### REST API
-
-**Controle via HTTP:**
+Depois, os programas do SDK recebem o **nome da interface** (por exemplo `enp3s0`). Em Python, como no exemplo oficial [g1_loco_client_example.py](https://github.com/unitreerobotics/unitree_sdk2_python/blob/master/example/g1/high_level/g1_loco_client_example.py):
 
 ```python
-import requests
+from unitree_sdk2py.core.channel import ChannelFactoryInitialize
 
-G1_IP = '192.168.123.1'
-BASE_URL = f'http://{G1_IP}:8080/api/v1'
-
-# 1. Obter status
-response = requests.get(f'{BASE_URL}/status')
-print(response.json())
-# {'battery': 85, 'mode': 'standing', 'speed': 0.0}
-
-# 2. Enviar comando
-requests.post(f'{BASE_URL}/move', json={
-    'linear_x': 0.5,
-    'angular_z': 0.0
-})
-
-# 3. Executar pose
-requests.post(f'{BASE_URL}/pose/wave')
-
-# 4. Pegar foto
-img_bytes = requests.get(f'{BASE_URL}/camera/front').content
-with open('snapshot.jpg', 'wb') as f:
-    f.write(img_bytes)
+ChannelFactoryInitialize(0, "enp3s0")   # domain id 0 = robô real; troque pela sua interface
 ```
+
+Endereços conhecidos na rede interna:
+
+| Endereço | O que é | Fonte |
+|---|---|---|
+| 192.168.123.99 | seu PC (sugestão) | README do unitree_ros2 |
+| 192.168.123.164 | computador de desenvolvimento do EDU | padrão do xr_teleoperate |
+
+Para testar o cabo: `ping 192.168.123.164` (se o seu EDU tem computador de desenvolvimento).
+
+Os tópicos do SDK, como `rt/lowstate` e `rt/lowcmd`, são vistos no Tier 3: [Comunicação DDS](../tier3.1/comunicacao-dds) e [Introdução ao SDK](../tier3.1/introducao-sdk-g1).
+
+:::tip Vários robôs na mesma rede
+O DDS separa redes pelo **domain id** (o primeiro número de `ChannelFactoryInitialize`). O robô real usa 0. O simulador oficial [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco) recomenda 1 com a interface `lo`, justamente para não misturar com o robô. Coordenar vários G1 não tem ferramenta oficial: é um projeto seu.
+:::
 
 ---
 
-### ROS2 Remote (DDS)
+## 🔒 Segurança de rede
 
-**Controlar ROS2 de outra máquina na mesma rede:**
+Não há guia oficial de segurança de rede para o G1. Boas práticas gerais:
 
-```bash
-# No seu laptop (Linux):
-
-# 1. Instalar ROS2 Humble (mesma versão do G1)
-sudo apt install ros-humble-desktop
-
-# 2. Configurar ROS_DOMAIN_ID (match com G1)
-echo "export ROS_DOMAIN_ID=1" >> ~/.bashrc
-source ~/.bashrc
-
-# 3. Descobrir nodes do G1
-ros2 node list
-# /camera_node (do G1!)
-# /lidar_node
-
-# 4. Enviar comandos
-ros2 topic pub /cmd_vel geometry_msgs/Twist \
-  "{linear: {x: 0.5}, angular: {z: 0.0}}"
-
-# 5. Ver câmera
-ros2 run image_view image_view --ros-args \
-  -r image:=/camera/front/image_raw
-```
-
-**Multi-Robot via DDS:**
-```bash
-# Separar robôs por ROS_DOMAIN_ID
-
-# G1 número 1:
-export ROS_DOMAIN_ID=1
-
-# G1 número 2:
-export ROS_DOMAIN_ID=2
-
-# Cada um em "rede" ROS separada
-# Para comunicar entre eles, use bridge ou namespaces
-```
-
----
-
-## 🤝 Coordenação Multi-Robô
-
-### Fleet Management
-
-**Gerenciar 3+ G1s simultaneamente:**
-
-<Tabs>
-<TabItem value="rosboard" label="ROSBoard Dashboard">
-
-**Interface web centralizada:**
-
-```bash
-# Instalar ROSBoard
-pip3 install rosboard
-
-# Rodar no seu laptop
-rosboard
-
-# Acessar: http://localhost:8888
-# Adicionar topics de cada G1:
-# - /g1_01/battery
-# - /g1_02/battery
-# - /g1_01/camera
-# etc.
-```
-
-</TabItem>
-
-<TabItem value="fleet-mgmt" label="Fleet Manager (Custom)">
-
-```python
-# fleet_manager.py
-import requests
-from concurrent.futures import ThreadPoolExecutor
-
-class FleetManager:
-    def __init__(self, robot_ips):
-        self.robots = {
-            f'G1-{i+1}': ip
-            for i, ip in enumerate(robot_ips)
-        }
-
-    def get_all_status(self):
-        """Pegar status de todos robôs em paralelo"""
-        with ThreadPoolExecutor(max_workers=5) as executor:
-            futures = {
-                name: executor.submit(
-                    requests.get,
-                    f'http://{ip}:8080/api/v1/status'
-                )
-                for name, ip in self.robots.items()
-            }
-
-            results = {}
-            for name, future in futures.items():
-                try:
-                    results[name] = future.result().json()
-                except Exception as e:
-                    results[name] = {'error': str(e)}
-
-            return results
-
-    def command_all(self, cmd):
-        """Enviar mesmo comando para todos"""
-        for name, ip in self.robots.items():
-            requests.post(
-                f'http://{ip}:8080/api/v1/move',
-                json=cmd
-            )
-
-# Uso:
-fleet = FleetManager([
-    '192.168.1.10',  # G1-1
-    '192.168.1.11',  # G1-2
-    '192.168.1.12',  # G1-3
-])
-
-# Status de todos
-status = fleet.get_all_status()
-for robot, data in status.items():
-    print(f"{robot}: Battery {data['battery']}%")
-
-# Todos param
-fleet.command_all({'linear_x': 0, 'angular_z': 0})
-```
-
-</TabItem>
-
-<TabItem value="coordination" label="Coordenação de Tarefas">
-
-**Exemplo: 3 G1s patrulhando armazém:**
-
-```python
-# patrol_coordinator.py
-import time
-
-class PatrolCoordinator:
-    def __init__(self, fleet):
-        self.fleet = fleet
-        self.zones = {
-            'G1-1': [(0, 0), (10, 0), (10, 10), (0, 10)],  # Zone A
-            'G1-2': [(10, 0), (20, 0), (20, 10), (10, 10)],  # Zone B
-            'G1-3': [(0, 10), (10, 10), (10, 20), (0, 20)],  # Zone C
-        }
-
-    def assign_zones(self):
-        """Cada robô patrulha sua zona"""
-        for robot, waypoints in self.zones.items():
-            ip = self.fleet.robots[robot]
-            requests.post(
-                f'http://{ip}:8080/api/v1/patrol',
-                json={'waypoints': waypoints, 'loop': True}
-            )
-
-    def monitor(self):
-        """Monitorar progresso"""
-        while True:
-            status = self.fleet.get_all_status()
-
-            for robot, data in status.items():
-                if data['battery'] < 20:
-                    print(f"⚠️ {robot} low battery, return to base")
-                    self.return_to_base(robot)
-
-                if 'anomaly_detected' in data:
-                    print(f"🚨 {robot} detected anomaly at {data['position']}")
-                    self.alert_security(robot, data['position'])
-
-            time.sleep(10)  # Check a cada 10s
-
-# Uso:
-coordinator = PatrolCoordinator(fleet)
-coordinator.assign_zones()
-coordinator.monitor()  # Loop infinito
-```
-
-</TabItem>
-</Tabs>
-
----
-
-## 🔒 Segurança
-
-### Autenticação
-
-**Proteger acesso ao G1:**
-
-```bash
-# 1. Trocar senha SSH
-passwd  # Senha padrão '123' → senha forte
-
-# 2. Desabilitar acesso root
-sudo nano /etc/ssh/sshd_config
-# PermitRootLogin no
-sudo systemctl restart sshd
-
-# 3. Habilitar firewall
-sudo ufw enable
-sudo ufw allow 22/tcp   # SSH
-sudo ufw allow 8080/tcp # API
-sudo ufw deny 3389      # Block RDP
-
-# 4. Gerar chave SSH
-ssh-keygen -t ed25519
-ssh-copy-id unitree@192.168.123.1
-
-# Agora login sem senha (mais seguro que senha)
-```
-
----
-
-### VPN para Acesso Remoto
-
-**Acessar G1 de qualquer lugar (internet):**
-
-```bash
-# Instalar WireGuard no G1
-sudo apt install wireguard
-
-# Configurar
-sudo nano /etc/wireguard/wg0.conf
-
-[Interface]
-Address = 10.0.0.2/24
-PrivateKey = (gerada com 'wg genkey')
-ListenPort = 51820
-
-[Peer]
-PublicKey = (da sua máquina)
-AllowedIPs = 10.0.0.1/32
-
-# Ativar
-sudo wg-quick up wg0
-sudo systemctl enable wg-quick@wg0
-
-# Agora você acessa G1 via 10.0.0.2 de qualquer lugar!
-```
+- Use o robô numa rede **separada** (por exemplo, um roteador só para ele), sem acesso pela internet.
+- Não exponha o computador de desenvolvimento do EDU para fora da rede local.
+- Se você troca senhas ou configurações do Linux do EDU, anote o que mudou: o suporte pode precisar.
+- Mantenha o firmware atualizado (o G1 recebe atualização pelo ar, OTA, segundo a página oficial). O manual pede firmware atualizado antes de ligar.
 
 ---
 
@@ -651,12 +141,11 @@ sudo systemctl enable wg-quick@wg0
 
 Após este módulo, você deve saber:
 
-- [ ] WiFi 6 dual-band (50m indoor, 150m outdoor)
-- [ ] Modos: AP (padrão) vs Client
-- [ ] Controle via RC, App móvel, API REST, ROS2
-- [ ] Como conectar múltiplos G1s na mesma rede
-- [ ] Configurar 4G LTE opcional
-- [ ] Proteger acesso com SSH keys e firewall
+- [ ] Que o G1 tem Wi-Fi 6, Bluetooth 5.2 e rádio próprio para o controle
+- [ ] Que o controle alcança mais de 100 m em espaço aberto, e paredes atrapalham
+- [ ] Como ligar o app nos modos AP e Wi-Fi, e por que desligar os dados móveis no modo AP
+- [ ] Que o SDK (só EDU) usa cabo Ethernet na rede 192.168.123.x com IP fixo no PC
+- [ ] Que não existe API REST, 4G ou gestão de frota oficiais para o G1
 
 ---
 
@@ -665,11 +154,10 @@ Após este módulo, você deve saber:
 :::tip Próximo Módulo
 **[⚙️ Modos de Operação →](./modos-operacao)**
 
-Damping, Preparation, Movement - entenda os estados do G1.
+Torque zero, amortecimento, pronto, movimento, depuração e a parada de emergência.
 :::
 
 ---
 
-**⏱️ Tempo de estudo:** 45-55 minutos
-**📊 Nível:** Intermediário
-**📡 Hands-on:** Conectar ao G1 via WiFi, testar API
+**⏱️ Tempo de estudo:** 20-30 minutos
+**📊 Nível:** Iniciante

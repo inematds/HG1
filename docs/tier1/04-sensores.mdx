@@ -19,6 +19,10 @@ import TabItem from '@theme/TabItem';
   <span className="badge badge-level">📊 Fundamentos</span>
 </div>
 
+:::info Revisado em dezembro de 2026
+Conceitos mantidos; dados de robôs conferidos em unitree.com/g1 e na página oficial do Figure 03 (acesso em 22/12/2026), código de câmera conferido com a API do OpenCV e o resto marcado como pseudocódigo.
+:::
+
 ## 🎯 O que você vai aprender
 
 Neste módulo, você vai entender como robôs humanoides "sentem" o mundo: desde sensores básicos de posição até câmeras 3D e sistemas táteis, descobrindo o que cada tipo de sensor faz e por que são essenciais.
@@ -34,7 +38,7 @@ Assim como humanos têm 5 sentidos, humanoides precisam de sistemas sensoriais p
 <div className="feature-card">
 <div className="feature-icon">👁️</div>
 <h3>Visão</h3>
-<p>Câmeras RGB, profundidade, LIDAR</p>
+<p>Câmeras RGB, profundidade, LiDAR</p>
 <p><strong>Função:</strong> Ver obstáculos, reconhecer objetos, navegar</p>
 </div>
 
@@ -55,7 +59,7 @@ Assim como humanos têm 5 sentidos, humanoides precisam de sistemas sensoriais p
 <div className="feature-card">
 <div className="feature-icon">🎧</div>
 <h3>Audição</h3>
-<p>Microfones array</p>
+<p>Conjunto de microfones (array)</p>
 <p><strong>Função:</strong> Comandos de voz, localização de som</p>
 </div>
 
@@ -77,34 +81,37 @@ Se o **cérebro** do robô é o computador e os **músculos** são os motores, o
 
 **Como funciona:**
 - Captura imagens em cores (Red, Green, Blue)
-- Resolução típica: 1080p (1920x1080) a 4K
-- Taxa de quadros: 30-60 FPS
+- Resolução e taxa de quadros variam muito de modelo para modelo
 
 **Aplicações em Humanoides:**
 - ✅ Reconhecimento de objetos (via deep learning)
 - ✅ Leitura de texto/códigos QR
 - ✅ Detecção de pessoas
-- ❌ NÃO mede distância diretamente
-
-**Modelos Comuns:**
-- Câmeras USB genéricas
-- Raspberry Pi Camera Module
-- Câmeras industriais (Basler, FLIR)
+- ❌ Uma câmera sozinha NÃO mede distância diretamente
 
 </div>
 
-**Exemplo de uso:**
+**Exemplo de uso (OpenCV, detector clássico de rostos):**
 ```python
-# Detectar uma pessoa na imagem
+# Detectar rostos na imagem de uma webcam
 import cv2
 
 camera = cv2.VideoCapture(0)
-detector = cv2.CascadeClassifier('haarcascade_frontalface.xml')
+# O arquivo do classificador vem junto com o pacote opencv-python
+detector = cv2.CascadeClassifier(
+    cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+)
 
 ret, frame = camera.read()
-faces = detector.detectMultiScale(frame)
-# faces contém coordenadas (x, y, largura, altura) de cada rosto
+if ret:
+    cinza = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    faces = detector.detectMultiScale(cinza)
+    # faces contém (x, y, largura, altura) de cada rosto
+    print(f"{len(faces)} rosto(s) encontrado(s)")
+camera.release()
 ```
+
+Esse detector é antigo e simples. Robôs atuais usam redes neurais (veja o Módulo 8), mas a ideia é a mesma: imagem entra, posição do objeto sai.
 
 ---
 
@@ -112,81 +119,73 @@ faces = detector.detectMultiScale(frame)
 
 <div className="sensor-card featured">
 
-**O que é:** Câmera que mede distância de cada pixel
+**O que é:** Câmera que mede a distância de cada pixel
 
 **Tecnologias:**
 
 #### **Estéreo (2 câmeras)**
 - Funciona como olhos humanos
 - Calcula profundidade por triangulação
-- Exemplo: OAK-D, ZED 2
+- Versão "ativa" adiciona um projetor de pontos infravermelhos, que ajuda em superfícies lisas
+- Exemplos: linha Intel RealSense D400 (ex.: D435i), ZED, OAK-D
 
 #### **Tempo de Voo (ToF)**
-- Emite luz infravermelha e mede tempo de retorno
-- Exemplo: Kinect Azure, Intel RealSense D455
+- Emite luz infravermelha e mede o tempo de retorno
+- Exemplo: Azure Kinect DK, da Microsoft
 
 #### **Luz Estruturada**
-- Projeta padrão de luz e analisa distorção
-- Exemplo: Intel RealSense D435i (mais comum em humanoides)
+- Projeta um padrão de luz conhecido e analisa a distorção
+- Exemplo histórico: o primeiro Kinect, do Xbox 360
 
 </div>
 
-**Especificações Intel RealSense D435i:**
-```
-Resolução profundidade: 1280x720
-Alcance: 0.3m - 10m
-FPS: Até 90
-Campo de visão: 87° x 58°
-IMU integrada: Sim (acelerômetro + giroscópio)
-Preço: ~$300 USD
-```
-
-**Output:**
+**Saída típica:**
 - **RGB**: Imagem colorida normal
-- **Depth**: Mapa de profundidade (cada pixel = distância em metros)
+- **Depth**: Mapa de profundidade (cada pixel = distância)
 - **Point Cloud**: Nuvem de pontos 3D (x, y, z)
 
 **Por que é essencial:**
 - ✅ Navegar sem bater em obstáculos
-- ✅ Pegar objetos (saber distância)
+- ✅ Pegar objetos (saber a distância)
 - ✅ Subir escadas (detectar degraus)
+
+:::note Linha RealSense
+Fichas técnicas atuais das câmeras RealSense: [realsenseai.com](https://www.realsenseai.com/) (acesso em 22/12/2026).
+:::
 
 ---
 
-### 3. LIDAR (Light Detection and Ranging)
+### 3. LiDAR (Light Detection and Ranging)
 
 <div className="sensor-card">
 
-**O que é:** Laser que gira 360° medindo distâncias
+**O que é:** Sensor que mede distâncias com pulsos de laser. Alguns giram 360°; outros usam espelhos, prismas ou nenhuma peça móvel.
 
 **Como funciona:**
 1. Emite pulsos de laser
-2. Mede tempo que luz leva para voltar
+2. Mede o tempo que a luz leva para voltar
 3. Calcula distância: `d = (velocidade_da_luz × tempo) / 2`
 
 **Tipos:**
 
-| Tipo | Alcance | FPS | Preço | Uso em Humanoides |
-|------|---------|-----|-------|-------------------|
-| **2D** | 0.1-30m | 10-20 Hz | $100-500 | Navegação plana |
-| **3D** | 0.1-100m | 10-30 Hz | $1k-10k | Mapeamento 3D |
-| **Estado Sólido** | 0.1-200m | 30+ Hz | $500-5k | Futuro (sem partes móveis) |
+| Tipo | O que entrega | Uso em Humanoides |
+|------|---------------|-------------------|
+| **2D** | Uma "fatia" do ambiente, num plano | Navegação plana, robôs de chão |
+| **3D** | Nuvem de pontos em várias alturas | Mapeamento 3D, detectar degraus |
+| **Estado sólido** | 3D sem partes giratórias | Mais robusto a vibração |
 
-**Modelos Populares:**
-- **RPLidar A1** ($100): 2D, 12m, hobby
-- **Ouster OS1** ($5k): 3D, 128 canais, profissional
-- **Livox Mid-360** ($500): 3D, estado sólido
+**Exemplos de produtos:** RPLidar A1 (2D, entrada; [Slamtec](https://www.slamtec.com/en/Lidar/A1)), Ouster OS1 (3D), Livox Mid-360 (3D, compacto).
 
 </div>
 
-**Vantagens vs Câmera de Profundidade:**
-- ✅ Alcance maior (até 100m vs 10m)
-- ✅ Funciona em qualquer iluminação
-- ✅ Precisão milimétrica
-- ❌ Mais caro
-- ❌ Mais pesado/volumoso
+**Comparado à câmera de profundidade:**
+- ✅ Em geral, alcance maior
+- ✅ Funciona no escuro (tem luz própria)
+- ✅ Boa precisão de distância (ordem de centímetros)
+- ❌ Costuma custar mais
+- ❌ Não vê cores nem texturas
 
-**Unitree H1 usa:** LIDAR 3D (provavelmente Livox Mid-360)
+**Exemplo real:** o Unitree G1 combina câmera de profundidade e LiDAR 3D ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026).
 
 ---
 
@@ -196,41 +195,36 @@ Preço: ~$300 USD
 
 <div className="sensor-card">
 
-**O que é:** Mede ângulo de rotação de cada junta
+**O que é:** Mede o ângulo de rotação de cada junta
 
 **Tipos:**
 
 #### **Encoder Absoluto**
-- Sabe posição exata mesmo após desligar
+- Sabe a posição exata mesmo após desligar
 - Mais caro
-- Usado em juntas críticas
+- Comum em juntas de robôs
 
 #### **Encoder Incremental**
 - Conta pulsos de rotação
-- Perde posição ao desligar (precisa "home position")
+- Perde a posição ao desligar (precisa voltar a uma "posição de referência")
 - Mais barato
-- Mais comum
 
-**Especificações Típicas:**
-```
-Resolução: 4096-65536 pulsos/revolução
-Precisão: 0.01° - 0.001°
-Interface: SPI, I2C, RS-485
-```
+**Ordem de grandeza:** encoders de motor costumam ter de milhares a dezenas de milhares de passos por volta, e conversam com o controlador por SPI, I2C, RS-485 ou similares.
 
 </div>
 
 **Por que é crucial:**
-- Sem encoder, o robô **não sabe onde suas pernas estão**
-- Controle de posição depende 100% disso
-- Exemplo: Para dobrar joelho a 90°, precisa ler encoder
+- Sem encoder, o robô **não sabe onde estão as pernas**
+- O controle de posição depende disso
+- Exemplo: para dobrar o joelho a 90°, o controlador compara o pedido com o que o encoder lê
 
 **Exemplo de leitura:**
 ```python
-# Pseudocódigo
-encoder_value = read_encoder(joint_id=3)  # Joelho direito
-angle_degrees = (encoder_value / 4096) * 360
-print(f"Joelho está em {angle_degrees}°")
+# Pseudocódigo para entender a ideia (read_encoder não é de nenhuma biblioteca real)
+RESOLUCAO = 4096                           # passos por volta deste encoder
+valor = read_encoder(junta=3)              # ex.: joelho direito
+angulo_graus = (valor / RESOLUCAO) * 360
+print(f"Joelho está em {angulo_graus:.1f}°")
 ```
 
 ---
@@ -243,36 +237,32 @@ print(f"Joelho está em {angle_degrees}°")
 
 **Componentes:**
 - **Acelerômetro (3 eixos):** Mede aceleração linear (m/s²)
-- **Giroscópio (3 eixos):** Mede velocidade angular (°/s)
-- **Magnetômetro (3 eixos - opcional):** Bússola digital
+- **Giroscópio (3 eixos):** Mede velocidade angular (°/s ou rad/s)
+- **Magnetômetro (3 eixos, opcional):** Bússola digital
 
-**IMU de 6 DoF vs 9 DoF:**
-- **6 DoF**: Acelerômetro + Giroscópio
-- **9 DoF**: 6 DoF + Magnetômetro
+**IMU de 6 eixos x 9 eixos:**
+- **6 eixos**: Acelerômetro + Giroscópio
+- **9 eixos**: 6 eixos + Magnetômetro
 
 </div>
 
 **Aplicações:**
-- ✅ Detectar se robô está caindo (inclinação > 30°)
+- ✅ Detectar se o robô está caindo
 - ✅ Estimar orientação (roll, pitch, yaw)
 - ✅ Controle de equilíbrio dinâmico
 - ✅ Fusão sensorial (junto com encoders)
 
-**Modelos Comuns:**
-- **MPU-6050** ($2): Hobby, 6 DoF
-- **BNO055** ($20): 9 DoF com fusão onboard
-- **VectorNav VN-100** ($500): IMU industrial, precisão alta
+**Exemplos de chips:** MPU-6050 (6 eixos, hobby), BNO055 (9 eixos, com fusão no próprio chip), VectorNav VN-100 (uso industrial).
 
-**Dados fornecidos:**
+**Formato típico dos dados:**
 ```python
+# Exemplo ilustrativo de uma leitura (valores inventados para mostrar o formato)
 imu_data = {
-    'accel': [0.05, -0.02, 9.81],  # m/s² (x, y, z)
-    'gyro': [0.1, 0.0, -0.5],      # °/s (roll, pitch, yaw)
-    'orientation': [0, 5, 180]     # Graus (calculado por fusão)
+    'accel': [0.05, -0.02, 9.81],   # m/s² (x, y, z); parado, só a gravidade
+    'gyro': [0.1, 0.0, -0.5],       # velocidade angular em cada eixo
+    'orientation': [0, 5, 180]      # roll, pitch, yaw em graus (calculado por fusão)
 }
 ```
-
-**Unitree H1:** IMU de 6 eixos no tronco + IMU na RealSense D435i
 
 ---
 
@@ -280,28 +270,28 @@ imu_data = {
 
 <div className="sensor-card">
 
-**O que é:** Mede força aplicada em uma junta ou superfície
+**O que é:** Mede a força aplicada numa junta ou superfície
 
 **Localizações Típicas:**
 
 #### **1. Pés (Força de Contato)**
-- 4 células de carga por pé (uma em cada canto)
-- Mede força vertical (N) e centro de pressão
-- **Uso:** Detectar se pé está no chão, ZMP control
+- Células de carga na sola
+- Medem força vertical (N) e centro de pressão
+- **Uso:** Detectar se o pé está no chão, controle de equilíbrio (ZMP)
 
 #### **2. Juntas (Torque)**
-- Mede torque (N·m) aplicado no motor
+- Medem o torque (N·m) na junta, direto ou estimado pela corrente do motor
 - **Uso:** Controle de impedância, detecção de colisão
 
-#### **3. Punhos (Force/Torque Sensor)**
-- Mede força em 3 eixos + torque em 3 eixos (6 DoF)
+#### **3. Punhos (Sensor de Força/Torque)**
+- Medem força em 3 eixos + torque em 3 eixos (6 eixos)
 - **Uso:** Manipulação delicada, montagem
 
 </div>
 
-**Exemplo - Sensor de Pé:**
+**Exemplo didático - Sensor de Pé com 4 células:**
 ```
-Leitura:
+Leitura (valores ilustrativos):
   Frente-Esquerda: 15 N
   Frente-Direita:  18 N
   Trás-Esquerda:   12 N
@@ -309,10 +299,8 @@ Leitura:
 
 Conclusão:
   Força total: 59 N (~6 kg apoiado nesse pé)
-  Centro de pressão: Levemente à frente e direita
+  Centro de pressão: levemente à frente e à direita
 ```
-
-**Tesla Optimus:** Sensores de torque em **todas as 28 juntas**
 
 ---
 
@@ -322,111 +310,100 @@ Conclusão:
 
 <div className="sensor-card">
 
-**O que é:** Mede pressão de contato na pele/superfície
+**O que é:** Mede a pressão de contato na pele ou na superfície
 
 **Tipos:**
 
 #### **Resistivos (FSR - Force Sensitive Resistor)**
-- Resistência muda com pressão
-- Barato ($1-5 por sensor)
+- A resistência muda com a pressão
+- Baratos
 - Precisão moderada
 
 #### **Capacitivos**
-- Capacitância muda com proximidade/toque
-- Detecta toque leve
-- Usado em touchscreens
+- A capacitância muda com proximidade/toque
+- Detectam toque leve
+- Mesma ideia das telas de celular
 
 #### **Piezoresistivos**
-- Alta precisão
-- Caro ($50-500)
-- Usado em grippers industriais
+- Maior precisão
+- Mais caros
+- Usados em garras industriais
 
 </div>
 
 **Aplicações:**
 - ✅ Detectar contato com objeto
-- ✅ Controlar força de aperto (não esmagar ovo)
-- ✅ Feedback tátil
+- ✅ Controlar força de aperto (não esmagar um ovo)
+- ✅ Perceber que o objeto está escorregando
 
-**Exemplo - Gripper com FSR:**
+**Exemplo - Garra com FSR:**
 ```python
-pressure = read_fsr(finger=1)  # 0-1023 (10 bits)
+# Pseudocódigo para entender a ideia (read_fsr não é de nenhuma biblioteca real)
+pressao = read_fsr(dedo=1)   # 0 a 1023 num conversor de 10 bits
 
-if pressure > 800:
+if pressao > 800:
     print("Aperto muito forte! Reduzir força")
-    motor_force -= 10
-elif pressure < 200:
+    forca_motor -= 10
+elif pressao < 200:
     print("Objeto escorregando! Aumentar força")
-    motor_force += 5
+    forca_motor += 5
 ```
 
 ---
 
-### 8. Pele Eletrônica (E-Skin)
+### 8. Pele Eletrônica e Tato nos Dedos
 
 <div className="sensor-card">
 
-**O que é:** Matriz de sensores táteis distribuídos
+**O que é:** Matriz de sensores táteis distribuídos pela mão ou pelo corpo
 
 **Tecnologia:**
-- Centenas de sensores em filme fino
-- Cobre toda a mão/braço
-- Mede pressão, temperatura, proximidade
+- Muitos sensores em filme fino
+- Podem medir pressão, temperatura e proximidade
 
-**Exemplo:** Sanctuary Phoenix Gen 7
-- 20,000+ pontos de contato nas mãos
-- Resolução espacial: 1mm
-- Feedback em tempo real
+**Exemplo real (Figure 03):** cada ponta de dedo tem um sensor tátil próprio que, segundo a Figure, detecta forças a partir de 3 gramas, e cada mão tem uma câmera na palma para ver o objeto quando as câmeras principais ficam bloqueadas ([Figure, 09/10/2025](https://www.figure.ai/news/introducing-figure-03); números da empresa).
 
 </div>
 
 **Vantagens:**
 - ✅ Manipulação de objetos frágeis (frutas, vidro)
 - ✅ Detecção precoce de deslizamento
-- ✅ Interação segura com humanos
+- ✅ Interação mais segura com humanos
 
-**Desafio:** Processamento de dados (20k sensores a 100 Hz = 2M leituras/segundo)
+**Desafio:** volume de dados. Milhares de pontos lidos centenas de vezes por segundo geram muita informação para processar.
 
 ---
 
 ## 🎧 Sensores de Áudio
 
-### 9. Microfone Array
+### 9. Conjunto de Microfones (Array)
 
 <div className="sensor-card">
 
-**O que é:** Múltiplos microfones para localizar som
+**O que é:** Vários microfones para localizar o som
 
 **Configurações:**
 - **2 microfones:** Estéreo básico
-- **4 microfones:** Localização 2D (ângulo horizontal)
-- **6+ microfones:** Localização 3D
+- **4 microfones:** Localização no plano (ângulo horizontal)
+- **6 ou mais, em 3D:** Localização em mais direções
 
 **Aplicações:**
-- ✅ Reconhecimento de voz (Alexa, Siri)
-- ✅ Localização de pessoa falando (girar cabeça para quem fala)
-- ✅ Cancelamento de ruído
+- ✅ Reconhecimento de voz
+- ✅ Localizar quem está falando (virar a cabeça para a pessoa)
+- ✅ Cancelamento de ruído (beamforming, que "foca" numa direção)
+
+**Exemplo de produto:** ReSpeaker Mic Array v2.0 (4 microfones, USB).
 
 </div>
 
-**Exemplo - ReSpeaker Mic Array v2.0:**
-```
-- 4 microfones
-- Alcance: 5 metros
-- Algoritmo: Beamforming (foco direcional)
-- Interface: USB
-- Preço: $50
-```
-
 **Processamento:**
 ```python
-# Detecção de direção do som
-angle = mic_array.get_sound_direction()
-print(f"Som vindo de {angle}° (0° = frente)")
+# Pseudocódigo para entender a ideia (mic_array e speech_recognition aqui são fictícios)
+angulo = mic_array.get_sound_direction()
+print(f"Som vindo de {angulo}° (0° = frente)")
 
-# Comando de voz
 if "robô, venha aqui" in speech_recognition():
-    navigate_to(angle)
+    navigate_to(angulo)
 ```
 
 ---
@@ -439,12 +416,12 @@ if "robô, venha aqui" in speech_recognition():
 
 | Sensor | Vantagem | Limitação |
 |--------|----------|-----------|
-| **Câmera** | Rico em informação | Ruim em baixa luz |
-| **LIDAR** | Preciso, qualquer luz | Não vê cores/texturas |
-| **IMU** | Rápido (1000 Hz) | Deriva ao longo do tempo |
-| **Encoder** | Preciso | Não detecta deslizamento |
+| **Câmera** | Rica em informação | Ruim com pouca luz |
+| **LiDAR** | Preciso, funciona no escuro | Não vê cores/texturas |
+| **IMU** | Rápida (centenas a milhares de leituras por segundo) | Acumula erro (deriva) com o tempo |
+| **Encoder** | Preciso na junta | Não percebe o pé escorregando |
 
-**Solução:** Fusão sensorial (combinar dados)
+**Solução:** Fusão sensorial (combinar os dados)
 
 <Tabs>
 <TabItem value="example1" label="Exemplo 1: Odometria" default>
@@ -452,25 +429,24 @@ if "robô, venha aqui" in speech_recognition():
 ### Estimativa de Posição
 
 **Dados de entrada:**
-- Encoders: "Perna moveu 30 cm"
+- Encoders: "A perna moveu 30 cm"
 - IMU: "Inclinação de 5° para frente"
 - Câmera: "Parede a 2 metros à direita"
 
-**Fusão (Extended Kalman Filter):**
+**Fusão (por exemplo, com Filtro de Kalman Estendido):**
 ```python
-position_estimate = kalman_filter.update(
-    encoder_data=leg_position,
-    imu_data=orientation,
-    vision_data=landmark_position
+# Pseudocódigo para entender a ideia (kalman_filter aqui é fictício)
+estimativa = kalman_filter.update(
+    encoder_data=posicao_pernas,
+    imu_data=orientacao,
+    vision_data=posicao_marco_visual
 )
 
-# Resultado: Posição (x, y, θ) com incerteza reduzida
-print(f"Robô está em ({position_estimate.x}, {position_estimate.y})")
+# Resultado: posição (x, y, θ) com incerteza menor do que a de cada sensor sozinho
+print(f"Robô está em ({estimativa.x}, {estimativa.y})")
 ```
 
-**Precisão:**
-- Só encoder: ±10 cm (acumula erro)
-- Encoder + IMU + Câmera: ±2 cm
+**Ideia central:** só com encoders o erro cresce a cada passo; somar IMU e câmera corrige parte desse erro. Quanto melhora depende do robô e do ambiente.
 
 </TabItem>
 
@@ -480,96 +456,86 @@ print(f"Robô está em ({position_estimate.x}, {position_estimate.y})")
 
 **Sensores:**
 - IMU: Orientação do tronco
-- Encoders: Posição de pernas
+- Encoders: Posição das pernas
 - Sensores de pé: Forças de contato
 
 **Controlador:**
 ```python
-# A cada 1ms (1000 Hz)
+# Pseudocódigo para entender a ideia (imu, pid_controller e joint são fictícios)
+# Roda muitas vezes por segundo (centenas a milhares)
 def balance_controller():
-    # Ler sensores
-    tilt = imu.get_pitch()  # Inclinação
-    foot_forces = [left_foot.force, right_foot.force]
+    inclinacao = imu.get_pitch()
+    forcas_pes = [pe_esquerdo.forca, pe_direito.forca]
 
-    # Detectar queda
-    if abs(tilt) > 30:
+    if abs(inclinacao) > LIMITE_QUEDA:
         emergency_stop()
 
-    # Ajustar torque das juntas
-    for joint in leg_joints:
+    for junta in juntas_perna:
         torque = pid_controller.compute(
-            target=0,  # Tronco vertical
-            current=tilt,
-            foot_contact=foot_forces
+            target=0,            # tronco na vertical
+            current=inclinacao,
+            foot_contact=forcas_pes
         )
-        joint.set_torque(torque)
+        junta.set_torque(torque)
 ```
+
+Muitos humanoides atuais usam, no lugar desse PID, uma política treinada por aprendizado por reforço (Módulo 8), mas os sensores de entrada são os mesmos.
 
 </TabItem>
 </Tabs>
 
 ---
 
-## 📊 Stack Sensorial por Modelo
+## 📊 Sensores em Robôs Reais
 
-<div className="comparison-table">
+Quase nenhum fabricante publica a lista completa de sensores. O que está documentado em fonte oficial:
 
-| Sensor | Unitree H1 | Tesla Optimus | Figure 02 | Sanctuary Phoenix |
-|--------|-----------|--------------|-----------|-------------------|
-| **Câmera RGB** | 1x (D435i) | 8x (surround) | 2x (estéreo) | 4x |
-| **Câmera Depth** | 1x (D435i) | ❌ (só RGB) | 2x (estéreo) | 2x ToF |
-| **LIDAR** | ✅ 3D | ❌ | ❌ | ❌ |
-| **IMU** | 1x (6 DoF) | 1x (9 DoF) | 1x (6 DoF) | 2x (corpo+cabeça) |
-| **Encoders** | Todas juntas | Todas juntas | Todas juntas | Todas juntas |
-| **Força (Pés)** | ✅ | ✅ | ✅ | ✅ |
-| **Torque (Juntas)** | ⚠️ Principais | ✅ Todas | ⚠️ Principais | ✅ Todas |
-| **Tátil (Mãos)** | ❌ | ⚠️ Básico | ⚠️ FSR | ✅✅ E-Skin |
-| **Microfone** | ❌ | ✅ Array | ✅ 2x | ✅ Array |
+| Robô | Sensores divulgados | Fonte |
+|------|--------------------|-------|
+| **Unitree G1** | Câmera de profundidade + LiDAR 3D; mão Dex3-1 com tato opcional no G1 EDU | [unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026 |
+| **Figure 03** | Novo sistema de câmeras, câmera na palma, sensor tátil em cada ponta de dedo | [Figure, 09/10/2025](https://www.figure.ai/news/introducing-figure-03) |
 
-</div>
+Para os demais modelos, veja as páginas oficiais listadas no [Módulo 3](./03-modelos.mdx).
 
-**Tendência:** Menos sensores caros (LIDAR), mais câmeras + IA (Tesla approach)
 
 ---
 
-## 🛠️ Construindo um Sistema Sensorial Básico
+## 🛠️ Montando um Sistema Sensorial Básico
 
-### Kit de Entrada ($500)
-
-Para experimentar em projeto DIY:
+Para experimentar num projeto próprio, um kit de entrada costuma ter:
 
 ```
-1. Câmera RGB: Raspberry Pi Camera v2 ($25)
-2. IMU: BNO055 ($20)
-3. LIDAR 2D: RPLidar A1 ($100)
-4. Encoders: AS5600 x 6 ($30)
-5. FSR: 10 sensores ($20)
-6. Microfone: ReSpeaker 2-Mic ($15)
-7. Computador: Raspberry Pi 4 8GB ($75)
-8. Cabos e estrutura ($100)
-
-Total: ~$385 (resto para impressão 3D)
+1. Câmera RGB (ex.: módulo de câmera do Raspberry Pi ou webcam USB)
+2. IMU (ex.: BNO055)
+3. LiDAR 2D (ex.: RPLidar A1)
+4. Encoders magnéticos nas juntas (ex.: AS5600)
+5. Sensores FSR nas garras
+6. Microfone (ex.: ReSpeaker)
+7. Computador pequeno (ex.: Raspberry Pi)
+8. Cabos e estrutura (impressão 3D)
 ```
+
+Preços mudam muito; consulte lojas na hora de comprar.
 
 **O que você consegue fazer:**
-- Navegação básica indoor
+- Navegação básica em ambiente interno
 - Detecção de obstáculos
 - Reconhecimento de voz
-- Controle de juntas
+- Leitura e controle de juntas
 
 ---
 
 ## 💡 Conceitos-Chave
 
 :::tip Lembre-se
-1. **Redundância é boa:** Múltiplos sensores para mesma função (backup)
-2. **Taxa de atualização importa:** IMU precisa ser rápido (1000 Hz), câmera pode ser lenta (30 Hz)
-3. **Fusão > Sensor isolado:** Combinar dados reduz incerteza
-4. **Custo vs Benefício:** LIDAR é ótimo, mas câmera depth é 10x mais barata
+1. **Redundância é boa:** Vários sensores para a mesma função (backup)
+2. **Taxa de atualização importa:** IMU e encoders precisam ser rápidos; câmera pode ser mais lenta
+3. **Fusão vence sensor isolado:** Combinar dados reduz a incerteza
+4. **Custo x benefício:** LiDAR ajuda muito, mas câmeras são mais baratas e dão cor e textura
 :::
 
 :::info Você Sabia?
-O **Tesla Optimus usa apenas câmeras** (sem LIDAR) seguindo a filosofia dos carros Tesla. A ideia é que IA pode aprender a estimar profundidade só com imagens, igual humanos fazem com 2 olhos.
+Existem duas apostas no mercado. Uma combina câmeras com sensores de distância (o G1 usa câmera de profundidade e LiDAR). Outra confia sobretudo em câmeras e em IA para estimar a profundidade, como fazemos com dois olhos. As duas são válidas; a escolha depende de custo, ambiente e software.
 :::
 
 ---
@@ -589,19 +555,19 @@ Sensores **detectam** o mundo. Agora vamos aprender sobre **atuadores** - os mot
 <div className="module-footer">
   <div className="footer-section">
     <h4>🎯 Teste Seus Conhecimentos</h4>
-    <p>Por que Unitree H1 usa LIDAR e Tesla Optimus não?</p>
+    <p>Por que um robô combina IMU e encoders em vez de usar só um deles?</p>
     <details>
       <summary>Ver Resposta</summary>
-      <p><strong>Filosofias diferentes:</strong> Unitree prioriza precisão máxima (LIDAR), Tesla aposta em visão computacional pura com IA (mais barato, escalável). Ambas são válidas!</p>
+      <p><strong>Cada um cobre a falha do outro:</strong> a IMU é rápida e mostra a inclinação do corpo, mas acumula erro com o tempo; os encoders dão o ângulo exato de cada junta, mas não percebem o corpo inteiro inclinando ou o pé escorregando. Juntos (fusão sensorial), dão uma estimativa melhor.</p>
     </details>
   </div>
 
   <div className="footer-section">
     <h4>📚 Recursos</h4>
     <ul>
-      <li><a href="https://www.intelrealsense.com/depth-camera-d435i/" target="_blank">Intel RealSense D435i Specs</a></li>
-      <li><a href="https://www.slamtec.com/en/Lidar/A1" target="_blank">RPLidar A1 Documentation</a></li>
-      <li><a href="https://www.bosch-sensortec.com/products/smart-sensors/bno055/" target="_blank">BNO055 IMU Datasheet</a></li>
+      <li><a href="https://www.realsenseai.com/" target="_blank">RealSense (câmeras de profundidade)</a></li>
+      <li><a href="https://www.slamtec.com/en/Lidar/A1" target="_blank">RPLidar A1 (Slamtec)</a></li>
+      <li><a href="https://docs.opencv.org/" target="_blank">Documentação do OpenCV</a></li>
     </ul>
   </div>
 </div>

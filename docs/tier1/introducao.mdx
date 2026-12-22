@@ -25,8 +25,8 @@ import TabItem from '@theme/TabItem';
 
   <div className="stats-grid">
     <div className="stat-card">
-      <div className="stat-value">4</div>
-      <div className="stat-label">Robôs Principais</div>
+      <div className="stat-value">10</div>
+      <div className="stat-label">Módulos no Tier 1</div>
     </div>
     <div className="stat-card">
       <div className="stat-value">10 min</div>
@@ -43,6 +43,10 @@ import TabItem from '@theme/TabItem';
   </div>
 </div>
 
+:::info Revisado em dezembro de 2026
+Robôs e números conferidos no site oficial da Unitree (unitree.com/g1) e no blog da Boston Dynamics, com acesso em 22/12/2026; o panorama completo de modelos fica no [Módulo 3](./03-modelos.mdx).
+:::
+
 ## 📚 O que são Robôs Humanoides?
 
 Robôs humanoides são máquinas projetadas para se parecer e se mover como seres humanos.
@@ -57,7 +61,7 @@ Robôs humanoides são máquinas projetadas para se parecer e se mover como sere
   <div className="feature-card">
     <div className="feature-icon">🦿</div>
     <h4>Forma Bípede</h4>
-    <p>Caminham sobre duas pernas, como humanos</p>
+    <p>Caminham sobre duas pernas, como humanos (alguns modelos trocam as pernas por uma base com rodas)</p>
   </div>
 
   <div className="feature-card">
@@ -68,125 +72,114 @@ Robôs humanoides são máquinas projetadas para se parecer e se mover como sere
 
   <div className="feature-card">
     <div className="feature-icon">👁️</div>
-    <h4>Sensores Avançados</h4>
-    <p>Câmeras, LiDAR, sensores de força</p>
+    <h4>Sensores</h4>
+    <p>Câmeras, LiDAR, sensores de força e de tato</p>
   </div>
 
   <div className="feature-card">
     <div className="feature-icon">🧠</div>
     <h4>Inteligência Artificial</h4>
-    <p>Tomada de decisão autônoma</p>
+    <p>Modelos que transformam o que o robô vê e ouve em movimentos</p>
   </div>
 </div>
 
 ## 🎯 Por Que Humanoides?
 
-A forma humanoide oferece vantagens únicas:
+A forma humanoide tem vantagens, e também custos. Veja as principais vantagens:
 
 <Tabs>
   <TabItem value="ambiente" label="🏢 Ambientes" default>
     **Compatibilidade com Ambientes Humanos**
 
-    Podem usar escadas, portas, ferramentas feitas para humanos. Não precisam de infraestrutura especial.
+    Em tese, podem usar escadas, portas e ferramentas feitas para pessoas, sem mudar o local de trabalho.
   </TabItem>
 
   <TabItem value="interacao" label="💬 Interação">
     **Comunicação Natural**
 
-    Interagem de forma mais intuitiva com pessoas através de gestos, expressões e movimentos familiares.
+    Gestos e movimentos familiares deixam a interação com pessoas mais intuitiva.
   </TabItem>
 
   <TabItem value="versatilidade" label="🔧 Versatilidade">
-    **Plataforma Universal**
+    **Plataforma de Uso Geral**
 
-    Uma única plataforma para múltiplas tarefas - manufatura, assistência, pesquisa.
+    A ideia é uma única máquina para várias tarefas. Em dezembro de 2026 isso ainda é meta: os robôs em uso fazem tarefas específicas.
   </TabItem>
 
   <TabItem value="mobilidade" label="🚶 Mobilidade">
-    **Navegação Avançada**
+    **Terreno Irregular**
 
-    Podem navegar em terrenos complexos onde robôs com rodas não conseguem.
+    Pernas passam por degraus e obstáculos onde rodas têm dificuldade.
   </TabItem>
 </Tabs>
 
-## 🤖 Principais Modelos Atuais
+## 🤖 Onde Estão os Humanoides Hoje
+
+Em dezembro de 2026, poucos humanoides estão à venda; a maioria está em piloto em fábricas ou ainda é promessa. Dois exemplos para começar:
 
 <div className="robots-comparison">
 
-### Unitree G1
+### Unitree G1 (o robô deste curso)
 
 <div className="robot-card robot-g1">
 
-- **Altura**: 1,32m
-- **Peso**: ~55kg
-- **Destaque**: Preço acessível, plataforma aberta para desenvolvimento
-- **Status**: ✅ Disponível comercialmente
+- **Altura**: 1,32 m
+- **Peso**: cerca de 35 kg
+- **Preço**: a partir de US$ 13,5 mil (G1 básico, sem imposto e frete)
+- **Atenção**: o G1 básico **não permite programar**. O SDK só vem no **G1 EDU** (preço sob consulta).
+- **Status**: ✅ à venda
+
+Fonte: [unitree.com/g1](https://www.unitree.com/g1) (acesso em 22/12/2026).
 
 </div>
 
-### Tesla Optimus
-
-<div className="robot-card robot-optimus">
-
-- **Fabricante**: Tesla
-- **Destaque**: Foco em automação industrial e manufatura
-- **Status**: 🔬 Em desenvolvimento avançado
-
-</div>
-
-### Figure 01
-
-<div className="robot-card robot-figure">
-
-- **Fabricante**: Figure AI
-- **Destaque**: IA avançada, operação autônoma
-- **Status**: ✅ Demonstrações públicas
-
-</div>
-
-### Boston Dynamics Atlas
+### Boston Dynamics Atlas (elétrico)
 
 <div className="robot-card robot-atlas">
 
-- **Destaque**: Locomoção dinâmica, parkour, backflips
-- **Status**: 🔬 Pesquisa e desenvolvimento
+- A versão hidráulica, famosa pelo parkour, foi aposentada em abril de 2024 ([Boston Dynamics](https://bostondynamics.com/blog/electric-new-era-for-atlas/)).
+- A versão elétrica de produto foi apresentada em 05/01/2026, com a frota de 2026 destinada à Hyundai e ao Google DeepMind ([Boston Dynamics, 05/01/2026](https://bostondynamics.com/blog/boston-dynamics-unveils-new-atlas-robot-to-revolutionize-industry/)).
 
 </div>
 
 </div>
+
+:::tip Tesla Optimus, Figure 03, Digit, NEO e outros
+Status, especificações e preços de cada um estão no [Módulo 3: Principais Modelos](./03-modelos.mdx), com fonte e data em cada número. Não repetimos aqui para não ficar desatualizado em dois lugares.
+:::
 
 ## 💼 Aplicações Práticas
 
 <div className="applications-grid">
   <div className="app-card app-manufacturing">
-    <h4>🏭 Manufatura</h4>
-    <p>Linhas de produção, montagem de componentes, inspeção de qualidade</p>
+    <h4>🏭 Manufatura e Logística</h4>
+    <p>Mover peças e caixas, abastecer linhas de montagem</p>
     <div className="app-example">
-      <strong>Exemplo:</strong> Tesla usando Optimus em fábricas
+      <strong>Exemplo:</strong> pilotos do Atlas na Hyundai e do Digit na GXO (detalhes no Módulo 9)
     </div>
   </div>
 
   <div className="app-card app-healthcare">
-    <h4>🏥 Saúde</h4>
-    <p>Assistência a idosos, reabilitação física, transporte de materiais</p>
+    <h4>🏥 Cuidado e Saúde</h4>
+    <p>Companhia, apoio a idosos, transporte de materiais</p>
     <div className="app-example">
-      <strong>Exemplo:</strong> Robôs assistentes em hospitais japoneses
+      <strong>Situação:</strong> ainda em fase de produto lançado ou teste, como o Fourier GR-3, voltado a cuidado
     </div>
   </div>
 
   <div className="app-card app-domestic">
     <h4>🏠 Doméstico</h4>
-    <p>Tarefas do lar, companhia, organização</p>
+    <p>Tarefas do lar, organização</p>
     <div className="app-example">
-      <strong>Exemplo:</strong> Futuros assistentes residenciais
+      <strong>Situação:</strong> em pré-venda (1X NEO); entrega a consumidores não confirmada até 22/12/2026
     </div>
   </div>
 
   <div className="app-card app-research">
-    <h4>🔬 Pesquisa</h4>
-    <p>Exploração, ambientes perigosos, missões de resgate</p>
+    <h4>🔬 Pesquisa e Educação</h4>
+    <p>Laboratórios, universidades, coleta de dados para treinar IA</p>
     <div className="app-example">
-      <strong>Exemplo:</strong> Atlas em cenários de desastre
+      <strong>Dado:</strong> entretenimento, pesquisa e coleta de dados somavam mais de 60% dos envios no 1º semestre de 2026, segundo a Counterpoint (veja o Módulo 3)
     </div>
   </div>
 </div>
@@ -196,7 +189,7 @@ A forma humanoide oferece vantagens únicas:
 Neste **Tier 1**, você vai descobrir:
 
 - ✅ História e evolução dos humanoides
-- ✅ Como eles funcionam (hardware e software)
+- ✅ Como eles funcionam (sensores, motores, computação, energia, software)
 - ✅ Principais fabricantes e modelos
 - ✅ Aplicações e futuro da tecnologia
 
@@ -211,7 +204,7 @@ Não se preocupe se alguns termos são novos! Cada conceito será explicado em d
     <div className="progress-bar-container">
       <div className="progress-bar" style={{width: '10%'}}></div>
     </div>
-    <span>Módulo 1 de 10 completo</span>
+    <span>Módulo 1 de 10</span>
   </div>
 
   <div className="next-module">
@@ -228,10 +221,5 @@ Não se preocupe se alguns termos são novos! Cada conceito será explicado em d
     ⏱️ <strong>Tempo estimado:</strong> 10 minutos<br/>
     📊 <strong>Módulo:</strong> 1 de 10 (Tier 1)<br/>
     🎯 <strong>Nível:</strong> Iniciante
-  </div>
-
-  <div className="module-actions">
-    <button className="btn btn-outline">📥 Baixar PDF</button>
-    <button className="btn btn-outline">✓ Marcar como Completo</button>
   </div>
 </div>

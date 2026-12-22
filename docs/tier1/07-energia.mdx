@@ -19,9 +19,13 @@ import TabItem from '@theme/TabItem';
   <span className="badge badge-level">📊 Fundamentos</span>
 </div>
 
+:::info Revisado em dezembro de 2026
+Conceitos mantidos; dados de bateria e carga conferidos nas páginas oficiais de Unitree, Figure, 1X, Agility, Boston Dynamics, Apptronik e UBTech (acesso em 22/12/2026); o código de BMS é pseudocódigo.
+:::
+
 ## 🎯 O que você vai aprender
 
-Neste módulo, você vai entender como humanoides são alimentados: química de baterias, voltagem, capacidade, BMS (Battery Management System) e por que autonomia ainda é um desafio.
+Neste módulo, você vai entender como humanoides são alimentados: química de baterias, tensão, capacidade, BMS (Battery Management System) e por que a autonomia ainda é um desafio.
 
 ---
 
@@ -33,40 +37,40 @@ Neste módulo, você vai entender como humanoides são alimentados: química de 
 
 <div className="feature-card">
 <div className="feature-icon">⚡</div>
-<h3>Voltagem (V)</h3>
-<p>Pressão elétrica</p>
-<p><strong>Típico:</strong> 24V, 48V, 72V</p>
+<h3>Tensão (V)</h3>
+<p>"Pressão" elétrica</p>
+<p><strong>Em robôs:</strong> dezenas de volts são comuns</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🔌</div>
 <h3>Corrente (A)</h3>
-<p>Fluxo de elétrons</p>
-<p><strong>Pico:</strong> 100-300A</p>
+<p>Fluxo de carga elétrica</p>
+<p><strong>Picos:</strong> sobem muito em saltos e arrancadas</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">⚙️</div>
 <h3>Potência (W)</h3>
 <p>P = V × A</p>
-<p><strong>Exemplo:</strong> 48V × 20A = 960W</p>
+<p><strong>Exemplo:</strong> 48 V × 20 A = 960 W</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">📦</div>
-<h3>Capacidade (Wh)</h3>
-<p>Energia armazenada</p>
-<p><strong>Típico:</strong> 500-1500 Wh</p>
+<h3>Energia (Wh)</h3>
+<p>Quanto a bateria guarda</p>
+<p><strong>Exemplo real:</strong> o 1X NEO informa 842 Wh</p>
 </div>
 
 </div>
 
 **Analogia hidráulica:**
 ```
-Voltagem = Pressão da água (PSI)
-Corrente = Vazão (litros/min)
-Potência = Trabalho realizado
-Capacidade = Tamanho do tanque
+Tensão     = Pressão da água
+Corrente   = Vazão (litros por minuto)
+Potência   = Trabalho realizado por segundo
+Energia    = Tamanho do tanque
 ```
 
 ---
@@ -76,54 +80,52 @@ Capacidade = Tamanho do tanque
 ### Tipos de Bateria
 
 <Tabs>
-<TabItem value="liion" label="Li-Ion (Lítion-Íon)" default>
+<TabItem value="liion" label="Íon de Lítio" default>
 
-### Lítio-Íon - O Padrão Atual
+### Íon de Lítio - O Padrão Atual
 
-**O que é:** Célula recarregável com ânodo de grafite e cátodo de óxido metálico
+**O que é:** Célula recarregável em que íons de lítio vão e voltam entre o ânodo (em geral grafite) e o cátodo
 
-**Tipos de Li-Ion:**
+**Químicas mais comuns (valores aproximados, variam por fabricante e geração):**
 
 <div className="comparison-table">
 
-| Química | Densidade (Wh/kg) | Ciclos | Custo | Uso em Humanoides |
-|---------|------------------|--------|-------|-------------------|
-| **NMC (Níquel-Manganês-Cobalto)** | 200-250 | 1000-2000 | $$$ | ✅ Tesla, Figure |
-| **LFP (Litio-Ferro-Fosfato)** | 150-180 | 3000-5000 | $$ | ✅ Unitree, aplicações comerciais |
-| **NCM (Níquel-Cobalto-Manganês)** | 240-270 | 800-1500 | $$$ | ⚠️ Alta performance |
-| **LCO (Lítio-Cobalto)** | 180-200 | 500-1000 | $$$ | ❌ (celulares, não robótica) |
+| Química | Densidade de energia | Vida útil (ciclos) | Segurança térmica | Onde aparece |
+|---------|---------------------|--------------------|-------------------|--------------|
+| **NMC (níquel-manganês-cobalto; também escrita NCM)** | Alta | Média | Menor | Carros elétricos, ferramentas, robôs |
+| **NCA (níquel-cobalto-alumínio)** | Alta | Média | Menor | Carros elétricos |
+| **LFP (lítio-ferro-fosfato)** | Menor | Alta | Maior | Carros, armazenamento, robôs |
+| **LCO (lítio-cobalto)** | Alta | Menor | Menor | Celulares e notebooks |
 
 </div>
 
-**NMC vs LFP:**
+**NMC x LFP:**
 
-**NMC (Tesla Powerwall style):**
+**NMC:**
 ```
 Vantagens:
-  ✅ Densidade energética alta (mais Wh por kg)
-  ✅ Potência de descarga alta (picos de corrente)
+  ✅ Mais energia por kg (robô mais leve para a mesma autonomia)
+  ✅ Boa potência de descarga
 
 Desvantagens:
-  ❌ Mais caro ($200-300/kWh)
-  ❌ Menos ciclos (1000-2000)
-  ❌ Risco de fogo maior (thermal runaway)
+  ❌ Em geral, menos ciclos de vida
+  ❌ Mais sensível a superaquecimento (thermal runaway)
 ```
 
-**LFP (BYD Blade Battery style):**
+**LFP:**
 ```
 Vantagens:
-  ✅ Muito seguro (não pega fogo facilmente)
-  ✅ Longa vida útil (3000-5000 ciclos)
-  ✅ Mais barato ($100-150/kWh)
+  ✅ Mais estável térmica e quimicamente
+  ✅ Mais ciclos de vida
+  ✅ Em geral, mais barata
 
 Desvantagens:
-  ❌ Densidade menor (~30% menos Wh/kg)
-  ❌ Pior em frio (< 0°C)
+  ❌ Menos energia por kg
+  ❌ Desempenho pior no frio
+  ❌ Tensão menor por célula (~3,2 V contra ~3,6–3,7 V da NMC)
 ```
 
-**Escolha típica:**
-- **Performance (Tesla Optimus):** NMC - Precisa de densidade máxima
-- **Comercial (Unitree H1):** LFP - Confiabilidade + custo
+**Escolha típica:** quem precisa de autonomia com pouco peso tende à NMC; quem prioriza vida útil e segurança tende à LFP. Os fabricantes de humanoides raramente divulgam a química usada.
 
 </TabItem>
 
@@ -131,70 +133,53 @@ Desvantagens:
 
 ### Lítio-Polímero - Drones e RC
 
-**Características:**
+**Características gerais:**
 ```
-Formato: Pouch (bolsa macia, não cilindro)
-Densidade: 150-200 Wh/kg
-Descarga: Muito alta (50C-100C)
-Voltagem: 3.7V por célula
-Ciclos: 300-500
+Formato: bolsa macia (pouch), não cilindro
+Descarga: muito alta (picos de corrente grandes)
+Tensão: ~3,7 V nominal por célula (4,2 V cheia)
+Ciclos: menos que as células de uso automotivo
 ```
 
 **Vantagens:**
-- ✅ Forma flexível (cabe em qualquer espaço)
-- ✅ Corrente de pico altíssima (100A+ por célula)
+- ✅ Formato flexível
+- ✅ Corrente de pico altíssima
 
 **Desvantagens:**
-- ❌ Vida útil curta (300-500 ciclos)
-- ❌ **Muito perigoso** se perfurado (incêndio)
-- ❌ Incha com tempo (swelling)
+- ❌ Vida útil curta
+- ❌ **Perigosa** se perfurada ou sobrecarregada (incêndio)
+- ❌ Incha com o tempo e o mau uso
 
-**Uso em humanoides:** ⚠️ Apenas protótipos/hobby - Não comercial
+**Uso em humanoides:** ⚠️ protótipos e hobby
 
-**Exemplo - Hobby:**
+**Exemplo de conta (bateria de hobby):**
 ```
-Turnigy 6S 5000mAh 20C:
-  Voltagem: 22.2V (6 células × 3.7V)
-  Capacidade: 5 Ah = 111 Wh
-  Corrente max: 100A (20C × 5A)
-  Peso: 680g
-  Preço: $60
-  Uso: Robô bípede pequeno (< 5 kg)
+LiPo 6S 5000 mAh:
+  Tensão nominal: 6 × 3,7 V = 22,2 V
+  Energia: 22,2 V × 5 Ah = 111 Wh
+  Se a taxa de descarga for 20C: 20 × 5 A = 100 A de corrente máxima
 ```
 
 </TabItem>
 
-<TabItem value="future" label="Futuro (Estado Sólido)">
+<TabItem value="future" label="Estado Sólido">
 
-### Baterias de Estado Sólido - O Futuro
+### Baterias de Estado Sólido
 
-**O que são:** Eletrólito líquido → Eletrólito sólido (cerâmica/polímero)
+**O que são:** trocam o eletrólito líquido por um sólido (cerâmica, polímero ou sulfeto)
 
-**Promessas:**
+**O que se espera delas:**
+- Mais energia por kg
+- Menor risco de incêndio
+- Possível carga mais rápida
+
+**Situação em 2024–2025:** fabricantes de baterias e montadoras anunciavam linhas piloto e metas de produção para o fim da década. Nenhum dos fabricantes de humanoides citados no Módulo 3 informa usar bateria de estado sólido.
+
+**Conta de "e se" (didática):**
 ```
-Densidade: 400-500 Wh/kg (2x atual!)
-Segurança: Não inflamável
-Vida útil: 10,000+ ciclos
-Temperatura: -40°C a 100°C
-```
-
-**Status (2024):**
-- Toyota: Produção piloto prevista 2027
-- QuantumScape: Protótipos funcionais
-- Samsung SDI: Testes com carros elétricos
-
-**Quando em humanoides:** Provavelmente 2028-2030
-
-**Impacto esperado:**
-```
-Humanoide atual:
-  Bateria 720 Wh (48V 15Ah), 6 kg
-  Autonomia: 2h caminhando
-
-Com estado sólido:
-  Mesma bateria → 1440 Wh, 4 kg
-  Autonomia: 4-5h caminhando
-  OU: Mesma autonomia, robô 2 kg mais leve
+Se a densidade de energia dobrar:
+  mesma massa de bateria → cerca do dobro da energia
+  ou: mesma energia → cerca de metade da massa
 ```
 
 </TabItem>
@@ -204,126 +189,131 @@ Com estado sólido:
 
 ## 🔌 Configuração de Bateria
 
-### Células em Série vs Paralelo
-
-**Conceitos:**
+### Células em Série x Paralelo
 
 ```
-Série (S): Aumenta voltagem
-  3.7V → 3.7V → 3.7V = 11.1V (3S)
-  Capacidade: Mesma (se uma célula é 3000mAh, total é 3000mAh)
+Série (S): aumenta a tensão
+  3,7 V + 3,7 V + 3,7 V = 11,1 V (3S)
+  Capacidade: a mesma de uma célula (ex.: 3000 mAh)
 
-Paralelo (P): Aumenta capacidade
-  3.7V
-  3.7V  → 3.7V total
-  3.7V
-  Capacidade: 3x (se cada 3000mAh, total 9000mAh)
+Paralelo (P): aumenta a capacidade
+  3 células de 3,7 V lado a lado → 3,7 V
+  Capacidade: 3× (ex.: 3 × 3000 mAh = 9000 mAh)
 
 Série + Paralelo (SxP):
-  12S2P = 12 células em série, 2 em paralelo
-  Voltagem: 12 × 3.7V = 44.4V nominal
-  Capacidade: 2x a célula individual
+  12S2P = 12 grupos em série, cada grupo com 2 células em paralelo
+  Tensão (NMC, 3,7 V/célula): 12 × 3,7 V = 44,4 V nominal
+  Tensão (LFP, 3,2 V/célula): 12 × 3,2 V = 38,4 V nominal
+  Capacidade: 2× a de uma célula
 ```
 
-### Configurações Típicas em Humanoides
+### Dados Oficiais de Robôs Reais
+
+Fabricantes divulgam pouco. O que está publicado em fonte oficial:
 
 <div className="comparison-table">
 
-| Modelo | Config | Voltagem | Capacidade | Energia Total | Peso |
-|--------|--------|----------|------------|---------------|------|
-| **Unitree H1** | 13S5P | 48V nom | 15 Ah | 720 Wh | ~6 kg |
-| **Tesla Optimus** | 20S?P | 72V est | 20 Ah | 1440 Wh | ~8 kg |
-| **Figure 02** | 16S?P | 60V est | 15 Ah | 900 Wh | ~7 kg |
-| **NAO (pequeno)** | 6S2P | 22.2V | 3.6 Ah | 80 Wh | 0.8 kg |
+| Robô | O que o fabricante informa | Fonte |
+|------|---------------------------|-------|
+| **Unitree G1** | Bateria de 9.000 mAh, cerca de 2 h; carregador de 54 V e 5 A | [unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026 |
+| **Figure 03** | Cerca de 5 h; carga sem fio pelos pés, a 2 kW; bateria certificada UN38.3 | [figure.ai/figure](https://www.figure.ai/figure), acesso em 22/12/2026; [Figure, 09/10/2025](https://www.figure.ai/news/introducing-figure-03) |
+| **1X NEO** | 842 Wh, cerca de 4 h | [1x.tech/neo](https://www.1x.tech/neo), acesso em 22/12/2026 |
+| **Agility Digit 5** (anunciado) | 90 min de operação, recarga em 9 min | [Agility, 15/09/2026](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale) |
+| **Boston Dynamics Atlas** | Troca a própria bateria | [bostondynamics.com/products/atlas](https://bostondynamics.com/products/atlas/), acesso em 22/12/2026 |
 
 </div>
 
-**Por que voltagens diferentes:**
+Os números são do próprio fabricante, sem teste independente. Mais dados de cada robô no [Módulo 3](./03-modelos.mdx).
+
+**Por que tensões diferentes:**
 
 ```
-24V: Hobby, robôs pequenos
-  + Seguro, componentes baratos
-  - Corrente alta (I = P/V), cabos grossos
+Tensão baixa (até ~24 V): hobby, robôs pequenos
+  + Mais segura, componentes baratos
+  - Corrente alta para a mesma potência (I = P/V): cabos grossos
 
-48V: Padrão industrial
-  + Equilíbrio custo/performance
-  + Muitos componentes disponíveis
+Tensão média (~48 V): muito comum em robótica e indústria
+  + Equilíbrio entre custo, segurança e desempenho
 
-72V+: Alta performance
-  + Motores mais eficientes
-  + Cabos mais finos (mesma potência, menos corrente)
-  - Mais perigoso (choque)
-  - Componentes mais caros
+Tensão mais alta: alta potência
+  + Menos corrente para a mesma potência: cabos mais finos
+  - Mais risco de choque, componentes mais caros
 ```
 
 ---
 
 ## 🛡️ BMS (Battery Management System)
 
-### O que é BMS
+### O que é o BMS
 
 **Definição:** Sistema eletrônico que monitora e protege a bateria
 
 **Componentes:**
 ```
-┌─────────────────────────────────┐
-│ BMS (Battery Management System) │
-│                                 │
-│ 1. Monitoramento de Células     │
-│    - Voltagem individual        │
-│    - Temperatura                │
-│    - Corrente total             │
-│                                 │
-│ 2. Balanceamento                │
+┌──────────────────────────────────┐
+│ BMS (Battery Management System)  │
+│                                  │
+│ 1. Monitoramento de Células      │
+│    - Tensão de cada célula       │
+│    - Temperatura                 │
+│    - Corrente total              │
+│                                  │
+│ 2. Balanceamento                 │
 │    - Equaliza carga entre células│
-│                                 │
-│ 3. Proteções                    │
-│    - Sobrevoltagem              │
-│    - Subvoltagem                │
-│    - Sobrecorrente              │
-│    - Sobretemperatura           │
-│    - Curto-circuito             │
-│                                 │
-│ 4. Comunicação                  │
-│    - CANbus / UART              │
-│    - Estado de carga (SOC)      │
-│    - Estado de saúde (SOH)      │
-└─────────────────────────────────┘
+│                                  │
+│ 3. Proteções                     │
+│    - Sobretensão                 │
+│    - Subtensão                   │
+│    - Sobrecorrente               │
+│    - Sobretemperatura            │
+│    - Curto-circuito              │
+│                                  │
+│ 4. Comunicação                   │
+│    - CAN / UART                  │
+│    - Estado de carga (SOC)       │
+│    - Estado de saúde (SOH)       │
+└──────────────────────────────────┘
 ```
+
+O SDK da Unitree, por exemplo, tem mensagens próprias para o estado da bateria (`BmsState`), o que mostra que o robô expõe esses dados ao programa (só no G1 EDU) ([unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python), acesso em 22/12/2026).
 
 ### Proteções Críticas
 
 <Tabs>
-<TabItem value="overvoltage" label="Sobrevoltagem" default>
+<TabItem value="overvoltage" label="Sobretensão" default>
 
-**O que é:** Célula carregada além do limite (> 4.2V para Li-Ion típico)
+**O que é:** Célula carregada além do limite (cerca de 4,2 V numa NMC típica; cerca de 3,65 V numa LFP)
 
 **Perigo:**
 - Degradação permanente
-- Risco de fogo/explosão
+- Risco de fogo
 
 **Proteção BMS:**
 ```python
-for cell in battery.cells:
-    if cell.voltage > 4.25:  # Limite com margem
+# Pseudocódigo para entender a ideia (battery, stop_charging e alert são fictícios)
+LIMITE_CELULA = 4.20   # volts; depende da química (ver ficha da célula)
+
+for celula in battery.cells:
+    if celula.voltage > LIMITE_CELULA:
         stop_charging()
-        alert("Sobrevoltagem detectada!")
+        alert("Sobretensão detectada!")
 ```
 
 </TabItem>
 
-<TabItem value="undervoltage" label="Subvoltagem">
+<TabItem value="undervoltage" label="Subtensão">
 
-**O que é:** Célula descarregada demais (< 2.5V)
+**O que é:** Célula descarregada demais (o limite mínimo, em geral entre 2,5 e 3,0 V, vem na ficha da célula)
 
 **Perigo:**
-- Dano irreversível (célula "morre")
-- Formação de dendritos (curto interno)
+- Dano irreversível
+- Corrosão interna que pode causar curto quando a célula for recarregada
 
 **Proteção BMS:**
 ```python
-if cell.voltage < 3.0:  # Limite seguro
-    cut_power()  # Desliga saída
+# Pseudocódigo para entender a ideia
+if celula.voltage < LIMITE_MINIMO:
+    cut_power()        # desliga a saída
     enter_sleep_mode()
 ```
 
@@ -331,48 +321,37 @@ if cell.voltage < 3.0:  # Limite seguro
 
 <TabItem value="overcurrent" label="Sobrecorrente">
 
-**O que é:** Corrente acima do limite (> 3C típico)
+**O que é:** Corrente acima do que a célula ou o circuito aguenta
 
-**Cenário:**
+**Como o BMS pensa (valores ilustrativos):**
 ```
-Bateria 15 Ah, limite 3C = 45A contínuo
+Bateria de 15 Ah com limite de 3C = 45 A contínuos
 
-Cenário normal (caminhando):
-  Corrente: 10-20A ✅
-
-Cenário pico (salto):
-  Corrente: 100A por 0.5s
-  BMS permite pico curto ✅
-
-Cenário curto-circuito:
-  Corrente: 500A+
-  BMS desliga em < 10ms ❌ EMERGÊNCIA
+Caminhando:        corrente moderada, dentro do limite ✅
+Salto:             pico alto e curto, permitido por pouco tempo ✅
+Curto-circuito:    corrente enorme → BMS corta imediatamente ❌
 ```
 
-**Proteção:**
-- MOSFET de potência que corta circuito
-- Tempo de resposta: < 10 microsegundos
+**Proteção:** transistores de potência (MOSFETs) que abrem o circuito. No curto-circuito, o corte precisa ser muito rápido, em frações de milissegundo.
 
 </TabItem>
 
 <TabItem value="temperature" label="Temperatura">
 
-**Limites seguros (Li-Ion):**
+**Regras gerais para íon de lítio (confira sempre a ficha da célula):**
 ```
 Descarga:
-  Ideal: 15-35°C
-  OK: 0-50°C
-  Perigo: > 60°C (thermal runaway)
+  Ideal: temperatura ambiente
+  Evitar: calor forte (acima de ~60 °C há risco de dano e de thermal runaway)
 
 Carga:
-  Ideal: 15-35°C
-  OK: 5-45°C
-  NÃO CARREGAR: < 0°C (forma lítio metálico = perigo)
+  Faixa mais estreita que a da descarga
+  NÃO CARREGAR abaixo de 0 °C (o lítio se deposita como metal no ânodo = perigo)
 ```
 
 **Sensores:**
-- NTC thermistor em cada célula (ou grupo)
-- BMS corta carga/descarga se fora da faixa
+- Termistores NTC em cada célula ou grupo de células
+- O BMS corta carga ou descarga fora da faixa
 
 </TabItem>
 </Tabs>
@@ -385,145 +364,109 @@ Carga:
 
 **Fórmula básica:**
 ```
-Autonomia (h) = Capacidade (Wh) / Consumo (W)
+Autonomia (h) = Energia da bateria (Wh) / Consumo médio (W)
 ```
 
-**Exemplo - Unitree H1:**
+**Exemplo didático (robô hipotético com bateria de 720 Wh):**
 
 ```
-Cenário 1: Em pé parado
-  Bateria: 720 Wh
-  Consumo: 50W (manter torque)
-  Autonomia: 720 / 50 = 14.4 horas ✅
-
-Cenário 2: Caminhando (2 km/h)
-  Consumo: 300W
-  Autonomia: 720 / 300 = 2.4 horas ✅
-
-Cenário 3: Correndo (5 km/h)
-  Consumo: 1000W
-  Autonomia: 720 / 1000 = 0.72 horas = 43 minutos ⚠️
-
-Cenário 4: Carregando caixa 10kg
-  Consumo: 500W
-  Autonomia: 720 / 500 = 1.4 horas
+Em pé parado, consumo de 50 W:     720 / 50  = 14,4 h
+Caminhando, consumo de 300 W:      720 / 300 = 2,4 h
+Correndo, consumo de 1000 W:       720 / 1000 = 0,72 h (43 min)
+Carregando caixa, consumo de 500 W: 720 / 500 = 1,44 h
 ```
 
-### Comparação com Humanos
+Os consumos são inventados para mostrar a conta. Na vida real, o fabricante informa a autonomia (ex.: G1, cerca de 2 h) e você confere no seu uso.
 
-**Eficiência energética:**
+### Por que a Autonomia é Difícil
 
-<div className="comparison-table">
+- ❌ Ficar em pé também gasta: os motores fazem força o tempo todo para manter o equilíbrio
+- ❌ A bateria pesa, e peso extra pede mais energia para andar
+- ❌ Picos de potência (saltos, arrancadas) esquentam motores e bateria
 
-| Ser | Massa | Potência Caminhando | Wh/kg/km |
-|-----|-------|---------------------|----------|
-| **Humano** | 70 kg | 70W | 0.05 |
-| **Unitree H1** | 47 kg | 300W | 0.32 |
-| **Tesla Optimus** | 56 kg | 400W (est) | 0.36 |
-| **Boston Dynamics Atlas** | 89 kg | 500W (est) | 0.28 |
-
-</div>
-
-**Por que robôs são piores:**
-- ❌ Motores elétricos: 70-90% eficientes vs músculos: 25% (mas músculos são 100% naturais)
-- ❌ Controle ativo constante (gasta energia para ficar parado)
-- ❌ Peso da bateria (~10-15% do peso total)
-
-**Tendências:**
-- ✅ Controle preditivo (planeja trajetória mais eficiente)
-- ✅ Recuperação de energia (freio regenerativo ao descer)
-- ✅ Baterias melhores (densidade aumentando 5% ao ano)
+**Como a indústria contorna:**
+- ✅ Controle mais eficiente (trajetórias que gastam menos)
+- ✅ Recuperação de energia quando o motor freia
+- ✅ Troca de bateria e recarga automática (veja abaixo)
 
 ---
 
 ## 🔄 Carregamento
 
-### Métodos de Carga
-
 <Tabs>
 <TabItem value="standard" label="Carga Padrão" default>
 
-### Carga CC/CV (Constant Current / Constant Voltage)
+### Carga CC/CV (Corrente Constante / Tensão Constante)
 
 **Como funciona:**
 ```
-Fase 1: Corrente Constante (CC)
-  - Carregador aplica corrente fixa (ex: 15A)
-  - Voltagem sobe gradualmente
-  - Até atingir 4.2V por célula
+Fase 1: Corrente constante (CC)
+  - O carregador aplica uma corrente fixa
+  - A tensão sobe aos poucos
+  - Até chegar ao limite por célula (ex.: 4,2 V na NMC)
 
-Fase 2: Voltagem Constante (CV)
-  - Mantém 4.2V
-  - Corrente diminui gradualmente
-  - Até corrente < 0.1A (bateria cheia)
-
-Tempo típico:
-  Carga 1C (15A para bateria 15Ah): ~1.5-2 horas
+Fase 2: Tensão constante (CV)
+  - Mantém a tensão no limite
+  - A corrente cai aos poucos
+  - Termina quando a corrente fica pequena (bateria cheia)
 ```
 
-**Taxa de carga:**
+**Taxa de carga ("C"):**
 ```
-0.5C: Lenta, mais saudável (3-4h)
-1C: Padrão (1.5-2h)
-2C: Rápida, estressa bateria (1h)
-5C+: Ultra-rápida, apenas se BMS suportar (<30min)
+0,5C: lenta, mais saudável (mais de 2 h)
+1C:   comum (cerca de 1 h a 1,5 h, contando a fase CV)
+2C+:  rápida, estressa mais a bateria; só se a célula e o BMS permitirem
 ```
 
 </TabItem>
 
 <TabItem value="fast" label="Carga Rápida">
 
-### Fast Charging (80% em 30min)
+### Carga Rápida
 
-**Técnica:**
+**Técnica comum:**
 ```
-1. Pré-aquecimento (se < 10°C)
-2. Carga 3C até 80% SOC (State of Charge)
-3. Reduzir para 0.5C até 100%
+1. Aquecer a bateria se estiver fria
+2. Corrente alta até cerca de 80% de carga
+3. Corrente menor até 100%
 ```
 
-**Exemplo - Tesla Optimus (estimado):**
-```
-Bateria: 1440 Wh (72V 20Ah)
-Carregador: 5kW (70A @ 72V)
-
-Tempo:
-  0-80%: 20 minutos (alta corrente)
-  80-100%: 40 minutos (baixa corrente)
-  Total: ~1 hora
-```
+**Exemplo real (anúncio):** a Agility diz que o Digit 5 recarrega em 9 minutos para 90 minutos de operação ([Agility, 15/09/2026](https://www.agilityrobotics.com/content/agility-unveils-digit-5-humanoid-robot-built-for-cooperatively-safe-work-at-scale)). O robô só deve ter disponibilidade geral no fim de 2027 **(anúncio)**.
 
 **Trade-off:**
 - ✅ Conveniência
-- ❌ Reduz vida útil da bateria (~20-30%)
+- ❌ Carga rápida frequente tende a reduzir a vida útil da bateria
 
 </TabItem>
 
-<TabItem value="wireless" label="Sem Fio (Futuro)">
+<TabItem value="wireless" label="Sem Fio">
 
 ### Carga por Indução
 
-**O que é:** Bobinas transmitem energia sem contato físico
+**O que é:** bobinas transmitem energia sem contato físico
 
-**Status atual:**
-- ✅ Comercial em celulares (Qi: 15W)
-- ⚠️ Protótipos em robótica (100-500W)
-- ❌ Não comercial em humanoides ainda
+**Já existe em humanoide:** o Figure 03 tem bobinas nos pés; ele pisa numa base e carrega a 2 kW, além de descarregar dados sem fio ([Figure, 09/10/2025](https://www.figure.ai/news/introducing-figure-03)).
 
-**Desafio:**
-```
-Potência necessária: 500-1000W
-Eficiência indutiva: 85-90%
-Perda de calor: 50-100W
-Alinhamento: Precisa ser preciso (± 5mm)
-```
+**Desafios gerais:**
+- Alinhamento entre as bobinas
+- Calor gerado pela perda na transmissão
 
 **Vantagem para humanoides:**
-- ✅ Robô se posiciona automaticamente em estação
-- ✅ Sem necessidade de manipular cabo
-- ✅ Carga oportunística (em pé em estação de espera)
+- ✅ O robô se posiciona sozinho na estação
+- ✅ Ninguém precisa conectar cabo
+- ✅ Carga "oportunista" nos intervalos
 
-**Previsão:** 2026-2028 para modelos comerciais
+</TabItem>
+
+<TabItem value="swap" label="Troca de Bateria">
+
+### Troca de Bateria
+
+Em vez de esperar a recarga, o robô troca a bateria vazia por uma cheia. Exemplos com fonte:
+
+- **Boston Dynamics Atlas:** troca a própria bateria ([bostondynamics.com](https://bostondynamics.com/products/atlas/), acesso em 22/12/2026)
+- **Apptronik Apollo 2:** baterias trocáveis para operação em turnos longos ([apptronik.com](https://apptronik.com/apollo/apollo-2), acesso em 22/12/2026)
+- **UBTech Walker S2:** troca autônoma de bateria ([ubtrobot.com](https://www.ubtrobot.com/en/humanoid/products/WalkerS2), acesso em 22/12/2026)
 
 </TabItem>
 </Tabs>
@@ -532,107 +475,89 @@ Alinhamento: Precisa ser preciso (± 5mm)
 
 ## 🏗️ Distribuição de Potência
 
-### Arquitetura Elétrica
+### Arquitetura Elétrica (exemplo ilustrativo)
 
 ```
 ┌─────────────┐
-│  Bateria    │ 48V Main Bus
-│  (48V 15Ah) │
+│  Bateria    │ barramento principal (ex.: 48 V)
 └──────┬──────┘
        │
    ┌───┴──────────────────┬────────────┬──────────┐
    │                      │            │          │
    ▼                      ▼            ▼          ▼
 ┌──────┐            ┌──────────┐  ┌───────┐  ┌──────┐
-│BMS   │            │DC/DC 24V │  │DC/DC  │  │Motors│
-│Logic │            │(Jetson)  │  │12V    │  │48V   │
-│(5V)  │            └──────────┘  │(MCU)  │  │Direct│
-└──────┘                          └───────┘  └──────┘
+│BMS   │            │DC/DC     │  │DC/DC  │  │Moto- │
+│      │            │(computa- │  │(con-  │  │res   │
+│      │            │ dor de IA)│ │trolad.)│ │direto│
+└──────┘            └──────────┘  └───────┘  └──────┘
                                   ┌───────┐
                                   │DC/DC  │
-                                  │5V     │
-                                  │(Sens.)│
+                                  │5 V    │
+                                  │(sens.)│
                                   └───────┘
 ```
 
 **Conversores DC-DC:**
-- **48V → 24V** (100W): Jetson Orin, câmeras
-- **48V → 12V** (50W): MCU, periféricos
-- **48V → 5V** (20W): Sensores, lógica
-- **48V direto**: Motores (mais eficiente)
-
-**Eficiência:**
-```
-Conversor Buck (step-down): 90-95%
-Perda: 50W em conversão (dos 720Wh, ~50Wh são perdidos)
-```
+- Baixam a tensão da bateria para o computador, o controlador e os sensores
+- Os motores costumam receber a tensão da bateria direto (menos perda)
+- Conversores step-down (buck) bons perdem pouco, em geral menos de 10%
 
 ---
 
-## 🛠️ Montando Sistema de Energia DIY
+## 🛠️ Montando um Sistema de Energia DIY
 
-### Opção Hobbyista ($150)
+### Opção Hobbyista
 
 ```
-6S LiPo (22.2V 5000mAh): $60
-BMS 6S 30A: $25
-Carregador IMAX B6: $40
-Conversor 24V→12V (10A): $15
-Conversor 24V→5V (5A): $10
-
-Total: ~$150
-
-Energia: 111 Wh
-Autonomia: 30-60min (robô pequeno)
+LiPo 6S (22,2 V, 5000 mAh) = 111 Wh
+BMS para 6S
+Carregador de balanceamento para LiPo
+Conversores step-down para 12 V e 5 V
 ```
+
+### Opção Avançada
+
+```
+Pacote de células de íon de lítio (NMC ou LFP) na tensão do seu robô
+BMS com comunicação (CAN ou UART)
+Carregador compatível com a química e a tensão do pacote
+Conversores DC-DC para o computador e os sensores
+```
+
+:::danger Segurança
+Montar pacotes de bateria exige solda por pontos, BMS correto e caixa resistente a fogo. Se você nunca fez isso, compre o pacote pronto.
+:::
+
+Preços mudam muito; consulte lojas na hora de comprar.
 
 ---
 
-### Opção Profissional ($800)
-
-```
-13S5P LFP (48V 15Ah):
-  - 65x 32650 LFP células: $400
-  - BMS 13S 100A com CANbus: $150
-  - Soldagem por pontos + case: $100
-
-Carregador 48V 10A: $120
-Conversor 48V→24V 150W: $30
-
-Total: ~$800
-
-Energia: 720 Wh (mesma que H1!)
-Autonomia: 2h caminhando
-```
-
----
-
-## 💡 Inovações Futuras
+## 💡 Inovações
 
 <div className="feature-grid">
 
 <div className="feature-card">
 <div className="feature-icon">⚡</div>
 <h3>Supercapacitores Híbridos</h3>
-<p>Bateria para autonomia + supercap para picos (saltos)</p>
-</div>
-
-<div className="feature-card">
-<div className="feature-icon">☀️</div>
-<h3>Células Solares Integradas</h3>
-<p>Pele com painel solar flexível (+10-20% autonomia)</p>
+<p>Bateria para autonomia + supercapacitor para picos (saltos). Ainda em pesquisa em humanoides.</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🔄</div>
-<h3>Troca de Bateria Rápida</h3>
-<p>Swap em 30 segundos (como carros NIO)</p>
+<h3>Troca de Bateria</h3>
+<p>Já usada por Atlas, Apollo 2 e Walker S2 (veja a aba acima)</p>
+</div>
+
+<div className="feature-card">
+<div className="feature-icon">📶</div>
+<h3>Carga Sem Fio</h3>
+<p>Já usada pelo Figure 03, pelos pés</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🧪</div>
-<h3>Células de Combustível H2</h3>
-<p>Hidrogênio para autonomia 8h+ (muito futuro)</p>
+<h3>Estado Sólido</h3>
+<p>Mais energia por kg, se chegar à produção em escala</p>
 </div>
 
 </div>
@@ -642,14 +567,14 @@ Autonomia: 2h caminhando
 ## 🎓 Conceitos-Chave
 
 :::tip Lembre-se
-1. **LFP para comercial, NMC para performance** - Trade-off segurança vs densidade
-2. **BMS é obrigatório** - Nunca use bateria Li-Ion sem proteção
-3. **Voltagem alta = eficiência** - Por isso 48-72V domina
-4. **Autonomia é o gargalo #1** - Baterias melhoram só 5% ao ano
+1. **LFP e NMC têm trade-off** entre segurança/vida útil e energia por kg
+2. **BMS é obrigatório**: nunca use bateria de lítio sem proteção
+3. **Tensão mais alta = menos corrente** para a mesma potência
+4. **Autonomia continua sendo um limite**; troca de bateria e recarga automática são a saída usada hoje
 :::
 
 :::info Você Sabia?
-O **Tesla Optimus usa a mesma célula 4680 dos carros Model Y**! Isso reduz custo massivamente (economia de escala) e permite aproveitar inovações da indústria automotiva.
+O Figure 03 não precisa de alguém para conectar o cabo: as bobinas de carga ficam nos pés, e ele só pisa na base ([Figure, 09/10/2025](https://www.figure.ai/news/introducing-figure-03)).
 :::
 
 ---
@@ -669,19 +594,19 @@ Hardware pronto! Agora vamos ao software e inteligência artificial:
 <div className="module-footer">
   <div className="footer-section">
     <h4>🎯 Teste Seus Conhecimentos</h4>
-    <p>Por que Unitree escolheu LFP ao invés de NMC?</p>
+    <p>Uma empresa quer um robô que trabalhe vários turnos seguidos. Por que ela pode preferir baterias LFP e troca de bateria?</p>
     <details>
       <summary>Ver Resposta</summary>
-      <p><strong>Segurança + Ciclos:</strong> LFP aguenta 3000-5000 ciclos vs 1000-2000 do NMC, crucial para uso comercial diário. E risco de fogo é muito menor (importante para certificação).</p>
+      <p><strong>Ciclos e segurança:</strong> LFP aguenta mais ciclos de carga e é mais estável no calor, o que importa num robô que carrega todo dia. A troca de bateria evita parar o robô para recarregar. O custo é mais peso de bateria para a mesma energia.</p>
     </details>
   </div>
 
   <div className="footer-section">
     <h4>📚 Recursos</h4>
     <ul>
-      <li><a href="https://batteryuniversity.com/" target="_blank">Battery University (guia completo)</a></li>
-      <li><a href="https://www.diybms.com/" target="_blank">DIY BMS (open-source)</a></li>
-      <li><a href="https://www.youtube.com/watch?v=gcJtqm5G5lE" target="_blank">How Lithium Batteries Work (vídeo)</a></li>
+      <li><a href="https://batteryuniversity.com/" target="_blank">Battery University (guia sobre baterias)</a></li>
+      <li><a href="https://github.com/stuartpittaway/diyBMSv4" target="_blank">diyBMS v4 (BMS de código aberto)</a></li>
+      <li><a href="https://www.figure.ai/news/introducing-figure-03" target="_blank">Figure 03: carga sem fio e bateria</a></li>
     </ul>
   </div>
 </div>

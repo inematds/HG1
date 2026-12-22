@@ -19,6 +19,10 @@ import TabItem from '@theme/TabItem';
   <span className="badge badge-level">📊 Fundamentos</span>
 </div>
 
+:::info Revisado em dezembro de 2026
+Conceitos mantidos; fatos conferidos na documentação do ODrive (0.6), no kernelnewbies (Linux 6.12), no GitHub da NVIDIA (Isaac-GR00T), em unitree.com/g1 e no blog do Helix 02 (acesso em 22/12/2026); o resto do código está marcado como pseudocódigo.
+:::
+
 ## 🎯 O que você vai aprender
 
 Neste módulo, você vai entender os computadores dentro dos robôs humanoides: desde microcontroladores que controlam motores até GPUs que processam visão computacional e IA.
@@ -35,14 +39,14 @@ Neste módulo, você vai entender os computadores dentro dos robôs humanoides: 
 <div className="feature-icon">🧠</div>
 <h3>Córtex (GPU/CPU Principal)</h3>
 <p>Raciocínio, visão, planejamento</p>
-<p><strong>Exemplo:</strong> NVIDIA Jetson Orin</p>
+<p><strong>Exemplo:</strong> NVIDIA Jetson</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🏃</div>
-<h3>Cerebelo (MCU de Controle)</h3>
+<h3>Cerebelo (Controle de Tempo Real)</h3>
 <p>Coordenação motora, equilíbrio</p>
-<p><strong>Exemplo:</strong> STM32, Cortex-M7</p>
+<p><strong>Exemplo:</strong> microcontroladores STM32 (Cortex-M)</p>
 </div>
 
 <div className="feature-card">
@@ -63,41 +67,41 @@ Neste módulo, você vai entender os computadores dentro dos robôs humanoides: 
 ```
 ┌─────────────────────────────────────┐
 │ CAMADA 1: Computação de Alto Nível  │
-│ (High-Level Computer)               │
 │ • Visão computacional (IA)          │
 │ • Planejamento de trajetória        │
 │ • Tomada de decisão                 │
 │ • Interface com usuário             │
 │                                     │
-│ Hardware: Jetson Orin, PC embarcado │
-│ OS: Ubuntu + ROS2                   │
-│ Frequência: 10-60 Hz                │
+│ Hardware: Jetson, PC embarcado      │
+│ Sistema: Linux (ex.: Ubuntu) + ROS 2│
+│ Ritmo: dezenas de vezes por segundo │
 └──────────────┬──────────────────────┘
                │ Ethernet/USB
 ┌──────────────▼──────────────────────┐
 │ CAMADA 2: Controle de Baixo Nível   │
-│ (Real-Time Controller)              │
 │ • Controle de equilíbrio            │
-│ • Geração de torque                 │
-│ • Leitura de sensores (IMU, encoders)│
-│ • Segurança (emergency stop)        │
+│ • Cálculo de torque                 │
+│ • Leitura de sensores (IMU, encoder)│
+│ • Segurança (parada de emergência)  │
 │                                     │
-│ Hardware: MCU ARM Cortex-M7         │
-│ OS: FreeRTOS ou bare-metal          │
-│ Frequência: 1000 Hz (1 kHz)         │
+│ Hardware: microcontrolador ou CPU   │
+│   com sistema de tempo real         │
+│ Ritmo: ~1000 vezes por segundo      │
 └──────────────┬──────────────────────┘
-               │ CANbus/UART
+               │ CAN, EtherCAT, RS-485
 ┌──────────────▼──────────────────────┐
 │ CAMADA 3: Drivers de Motor          │
-│ (Motor Controllers)                 │
-│ • PWM para motores                  │
-│ • Leitura de encoder local          │
+│ • PWM para os motores               │
+│ • Leitura do encoder local          │
 │ • FOC (Field-Oriented Control)      │
 │                                     │
-│ Hardware: ESC, ODrive, driver integrado│
-│ Frequência: 20-50 kHz               │
+│ Hardware: driver separado ou        │
+│   integrado ao motor                │
+│ Ritmo: dezenas de milhares por seg. │
 └─────────────────────────────────────┘
 ```
+
+Os ritmos acima são ordens de grandeza comuns, não regra.
 
 ---
 
@@ -108,39 +112,19 @@ Neste módulo, você vai entender os computadores dentro dos robôs humanoides: 
 <Tabs>
 <TabItem value="jetson" label="NVIDIA Jetson" default>
 
-### NVIDIA Jetson - O Padrão da Indústria
+### NVIDIA Jetson
 
-**Por que Jetson domina em robótica:**
-- ✅ GPU integrada (aceleração de IA)
-- ✅ Baixo consumo (10-30W)
-- ✅ Compacto (cartão de crédito)
-- ✅ Ecossistema maduro (JetPack SDK)
+**Por que é muito usada em robótica:**
+- ✅ GPU integrada (acelera IA)
+- ✅ Consumo baixo para a potência que entrega
+- ✅ Compacta
+- ✅ Software maduro (JetPack SDK)
 
-**Modelos Disponíveis (2024):**
+**Famílias (situação em 2024–2025):** Jetson Nano (antiga, de entrada), Xavier NX, Orin Nano, Orin NX e AGX Orin. Depois veio a **Jetson AGX Thor**, mais potente, já usada para rodar modelos de robô como o GR00T: a NVIDIA informa cerca de 28 Hz do GR00T N1.7 na Jetson AGX Thor ([GitHub Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T), acesso em 22/12/2026).
 
-<div className="comparison-table">
+Especificações e preços de cada placa mudam a cada geração: veja a [página oficial da NVIDIA](https://developer.nvidia.com/embedded/jetson-modules).
 
-| Modelo | GPU | RAM | Preço | Uso |
-|--------|-----|-----|-------|-----|
-| **Nano** | 128 CUDA | 4 GB | $99 | Hobby, protótipos |
-| **Xavier NX** | 384 CUDA | 8 GB | $399 | Projetos médios |
-| **Orin Nano** | 1024 CUDA | 8 GB | $499 | Entry profissional |
-| **Orin NX** | 1024 CUDA | 16 GB | $799 | Profissional |
-| **Orin AGX** | 2048 CUDA | 64 GB | $1,999 | Top de linha |
-
-</div>
-
-**Unitree H1 usa:** Jetson Orin (NX ou AGX, dependendo da configuração)
-
-**Capacidades:**
-```python
-# Performance em tarefas típicas (Orin AGX)
-YOLOv8 (detecção de objetos): 120 FPS @ 1080p
-Depth estimation: 60 FPS
-SLAM (mapeamento): 30 FPS simultâneo
-
-Consumo: 15-25W (modo performance)
-```
+**Exemplo real:** no Unitree G1 EDU, um computador de alto desempenho (ex.: Orin) é opcional; no G1 básico, não ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026).
 
 </TabItem>
 
@@ -149,31 +133,21 @@ Consumo: 15-25W (modo performance)
 ### Raspberry Pi - Econômico
 
 **Vantagens:**
-- ✅ Muito barato ($35-75)
-- ✅ Comunidade gigantesca
-- ✅ GPIO para prototipagem
+- ✅ Barato
+- ✅ Comunidade enorme
+- ✅ Pinos GPIO para prototipar
 
 **Limitações:**
-- ❌ Sem GPU dedicada (IA lenta)
-- ❌ CPU ARM fraca
-- ❌ Não é tempo-real
+- ❌ Sem GPU para IA pesada (existem aceleradores de IA vendidos à parte)
+- ❌ CPU mais fraca que a de um PC
+- ❌ Linux comum não é tempo real
 
-**Modelos:**
-```
-Raspberry Pi 4 (8GB): $75
-  CPU: Quad-core ARM A72 @ 1.5 GHz
-  RAM: 8 GB
-  GPU: VideoCore VI (fraca para IA)
-
-Raspberry Pi 5 (8GB): $80
-  CPU: Quad-core ARM A76 @ 2.4 GHz
-  Melhor, mas ainda sem GPU para IA
-```
+**Modelos:** Raspberry Pi 4 (CPU Cortex-A72) e Raspberry Pi 5 (CPU Cortex-A76, mais rápida).
 
 **Uso recomendado:**
 - ✅ Projetos educacionais pequenos
-- ✅ Interface/dashboard
-- ❌ NÃO para visão + IA em tempo real
+- ✅ Interface/painel
+- ❌ Visão + IA pesada em tempo real
 
 </TabItem>
 
@@ -183,72 +157,51 @@ Raspberry Pi 5 (8GB): $80
 
 **Quando usar:**
 - Precisa rodar software x86 (não ARM)
-- Quer máximo poder computacional
-- Peso/tamanho não são críticos
+- Quer o máximo de processamento
+- Peso e consumo não são críticos
 
-**Exemplos:**
-```
-Intel NUC 13 Pro:
-  CPU: Core i7-1360P (12 cores)
-  RAM: 64 GB DDR4
-  GPU: Iris Xe (iGPU)
-  Consumo: 28W típico
-  Preço: $800
-
-+ GPU externa (opcional):
-  NVIDIA RTX 4060 Mobile (eGPU via Thunderbolt)
-  Consumo: +80W
-```
-
-**Uso:** Boston Dynamics Atlas (nova versão elétrica provavelmente usa algo assim)
+**Exemplos:** mini PCs com processador Intel ou AMD, às vezes com GPU dedicada. Gastam mais energia que uma Jetson.
 
 </TabItem>
 
-<TabItem value="custom" label="Custom SoM">
+<TabItem value="custom" label="Chip Próprio">
 
-### System-on-Module Customizado
+### Chips Desenvolvidos pela Própria Empresa
 
-**O que empresas fazem:**
-- Tesla Optimus: SoC custom (mesmo chip FSD dos carros)
-- Figure 02: Likely Qualcomm Snapdragon (não confirmado)
+**O que algumas empresas fazem:** projetam (ou encomendam) chips próprios para o robô, como fazem com carros autônomos.
 
-**Vantagens de custom:**
-- ✅ Otimizado para tarefa específica
+**Vantagens:**
+- ✅ Otimizado para a tarefa
 - ✅ Integração total (hardware + software)
-- ❌ Caro desenvolver ($$$M em P&D)
+- ❌ Desenvolvimento muito caro
 
-**Tesla FSD Chip:**
-```
-2x Neural Network Accelerators (72 TOPS cada)
-CPU: 12-core ARM A72
-GPU: Não divulgado
-Consumo: ~70W
-Projetado para: Processamento de 8 câmeras simultâneas
-```
+Fabricantes raramente publicam o computador exato de cada humanoide. Quando houver dado oficial, ele aparece no [Módulo 3](./03-modelos.mdx).
 
 </TabItem>
 </Tabs>
 
 ---
 
-## ⚡ Camada 2: Controlador Tempo-Real
+## ⚡ Camada 2: Controlador de Tempo Real
 
-### Por que MCU Separado?
+### Por que um Controlador Separado?
 
-**Problema do Linux:**
+**O problema do Linux comum:**
 ```
-Linux não é tempo-real:
-  - Pode ter latência de 1-10ms imprevisível
-  - Garbage collector pode pausar programa
-  - Multitasking não garante prioridade
+Um Linux comum não garante tempo:
+  - Atrasos imprevisíveis podem aparecer
+  - Muitos programas disputam a CPU
+  - Linguagens com coletor de lixo (Python, Java) podem pausar o programa
 
-Controle de equilíbrio precisa:
-  - Loop de 1 kHz (1ms exato)
-  - Zero jitter (variação)
-  - Prioridade absoluta
+O controle de equilíbrio precisa de:
+  - Ciclo regular (ex.: 1 kHz = a cada 1 ms)
+  - Pouca variação no tempo (jitter)
+  - Prioridade garantida
 ```
 
-**Solução:** Microcontrolador dedicado (MCU)
+**Soluções usadas:**
+- **Microcontrolador dedicado (MCU)**, sem sistema operacional ou com um RTOS (ex.: FreeRTOS)
+- **Linux com suporte de tempo real (PREEMPT_RT)**, que entrou no kernel principal na versão 6.12 ([kernelnewbies](https://kernelnewbies.org/Linux_6.12)), rodando o controle em C/C++
 
 ---
 
@@ -257,52 +210,37 @@ Controle de equilíbrio precisa:
 <Tabs>
 <TabItem value="stm32" label="STM32" default>
 
-### STM32 - O Mais Popular
+### STM32
 
-**Família:** ARM Cortex-M (ST Microelectronics)
+**Família:** ARM Cortex-M, da STMicroelectronics
 
-**Modelos Comuns:**
+**Exemplos:**
+- **STM32F4:** Cortex-M4, com FPU de precisão simples. Entrada.
+- **STM32H7:** Cortex-M7, mais rápido, com FPU de precisão dupla. Alto desempenho.
 
-```
-STM32F4 (Entry):
-  CPU: Cortex-M4 @ 168 MHz
-  RAM: 192 KB
-  Flash: 1 MB
-  FPU: Sim (single precision)
-  Preço: $5-10
-
-STM32H7 (High-performance):
-  CPU: Cortex-M7 @ 480 MHz
-  RAM: 1 MB
-  Flash: 2 MB
-  FPU: Sim (double precision)
-  Preço: $15-25
-```
+Valores exatos de clock e memória: veja a [página oficial da série STM32H7](https://www.st.com/en/microcontrollers-microprocessors/stm32h7-series.html).
 
 **Por que é popular:**
-- ✅ FPU (cálculos de ponto flutuante rápidos)
+- ✅ FPU (contas com vírgula rápidas)
 - ✅ Muitos timers (PWM)
-- ✅ CANbus integrado
-- ✅ DMA (transferência sem CPU)
+- ✅ Controlador CAN integrado (precisa de um chip transceptor externo)
+- ✅ DMA (transferência de dados sem ocupar a CPU)
 
-**Exemplo de uso:**
+**Exemplo de estrutura:**
 ```c
-// Loop de controle a 1 kHz
-void TIM2_IRQHandler() {  // Interrupção do timer
-    // Ler IMU (via SPI)
-    imu_data_t imu = read_imu();
+// Pseudocódigo para entender a ideia (read_imu, read_encoder e can_send_torque são fictícios)
+// Interrupção de timer chamada 1000 vezes por segundo
+void TIM2_IRQHandler(void) {
+    imu_data_t imu = read_imu();              // IMU via SPI
 
-    // Ler encoders (via GPIO)
-    for (int i = 0; i < 21; i++) {
+    for (int i = 0; i < N_JUNTAS; i++) {
         joint_pos[i] = read_encoder(i);
     }
 
-    // Calcular torque (controle de equilíbrio)
     compute_balance_control(imu, joint_pos, torque_output);
 
-    // Enviar comandos via CANbus
-    for (int i = 0; i < 21; i++) {
-        can_send_torque(i, torque_output[i]);
+    for (int i = 0; i < N_JUNTAS; i++) {
+        can_send_torque(i, torque_output[i]); // comando via CAN
     }
 }
 ```
@@ -311,29 +249,19 @@ void TIM2_IRQHandler() {  // Interrupção do timer
 
 <TabItem value="teensy" label="Teensy">
 
-### Teensy - Arduino Turbinado
+### Teensy
 
-**O que é:** Placa ARM com Arduino IDE
+**O que é:** Placa ARM programável pela IDE do Arduino
 
-**Modelo popular:**
-```
-Teensy 4.1:
-  CPU: ARM Cortex-M7 @ 600 MHz
-  RAM: 1 MB
-  Flash: 8 MB
-  FPU: Sim
-  Ethernet: Sim (integrado)
-  Preço: $30
-```
+**Modelo popular:** Teensy 4.1 (Cortex-M7, com FPU e Ethernet)
 
 **Vantagens:**
 - ✅ Fácil de programar (Arduino IDE)
-- ✅ Rápido (600 MHz!)
+- ✅ Rápido
 - ✅ Comunidade ativa
 
-**Limitações:**
-- ⚠️ Menos periféricos que STM32
-- ⚠️ CANbus precisa de módulo externo
+**Limitação:**
+- ⚠️ Tem controladores CAN, mas, como quase todo MCU, precisa de transceptor externo
 
 **Uso:** Projetos DIY, protótipos rápidos
 
@@ -341,27 +269,19 @@ Teensy 4.1:
 
 <TabItem value="esp32" label="ESP32">
 
-### ESP32 - Com WiFi
+### ESP32 - Com Wi-Fi
 
-**Especificações:**
-```
-ESP32-S3:
-  CPU: Dual-core Xtensa @ 240 MHz
-  RAM: 512 KB
-  WiFi: 802.11n
-  Bluetooth: 5.0
-  Preço: $3-8
-```
+**Exemplo:** ESP32-S3 (dois núcleos Xtensa LX7 a até 240 MHz, Wi-Fi e Bluetooth 5 LE integrados; [Espressif](https://www.espressif.com/en/products/socs/esp32-s3))
 
 **Vantagens:**
-- ✅ Baratíssimo
-- ✅ WiFi integrado (telemetria wireless)
+- ✅ Muito barato
+- ✅ Wi-Fi integrado (telemetria sem fio)
 
 **Desvantagens:**
-- ❌ Sem FPU (cálculos lentos)
-- ❌ Não é ARM (menos suporte em robótica)
+- ❌ Não é ARM (menos bibliotecas de robótica prontas)
+- ⚠️ Wi-Fi não serve para comandos críticos de motor
 
-**Uso:** Sensores auxiliares, telemetria, não para controle crítico
+**Uso:** sensores auxiliares e telemetria; não para o controle crítico
 
 </TabItem>
 </Tabs>
@@ -370,75 +290,52 @@ ESP32-S3:
 
 ## 🚗 Camada 3: Drivers de Motor
 
-### Controladores de Motor
-
 <Tabs>
 <TabItem value="odrive" label="ODrive" default>
 
-### ODrive - O Favorito Open-Source
+### ODrive
 
-**O que é:** Driver de motor brushless (BLDC) com FOC
+**O que é:** Driver de motor sem escovas (BLDC) com FOC
 
-**Modelos:**
-```
-ODrive v3.6 (Original):
-  Canais: 2 motores
-  Corrente: 60A contínuo por canal
-  Tensão: 12-56V
-  Interface: USB, UART, CANbus
-  Encoder: Incremental, absoluto, Hall
-  Preço: $120
+**Modelos:** ODrive v3.6 (antigo, dois motores, firmware e hardware abertos) e linha atual (ex.: ODrive Pro e S1, um motor por placa). Detalhes em [docs.odriverobotics.com](https://docs.odriverobotics.com/).
 
-ODrive Pro:
-  Canais: 1 motor (mais compacto)
-  Corrente: 90A contínuo
-  Tensão: 12-56V
-  CANbus isolado
-  Preço: $200
-```
-
-**Por que é ótimo:**
-- ✅ Open-source (firmware e hardware)
+**Por que é útil para aprender:**
 - ✅ FOC (controle suave e eficiente)
-- ✅ Controle de posição/velocidade/torque
-- ✅ Documentação excelente
+- ✅ Controle de posição, velocidade e torque
+- ✅ Documentação aberta e pacote Python oficial
 
-**Exemplo de comando:**
+**Exemplo de comando (montado com os nomes da documentação oficial, firmware 0.6; não executado nesta revisão):**
 ```python
+# Baseado na documentação oficial do ODrive (versão 0.6).
+# Supõe o motor já configurado e calibrado.
 import odrive
+from odrive.enums import AxisState, ControlMode
+
 odrv = odrive.find_any()
 
-# Configurar modo torque
-odrv.axis0.controller.config.control_mode = 1  # Torque
+odrv.axis0.controller.config.control_mode = ControlMode.TORQUE_CONTROL
+odrv.axis0.requested_state = AxisState.CLOSED_LOOP_CONTROL
 
-# Aplicar 2 N·m
-odrv.axis0.controller.input_torque = 2.0
+odrv.axis0.controller.input_torque = 0.2   # N·m; comece com valor baixo
 ```
+
+No firmware antigo (0.5), os nomes dos enums eram outros (ex.: `AXIS_STATE_CLOSED_LOOP_CONTROL`). Confira a versão do seu firmware.
 
 </TabItem>
 
 <TabItem value="vesc" label="VESC">
 
-### VESC - De Skates Elétricos
+### VESC - Vindo dos Skates Elétricos
 
-**O que é:** Electronic Speed Controller com FOC
-
-**Especificações:**
-```
-VESC 6 MkVI:
-  Corrente: 50A contínuo, 240A pico
-  Tensão: 8-60V
-  Interface: UART, CANbus
-  Preço: $150
-```
+**O que é:** Controlador de velocidade eletrônico com FOC
 
 **Vantagens:**
-- ✅ Open-source
-- ✅ Muito robusto
+- ✅ Projeto aberto
+- ✅ Robusto
 - ✅ Software maduro (VESC Tool)
 
 **Limitação:**
-- ⚠️ Otimizado para velocidade (skates), não torque
+- ⚠️ Pensado para tração (rodas), não para juntas de robô
 
 </TabItem>
 
@@ -446,36 +343,27 @@ VESC 6 MkVI:
 
 ### Drivers Integrados no Motor
 
-**Exemplo:** Dynamixel, Tmotor AK-series
+**Exemplos:** Dynamixel, série AK da T-Motor, motores de juntas dos humanoides comerciais
 
 **Conceito:**
 ```
 Motor tradicional:
-  Motor → Cabo → Driver (separado) → Cabo → MCU
+  Motor → Cabo → Driver (separado) → Cabo → Controlador
 
 Motor integrado:
   Motor + Driver + Encoder (tudo em um)
     ↓
-  Cabo CANbus → MCU
+  Barramento (CAN, RS-485, EtherCAT) → Controlador
 ```
 
 **Vantagens:**
-- ✅ Menos cabos (mais limpo)
+- ✅ Menos cabos
 - ✅ Plug-and-play
 - ✅ Calibração de fábrica
 
 **Desvantagens:**
 - ❌ Mais caro
 - ❌ Menos flexível
-
-**Tmotor AK80-9:**
-```
-Driver FOC integrado
-Interface: CANbus (1 Mbps)
-Controle: Posição, Velocidade, Torque
-Protocolo: MIT Mini-Cheetah
-Preço: $400 (motor + driver)
-```
 
 </TabItem>
 </Tabs>
@@ -488,207 +376,152 @@ Preço: $400 (motor + driver)
 
 <div className="comparison-table">
 
-| Protocolo | Velocidade | Distância | Uso | Robustez |
-|-----------|-----------|-----------|-----|----------|
-| **CANbus** | 1 Mbps | 40m | Motores ↔ MCU | ⭐⭐⭐⭐⭐ |
-| **Ethernet** | 1 Gbps | 100m | Jetson ↔ MCU | ⭐⭐⭐⭐ |
-| **USB** | 480 Mbps | 5m | Câmeras, geral | ⭐⭐⭐ |
-| **UART/Serial** | 115 kbps | 15m | Debug, sensores simples | ⭐⭐ |
-| **SPI** | 10+ Mbps | 0.3m | IMU, encoder local | ⭐⭐⭐ |
-| **I2C** | 400 kbps | 1m | Sensores auxiliares | ⭐⭐ |
+| Protocolo | Velocidade típica | Uso | Observação |
+|-----------|-------------------|-----|-----------|
+| **CAN** | até 1 Mbps (CAN FD: mais) | Motores ↔ controlador | Robusto a ruído; cabo mais curto quanto maior a velocidade |
+| **EtherCAT** | 100 Mbps | Motores ↔ controlador | Ethernet industrial com tempo determinístico |
+| **Ethernet** | 100 Mbps a 1 Gbps | Computador ↔ controlador, LiDAR | Até 100 m por cabo |
+| **USB** | 480 Mbps (USB 2.0) ou mais | Câmeras, geral | Cabos curtos |
+| **UART/Serial** | dezenas a centenas de kbps | Depuração, sensores simples | Simples |
+| **SPI** | alguns Mbps ou mais | IMU, encoder na placa | Distâncias de centímetros |
+| **I2C** | 100 a 400 kbps (comum) | Sensores auxiliares | Distâncias curtas |
 
 </div>
 
-### CANbus em Detalhes
+### CAN em Detalhes
 
-**Por que CANbus domina em robótica:**
+**Por que CAN é comum em robótica:**
 
 ```
 Características:
-✅ Diferencial (imune a ruído elétrico)
-✅ Multi-master (qualquer nó pode iniciar)
-✅ Arbitração (sem colisões)
-✅ CRC integrado (detecção de erro)
-✅ Cabos longos (até 40m)
+✅ Sinal diferencial (resiste a ruído elétrico)
+✅ Multi-mestre (qualquer nó pode iniciar)
+✅ Arbitragem (mensagens não colidem)
+✅ CRC integrado (detecta erro)
 
 Topologia:
-  MCU ←→ Motor1 ←→ Motor2 ←→ ... ←→ Motor21
-  (Daisy-chain, não estrela)
-
-Velocidades típicas:
-  250 kbps: Aplicações automotivas
-  500 kbps: Robótica moderada
-  1 Mbps: Robótica de alta performance (Unitree)
+  Um barramento linear, com os motores ligados ao longo dele
+  (não em estrela)
 ```
 
 **Exemplo de mensagem CAN:**
 ```python
-# Enviar comando de torque para motor ID=5
+# Pseudocódigo para entender a ideia: o formato dos bytes muda de fabricante para fabricante
 can_message = {
-    'id': 0x05,  # Motor ID
+    'id': 0x05,       # ID do motor
     'data': [
-        0x01,  # Comando: Set torque
-        0x00, 0x64,  # Torque: 100 (0x0064) em escala
-        0x00, 0x00, 0x00, 0x00, 0x00  # Padding
+        0x01,         # comando: definir torque
+        0x00, 0x64,   # torque: 100 (0x0064) numa escala do fabricante
+        0x00, 0x00, 0x00, 0x00, 0x00
     ],
-    'dlc': 8  # Data length
+    'dlc': 8          # tamanho dos dados (máximo de 8 bytes no CAN clássico)
 }
 can.send(can_message)
 ```
 
----
-
-## 📊 Arquiteturas Reais
-
-### Unitree H1 (Estimado)
-
-```
-┌─────────────────────────────────┐
-│ Jetson Orin NX (16GB)           │ ← Visão, IA, ROS2
-│ - RealSense D435i (USB)         │   30-60 Hz
-│ - LIDAR (Ethernet)              │
-└──────────┬──────────────────────┘
-           │ Ethernet (UDP)
-┌──────────▼──────────────────────┐
-│ MCU Cortex-M7 (STM32H7 likely) │ ← Controle de equilíbrio
-│ - IMU (SPI)                     │   1000 Hz
-│ - Foot sensors (GPIO/ADC)       │
-└──────────┬──────────────────────┘
-           │ CANbus @ 1 Mbps
-     ┌─────┴─────┬─────┬───── ... ─┬─────┐
-     ▼           ▼     ▼            ▼     ▼
-  [Motor1]   [Motor2] ...      [Motor21]
-  Drivers integrados (QDD)
-```
+**Exemplo real com camada mais alta:** o SDK oficial da Unitree (só G1 EDU) não pede bytes de CAN. O programa troca mensagens DDS (`LowCmd`/`LowState`) pela rede Ethernet com o robô ([unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2), acesso em 22/12/2026). O Tier 3 trata disso.
 
 ---
 
-### Tesla Optimus (Especulado)
+## 📊 Exemplo Real de Camadas: Helix 02 (Figure)
+
+Fabricantes quase nunca publicam o diagrama do hardware. A Figure publicou ao menos como divide o controle do Helix 02 por velocidade ([Figure, 27/01/2026](https://www.figure.ai/news/helix-02)):
 
 ```
-┌─────────────────────────────────┐
-│ Tesla FSD Chip (Custom SoC)     │ ← IA, visão, tudo
-│ - 8x Câmeras                    │   Processamento
-│ - Áudio                         │   integrado
-└──────────┬──────────────────────┘   30-120 Hz
-           │ Ethernet/Custom bus
-┌──────────▼──────────────────────┐
-│ MCU Secundário (backup/safety)  │ ← Emergency stop
-└──────────┬──────────────────────┘   Watchdog
-           │ CANbus
-     ┌─────┴─────┬───── ... ─┐
-     ▼           ▼            ▼
-  [Motor1]   [Motor28]   [Torque sensors]
-  Drivers custom Tesla
+S2: planeja (mais lento)
+ ↓
+S1: gera ações, 200 vezes por segundo
+ ↓
+S0: equilíbrio do corpo, 1000 vezes por segundo
 ```
 
-**Diferencial:** Chip único faz tudo (reduz latência Jetson↔MCU)
+É a mesma ideia de camadas deste módulo: quanto mais perto do motor, mais rápido o ciclo.
+
 
 ---
 
 ## 🔋 Consumo de Energia
 
-### Budget de Potência
+Em um humanoide caminhando, **os motores levam a maior parte da energia**. Computador, sensores e perdas na conversão de tensão vêm depois, e a fatia de cada um depende do robô e da tarefa. Rodar IA pesada no computador principal aumenta o consumo de forma perceptível.
 
-<div className="comparison-table">
+**Otimizações comuns:**
+- ✅ Reduzir o ritmo do computador de IA quando o robô está parado
+- ✅ Modos de energia da GPU (a Jetson tem perfis de consumo)
+- ✅ Desligar sensores que não estão em uso
 
-| Componente | Potência (W) | % do Total |
-|------------|-------------|------------|
-| **Motores (movimento)** | 200-1000 | 60-80% |
-| **Jetson Orin** | 15-25 | 5-10% |
-| **MCU + Periféricos** | 5-10 | 2-5% |
-| **Sensores (câmeras, LIDAR)** | 10-20 | 3-8% |
-| **Perdas (conversão DC/DC)** | 20-50 | 5-10% |
-| **Total** | 250-1105 | 100% |
-
-</div>
-
-**Exemplo - H1 caminhando:**
-```
-Bateria: 48V × 15Ah = 720 Wh
-Consumo médio: 350W
-Autonomia: 720 Wh / 350W = 2 horas
-```
-
-**Otimizações:**
-- ✅ Desligar Jetson quando parado (só MCU ativo)
-- ✅ Undervolt GPU se IA não está rodando
-- ✅ Power gating de sensores não usados
+O Módulo 7 mostra como calcular a autonomia.
 
 ---
 
-## 🛠️ Montando Stack Computacional DIY
+## 🛠️ Montando um Stack Computacional DIY
 
-### Opção Econômica ($200)
+### Opção Econômica
 
 ```
-Raspberry Pi 4 (8GB): $75
-STM32F4 Discovery: $25
-Câmera USB: $30
-IMU MPU-6050: $5
-CANbus transceiver MCP2515: $10
-Fonte de alimentação 12V: $30
-Cabos e proto-board: $25
-
-Total: ~$200
+Raspberry Pi
+Placa de desenvolvimento STM32 (ex.: Discovery ou Nucleo)
+Câmera USB
+IMU (ex.: MPU-6050)
+Módulo CAN (controlador + transceptor, ex.: MCP2515)
+Fonte de alimentação
+Cabos e protoboard
 
 O que dá para fazer:
-  ✅ Controle de 6-10 servos
+  ✅ Controlar alguns servos
   ✅ Visão básica (OpenCV)
-  ✅ ROS2 no Pi
+  ✅ ROS 2 no Raspberry Pi
   ❌ IA pesada
 ```
 
 ---
 
-### Opção Profissional ($1,500)
+### Opção Avançada
 
 ```
-Jetson Orin Nano (8GB): $500
-STM32H7 Nucleo: $50
-RealSense D435i: $300
-RpLidar A1: $100
-ODrive v3.6 (x2): $240
-Bateria 48V 10Ah: $200
-Cabos, conectores, case: $110
-
-Total: ~$1,500
+Jetson Orin Nano
+Placa STM32H7 (ex.: Nucleo)
+Câmera de profundidade (ex.: RealSense D435i)
+LiDAR 2D (ex.: RPLidar A1)
+Drivers de motor FOC (ex.: ODrive)
+Bateria de dezenas de volts com BMS
+Cabos, conectores, case
 
 O que dá para fazer:
   ✅ SLAM em tempo real
   ✅ Detecção de objetos (YOLO)
-  ✅ Controle de 4 motores BLDC
-  ✅ Publicar papers!
+  ✅ Controle de motores sem escovas
 ```
+
+Preços mudam muito; consulte lojas na hora de comprar.
 
 ---
 
-## 💡 Tendências Futuras
+## 💡 Tendências
 
 <div className="feature-grid">
 
 <div className="feature-card">
 <div className="feature-icon">🧠</div>
-<h3>SoCs Integrados</h3>
-<p>Chips únicos com CPU+GPU+NPU eliminando Jetson separado</p>
+<h3>Chips Mais Integrados</h3>
+<p>CPU, GPU e acelerador de IA no mesmo chip, mais perto do robô</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">⚡</div>
-<h3>Edge AI</h3>
-<p>Modelos de IA otimizados rodando em MCUs (TinyML)</p>
+<h3>Modelos de Robô Rodando no Robô</h3>
+<p>Modelos de IA para robôs, como GR00T e Gemini Robotics On-Device, rodam no computador embarcado (veja o Módulo 3)</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">📡</div>
-<h3>TSN (Time-Sensitive Networking)</h3>
-<p>Ethernet determinístico substituindo CANbus</p>
+<h3>Redes Determinísticas</h3>
+<p>EtherCAT e TSN (Ethernet com tempo garantido) ganhando espaço ao lado do CAN</p>
 </div>
 
 <div className="feature-card">
 <div className="feature-icon">🔋</div>
-<h3>Neuromorphic Chips</h3>
-<p>Intel Loihi, IBM TrueNorth - 1000x mais eficiente</p>
+<h3>Chips Neuromórficos</h3>
+<p>Chips que imitam neurônios (ex.: Intel Loihi), ainda em pesquisa</p>
 </div>
 
 </div>
@@ -698,14 +531,14 @@ O que dá para fazer:
 ## 🎓 Conceitos-Chave
 
 :::tip Lembre-se
-1. **Hierarquia é essencial:** Linux para IA, MCU para controle, driver para PWM
-2. **Tempo-real importa:** 1ms de atraso = robô cai
-3. **CANbus reina:** Protocolo padrão para motores
-4. **Jetson domina:** NVIDIA tem ecossistema imbatível em robótica
+1. **Hierarquia é essencial:** Linux para IA, controlador de tempo real para equilíbrio, driver para o motor
+2. **Tempo real importa:** atraso imprevisível no controle pode derrubar o robô
+3. **CAN e EtherCAT** são barramentos comuns para motores
+4. **Jetson é muito usada** em robótica pelo conjunto de GPU e software
 :::
 
 :::info Você Sabia?
-O **Tesla Optimus não usa ROS**! Eles usam stack próprio (mesma do carro). Mas 90% dos humanoides usam ROS2 por ser open-source e maduro.
+A Unitree mantém o [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) para quem programa o robô (G1 EDU) a partir do ROS 2.
 :::
 
 ---
@@ -725,19 +558,19 @@ Computadores precisam de energia. Vamos aprender sobre baterias e sistemas de po
 <div className="module-footer">
   <div className="footer-section">
     <h4>🎯 Teste Seus Conhecimentos</h4>
-    <p>Por que humanoides usam MCU separado ao invés de fazer tudo no Jetson?</p>
+    <p>Por que humanoides separam o controle de equilíbrio do computador que roda a IA?</p>
     <details>
       <summary>Ver Resposta</summary>
-      <p><strong>Tempo-real!</strong> Linux no Jetson tem latência imprevisível (1-10ms). Controle de equilíbrio precisa de loop exato a 1kHz (1ms). MCU dedicado garante isso.</p>
+      <p><strong>Tempo real!</strong> Um Linux comum rodando IA pode atrasar de forma imprevisível. O controle de equilíbrio precisa de um ciclo regular, perto de 1 kHz. Um controlador dedicado (MCU ou Linux com PREEMPT_RT) garante esse ritmo, enquanto a IA roda mais devagar em outro processador.</p>
     </details>
   </div>
 
   <div className="footer-section">
     <h4>📚 Recursos</h4>
     <ul>
-      <li><a href="https://developer.nvidia.com/embedded/jetson-orin" target="_blank">NVIDIA Jetson Orin</a></li>
-      <li><a href="https://odriverobotics.com/" target="_blank">ODrive Documentation</a></li>
-      <li><a href="https://www.st.com/en/microcontrollers-microprocessors/stm32h7-series.html" target="_blank">STM32H7 Datasheet</a></li>
+      <li><a href="https://developer.nvidia.com/embedded/jetson-modules" target="_blank">Módulos NVIDIA Jetson</a></li>
+      <li><a href="https://docs.odriverobotics.com/" target="_blank">Documentação do ODrive</a></li>
+      <li><a href="https://www.st.com/en/microcontrollers-microprocessors/stm32h7-series.html" target="_blank">Série STM32H7</a></li>
     </ul>
   </div>
 </div>
