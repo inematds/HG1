@@ -17,7 +17,7 @@ export default function Home(): JSX.Element {
         { text: 'Operar o Unitree G1', tier: 2.1 },
         { text: 'Programar humanoides em geral', tier: 3.0 },
         { text: 'Programar o Unitree G1', tier: 3.1 },
-        { text: 'Desenvolver com plataforma MindOn', tier: 4.0 },
+        { text: 'Dar voz, skills e IA ao G1', tier: 4.0 },
       ],
     },
   ];
@@ -93,15 +93,15 @@ export default function Home(): JSX.Element {
       ],
     },
     '4.0': {
-      title: 'Tier 4: Plataforma MindOn',
+      title: 'Tier 4: IA, voz e skills no G1',
       color: '#F59E0B',
       link: '/docs/tier4/introducao-mindon',
-      slogan: '"IA autônoma de verdade"',
+      slogan: '"O que existe de verdade em 2026"',
       benefits: [
-        'Autonomia completa sem controle',
-        'LLM e compreensão de linguagem',
-        'Aprendizado contínuo',
-        'Integração casa inteligente'
+        'Voz com o SDK oficial (G1 EDU)',
+        'Skills para agentes de IA (Unitree RobotSkills)',
+        'Aprender por teleoperação e RL',
+        'Limites, segurança e privacidade'
       ],
     },
     '3.0': {
@@ -286,7 +286,7 @@ export default function Home(): JSX.Element {
             7 Tiers Progressivos
           </h2>
           <p className="text-center text-neutral-600 dark:text-neutral-400 mb-12 max-w-2xl mx-auto">
-            Do conhecimento teórico até IA autônoma com MindOn
+            Do conhecimento teórico até IA, voz e skills no G1
           </p>
 
           {/* Linha 1: Tier 1.0, 2.0, 3.0 */}
@@ -472,7 +472,7 @@ export default function Home(): JSX.Element {
             Comece Sua Jornada Hoje
           </h2>
           <p className="text-xl mb-8 text-white/90 max-w-2xl mx-auto">
-            De conceitos básicos até IA autônoma com MindOn. 7 tiers completos esperando por você.
+            De conceitos básicos até IA, voz e skills no G1. 7 tiers completos esperando por você.
           </p>
           <a
             href="#quiz"

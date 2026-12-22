@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: 7. Segurança e Boas Práticas
-description: Operação segura do G1
+description: Operação segura do G1 segundo o manual oficial
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,373 +9,111 @@ import TabItem from '@theme/TabItem';
 
 # 🛡️ Segurança e Boas Práticas
 
+:::info Revisado em dezembro de 2026
+A versão anterior inventava um botão físico de emergência na nuca, uma API `G1Safety` com detecção de crianças, de líquidos e de superfícies, regras de bateria sem fonte, o peso errado do robô e uma "certificação obrigatória". Tudo foi refeito a partir do **G1 User Manual (V1.6)**, do **G1 Remote Control User Manual** e do **G1 Battery & Charger User Manual** ([unitree.com/app/g1](https://www.unitree.com/app/g1)), em 22/12/2026.
+:::
+
 :::tip Objetivo
-Dominar protocolos de segurança para operação responsável do Unitree G1, protegendo pessoas, ambiente e o próprio robô.
+Conhecer as regras de segurança que a própria Unitree pede para o G1, para proteger pessoas, o ambiente e o robô.
 :::
 
 ---
 
-## ⚠️ Regras Fundamentais de Segurança
+## ⚠️ Regras fundamentais (manual)
 
-### Os 5 Princípios Invioláveis
+1. **Parada de emergência sempre à mão:** segure **L2 + B por mais de 5 s**. O robô entra em amortecimento e desce devagar até o chão.
+2. **Distância:** mantenha o robô à vista e a pelo menos **2 m** de obstáculos, pessoas, terreno complexo e água.
+3. **Não toque no robô ligado ou em movimento:** há risco de prender os dedos, principalmente nos joelhos. Ao erguer o robô, não ponha as mãos nas juntas (por exemplo, no quadril).
+4. **Suporte ou corda:** se o robô vai ficar muito tempo em pé, pendure-o no suporte de proteção. Em movimento, mantenha a área livre ou use corda de proteção.
+5. **Quem opera:** o G1 não é brinquedo e não é para menores de 18 anos. Mantenha crianças afastadas. Não opere cansado, distraído ou sob efeito de álcool ou drogas.
+6. **Bateria baixa:** quando o último segmento do indicador piscar, pare e desligue o robô. O manual da bateria pede parar abaixo de 10%.
 
-```
-REGRAS DE OURO - NUNCA VIOLE:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1️⃣ EMERGENCY STOP sempre acessível
-   → Botão físico ou comando remoto a 1 segundo
-
-2️⃣ NUNCA operar perto de escadas sem supervisão
-   → Quedas podem causar danos irreparáveis
-
-3️⃣ SEMPRE manter zona de segurança de 2 metros
-   → G1 pode se mover inesperadamente
-
-4️⃣ DESLIGAR antes de manutenção física
-   → Motores podem ativar sem aviso
-
-5️⃣ MONITORAR bateria continuamente
-   → < 15% pode causar shutdown abrupto e queda
-```
+:::warning L2 + R2 não para o robô
+No manual oficial, L2 + R2 entra no **modo de depuração** (para o SDK). A parada é **L2 + B segurado por mais de 5 s**. Confira o manual da sua versão de firmware.
+:::
 
 ---
 
-## 🚨 Sistema de Emergency Stop
-
-### Hardware E-Stop
+## 🏠 Ambiente seguro (manual)
 
 <Tabs>
-<TabItem value="button" label="Botão Físico">
+<TabItem value="ok" label="Pode">
 
-**Localização:** Base do pescoço (costas do G1)
-
-```python
-from unitree_sdk import G1Safety
-
-safety = G1Safety()
-
-# Verificar status do E-Stop
-if safety.is_estop_pressed():
-    print("🚨 E-Stop ativado!")
-    # G1 está em modo seguro, motores desligados
-
-# Para reativar após E-Stop:
-# 1. Soltar botão físico
-# 2. Executar:
-safety.release_estop()
-safety.reinitialize_motors()
-```
-
-**IMPORTANTE:** E-Stop corta energia dos motores IMEDIATAMENTE. G1 pode cair se estiver em pé!
+- Lugar aberto, plano e sem obstáculos
+- Temperatura entre 0 °C e 40 °C, tempo bom
+- Vidro e cerâmica: só andando devagar, sem movimentos bruscos
+- Rampas e desníveis: com velocidade reduzida
 
 </TabItem>
+<TabItem value="nao" label="Não pode">
 
-<TabItem value="software" label="Software E-Stop">
-
-```python
-# E-Stop via software (app/código)
-safety.emergency_stop()
-
-# Ou via ROS2
-ros2 topic pub /emergency_stop std_msgs/Bool "data: true"
-
-# Status
-status = safety.get_safety_status()
-print(f"E-Stop ativo: {status.estop_active}")
-print(f"Motores habilitados: {status.motors_enabled}")
-print(f"Último erro: {status.last_error}")
-```
-
-### Programar E-Stop Automático
-
-```python
-# Parar se detectar colisão iminente
-safety.enable_auto_estop(
-    conditions=[
-        "obstacle_too_close",  # Obstáculo < 30cm
-        "high_motor_temp",     # Temp > 75°C
-        "low_battery",         # < 10%
-        "fall_detected",       # Inclinação > 35°
-        "joint_limit_exceeded" # Junta fora do range
-    ]
-)
-```
+- Chuva, neblina, neve, raios, tempestade de areia ou vento forte
+- Água e poeira: o G1 **não é à prova d'água nem de poeira**
+- Cascalho, gelo ou chão esponjoso
+- **Escadas:** o modo de caminhada atual não sobe escadas
+- Perto de linhas de energia, antenas e torres (interferência)
 
 </TabItem>
 </Tabs>
 
----
-
-## 👥 Segurança em Torno de Pessoas
-
-### Zonas de Proteção
-
-```
-ZONAS DE SEGURANÇA:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-        ┌─────────────────┐
-        │   Zona Crítica  │ ← 0.5m
-        │     (PARAR)     │
-        │    ╔═══════╗    │
-        │    ║       ║    │
-        └────║  G1   ║────┘
-        ┌────║       ║────┐
-        │    ╚═══════╝    │
-        │   Zona Aviso    │ ← 1.5m
-        │   (DESACELERAR) │
-        └─────────────────┘
-```
-
-```python
-# Configurar proteção de pessoa
-safety.enable_human_detection(
-    critical_distance=0.5,  # metros - PARAR
-    warning_distance=1.5,   # metros - REDUZIR 50%
-    detection_method="lidar+camera",  # Fusão sensores
-    tracking=True          # Rastrear movimento
-)
-
-# Modo colaborativo (trabalhar próximo a humanos)
-safety.set_collaborative_mode(
-    max_speed=0.3,         # m/s (muito lento)
-    max_force=20,          # N (baixa força)
-    soft_padding=True      # Ativar padding virtual
-)
-```
-
-### Detecção de Crianças e Pets
-
-```python
-# Perfil especial para crianças/pets (mais conservador)
-safety.enable_child_pet_detection(
-    stop_distance=1.0,      # Maior distância
-    height_range=(0.3, 1.2),  # Detectar altura criança
-    sound_alerts=True,      # Emitir som de aviso
-    gentle_stop=True        # Parar suavemente
-)
-```
+A velocidade de corrida pode chegar a 2 m/s em configurações especiais. Na prática há limite por segurança, mas mantenha o robô longe de multidões.
 
 ---
 
-## 🏠 Segurança Ambiental
+## 🔋 Bateria com segurança (manual da bateria)
 
-### Superfícies Seguras
+- Use **só bateria e carregador oficiais**.
+- Carregue com a bateria **desligada e fora do robô**, depois de esfriar até a temperatura ambiente.
+- Ligue o carregador primeiro na tomada e depois na bateria. Fique de olho durante a carga.
+- Carregue sobre chão de cimento, longe de materiais inflamáveis. Faixa ideal de carga: 5 °C a 40 °C.
+- Nunca desmonte, fure ou molhe a bateria. Bateria que levou pancada forte deve ir para a Unitree avaliar.
+- Em caso de fogo, o manual indica areia, manta antichamas, extintor de pó químico ou de CO2.
 
-<Tabs>
-<TabItem value="safe" label="Superfícies OK">
-
-**✅ SEGURAS para G1:**
-- Piso de madeira (seco)
-- Cerâmica/porcelanato (seco)
-- Carpete de pelo baixo (< 2cm)
-- Concreto liso
-- Asfalto plano
-
-```python
-# Verificar tipo de superfície
-surface = safety.detect_surface_type()
-print(f"Superfície: {surface.type}")
-print(f"Tração estimada: {surface.friction:.2f}")
-print(f"Seguro: {surface.is_safe}")
-```
-
-</TabItem>
-
-<TabItem value="unsafe" label="Superfícies PERIGO">
-
-**❌ PERIGOSAS para G1:**
-- Piso molhado/escorregadio
-- Carpete de pelo alto (> 3cm)
-- Grama molhada
-- Terra/areia solta
-- Gelo/neve
-- Superfícies inclinadas > 15°
-
-```python
-# Detectar superfície insegura
-if not safety.is_surface_safe():
-    print("⚠️ Superfície insegura detectada!")
-    safety.reduce_speed(factor=0.3)
-    safety.enable_extra_caution_mode()
-
-# Alertar sobre líquidos
-if safety.detect_liquid_on_floor():
-    print("💧 LÍQUIDO DETECTADO! Parando.")
-    g1.emergency_stop()
-```
-
-</TabItem>
-</Tabs>
-
-### Obstáculos e Escadas
-
-```python
-# Detecção de borda de escada
-safety.enable_cliff_detection(
-    threshold=0.15,  # metros de desnível
-    action="stop"    # ou "backup"
-)
-
-# Zona de exclusão (keep-out zone)
-safety.add_keepout_zone(
-    name="escada_principal",
-    polygon=[
-        (2.0, 3.0),
-        (2.5, 3.0),
-        (2.5, 4.0),
-        (2.0, 4.0)
-    ],
-    action="stop_before"  # Parar 50cm antes
-)
-```
+Armazenamento e carga estão no módulo [Manutenção Básica](./manutencao-basica).
 
 ---
 
-## 🔋 Gestão de Bateria
+## 🧑‍💻 Programando (só G1 EDU)
 
-### Monitoramento Crítico
-
-```python
-from unitree_sdk import G1Battery
-
-battery = G1Battery()
-
-# Status completo
-status = battery.get_status()
-print(f"Carga: {status.percentage}%")
-print(f"Voltagem: {status.voltage}V")
-print(f"Corrente: {status.current}A")
-print(f"Temperatura: {status.temperature}°C")
-print(f"Tempo restante: {status.time_remaining} min")
-
-# ALERTAS CRÍTICOS
-if status.percentage < 15:
-    print("🔴 BATERIA CRÍTICA! Retornar à base.")
-    g1.navigate_to("charging_station")
-
-elif status.percentage < 30:
-    print("🟡 Bateria baixa. Concluir tarefas.")
-
-# Auto-shutdown preventivo
-battery.enable_safe_shutdown(
-    trigger_level=10,  # %
-    action="return_home_and_sit"
-)
-```
-
-### Ciclos de Carga
-
-```
-BOAS PRÁTICAS DE BATERIA:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ Carregar quando < 20%
-✅ Descarregar até ~10% (não 0%)
-✅ Armazenar em 50-60% se não usar > 1 mês
-✅ Temperatura ideal carga: 15-25°C
-
-❌ NUNCA carregar se temp > 45°C
-❌ NUNCA descarregar completamente (0%)
-❌ NUNCA deixar em 100% por > 24h sem usar
-```
+O manual avisa: no modo de desenvolvedor, comandos do controle remoto e da API de alto nível podem ser executados ao mesmo tempo e deixar o robô **instável**. Para controle de baixo nível, entre no modo de depuração (robô pendurado e em amortecimento, L2 + R2). Teste antes no simulador.
 
 ---
 
-## 🔧 Segurança em Manutenção
+## ✅ Checklist antes de cada uso
 
-### Procedimento Seguro
+Baseado no checklist do manual:
 
-```python
-# Antes de tocar em G1:
-safety.enter_maintenance_mode()
-# ↓
-# 1. Desliga motores
-# 2. Desabilita reações automáticas
-# 3. Trava juntas
-
-# Verificar se seguro tocar
-if safety.is_safe_to_touch():
-    print("✅ Seguro para manutenção")
-else:
-    print("⚠️ AGUARDE! Ainda há energia nos capacitores")
-    time.sleep(5)
-
-# Após manutenção
-safety.exit_maintenance_mode()
-safety.run_system_check()  # Verificar integridade
-```
+- [ ] Firmware atualizado e peças originais
+- [ ] Bateria do robô e do controle carregadas
+- [ ] Corpo, câmera e LiDAR limpos e sem danos
+- [ ] Parafusos firmes (juntas e trava da bateria)
+- [ ] Ventilação do robô desobstruída
+- [ ] Suporte de proteção montado e com a roda travada
+- [ ] Área livre de 2 m e pessoas avisadas
+- [ ] Sei fazer a parada de emergência (L2 + B por mais de 5 s)
 
 ---
 
-## 📊 Monitoramento de Saúde
+## 🚑 Procedimentos de emergência
 
-```python
-# Health check completo
-health = safety.get_system_health()
+### Se o G1 cair
 
-for system, status in health.items():
-    icon = "✅" if status.ok else "⚠️"
-    print(f"{icon} {system}: {status.message}")
+O manual diz que, numa queda, o robô entra em autoproteção e os motores freiam.
 
-# Exemplo de saída:
-# ✅ Motors: All nominal
-# ✅ Sensors: All online
-# ⚠️ Left_ankle: Temperature 68°C (high)
-# ✅ Battery: 85% - Good
-# ✅ Network: Connected
+1. Se ainda estiver ativo, segure **L2 + B** por mais de 5 s.
+2. Não segure o robô pelas juntas ao levantá-lo. Ele pesa cerca de 35 kg: chame ajuda.
+3. Pendure no suporte, desligue e confira danos visíveis.
+4. Se cair com frequência: reinicie. Se continuar, fale com o suporte antes de recalibrar.
 
-# Log de segurança
-safety.enable_safety_logging(
-    log_level="warning",
-    save_to="/var/log/g1/safety.log"
-)
-```
+### Se o controle parar de responder
 
----
+O manual indica desligamento forçado pelo botão da bateria (segurar mais de 10 s), com o robô pendurado e 2 m livres em volta.
 
-## ✅ Checklist Pré-Operação
+### Se alguém se machucar
 
-```markdown
-ANTES DE CADA USO:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-[ ] Bateria > 20%
-[ ] Ambiente livre de obstáculos perigosos
-[ ] Botão E-Stop acessível
-[ ] Superfície seca e plana
-[ ] Sensores limpos (LIDAR, câmeras)
-[ ] Sistema de conectividade OK
-[ ] Zona de segurança demarcada
-[ ] Pessoas avisadas da operação
-[ ] Plano de emergência definido
-[ ] Logs de erro revisados
-```
-
----
-
-## 🚑 Procedimentos de Emergência
-
-### Se G1 Cair
-
-```
-1. PRESSIONAR E-STOP IMEDIATAMENTE
-2. NÃO TENTAR LEVANTAR SOZINHO (13kg)
-3. Desligar bateria (switch na base)
-4. Verificar danos visíveis
-5. Contactar suporte Unitree
-6. NÃO religar sem inspeção
-```
-
-### Se G1 Colidir com Pessoa
-
-```
-1. E-STOP + verificar pessoa
-2. Se lesão: chamar emergência
-3. Desligar G1 completamente
-4. Documentar incidente (fotos, relato)
-5. Reportar para Unitree
-6. Revisar configurações de segurança
-```
+1. Pare o robô (L2 + B) e atenda a pessoa; se for grave, chame o serviço de emergência (SAMU 192 no Brasil).
+2. Desligue o robô.
+3. Registre o que aconteceu (fotos e relato) e informe a Unitree pelo contato do manual: support@unitree.cc.
 
 ---
 
@@ -384,9 +122,9 @@ ANTES DE CADA USO:
 :::tip Próximo Módulo
 **[🔧 Manutenção Básica →](./manutencao-basica)**
 
-Aprenda a manter G1 em condições ideais de operação.
+O checklist oficial de inspeção, limpeza e bateria.
 :::
 
 ---
 
-**⏱️ Tempo:** 30-45 min | **⚠️ Criticidade:** ALTA | **📋 Certificação:** Obrigatória
+**⏱️ Tempo:** 30-45 min | **⚠️ Criticidade:** ALTA

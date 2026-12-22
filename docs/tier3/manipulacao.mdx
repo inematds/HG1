@@ -9,12 +9,16 @@ import TabItem from '@theme/TabItem';
 
 # 🦾 Manipulação
 
+:::info Revisado em dezembro de 2026
+O código foi conferido em 22/12/2026 contra a API Python oficial do MoveIt 2 (`moveit_py`) e o tutorial [motion_planning_python_api_tutorial.py](https://github.com/moveit/moveit2_tutorials/blob/main/doc/examples/motion_planning_python_api/scripts/motion_planning_python_api_tutorial.py). A versão antiga misturava métodos do `moveit_commander` do ROS 1 (`compute_cartesian_path`, `set_named_target`, `set_position_only_ik`) com o `MoveItPy`, e isso não roda. Saíram os "casos de produção" de Optimus e Figure, sem fonte. Os trechos de grasping agora estão marcados como esboço.
+:::
+
 :::tip Objetivo do Módulo
 Dominar manipulação robótica: MoveIt para planejamento de trajetória, cinemática inversa (IK) para controle preciso de braços, grasping para pegar objetos e controle de força. Essas são as habilidades essenciais para humanoides realizarem tarefas do mundo real.
 :::
 
 **Duração estimada:** 50 minutos
-**Pré-requisitos:** Módulos 1-6 (Python, ROS2, TF2, Visão, Navegação)
+**Pré-requisitos:** Módulos 1-6 (Python, ROS 2, TF2, Visão, Navegação)
 
 ---
 
@@ -58,12 +62,11 @@ Dominar manipulação robótica: MoveIt para planejamento de trajetória, cinem�
 **Cinemática Direta (FK):** Ângulos → Posição do efetuador
 
 ```
-Dado: θ1=45°, θ2=30°, θ3=60°
-Calcular: Posição da mão (x, y, z)?
+Dado: θ1=45°, θ2=30°, θ3=60° (braço planar de 3 elos, comprimentos L1, L2, L3)
+Calcular: posição da mão (x, y) no plano
 
 x = L1*cos(θ1) + L2*cos(θ1+θ2) + L3*cos(θ1+θ2+θ3)
 y = L1*sin(θ1) + L2*sin(θ1+θ2) + L3*sin(θ1+θ2+θ3)
-z = altura_base + ...
 ```
 
 **Cinemática Inversa (IK):** Posição → Ângulos das juntas
@@ -82,14 +85,20 @@ Problema: Pode ter 0, 1 ou infinitas soluções!
 ### Instalação
 
 ```bash
-# Instalar MoveIt 2
-sudo apt install ros-humble-moveit
+# Instalar MoveIt 2 (o metapacote traz Setup Assistant e planejadores, incluindo o Pilz)
+sudo apt install ros-jazzy-moveit
 
-# Instalar dependências
-sudo apt install ros-humble-moveit-visual-tools
-sudo apt install ros-humble-moveit-servo
-sudo apt install ros-humble-pilz-industrial-motion-planner
+# API Python (moveit_py): pacote separado, não vem no metapacote
+sudo apt install ros-jazzy-moveit-py
+
+# Opcionais
+sudo apt install ros-jazzy-moveit-visual-tools ros-jazzy-moveit-servo
+
+# Robô de exemplo (Panda) para testar sem hardware
+sudo apt install ros-jazzy-moveit-resources-panda-moveit-config
 ```
+
+A documentação do MoveIt recomenda usar o Cyclone DDS como middleware ([moveit.ai/install-moveit2/binary](https://moveit.ai/install-moveit2/binary/), acesso em 22/12/2026).
 
 ### Setup Assistant (Configuração Rápida)
 
@@ -100,302 +109,130 @@ ros2 launch moveit_setup_assistant setup_assistant.launch.py
 # Etapas:
 # 1. Carregar URDF do robô
 # 2. Definir "Planning Groups" (ex: left_arm, right_arm)
-# 3. Escolher IK solver (KDL, TracIK, etc.)
+# 3. Escolher IK solver (KDL, pick_ik, TRAC-IK...)
 # 4. Configurar self-collision checking
 # 5. Gerar package de configuração
 ```
 
-### Configuração Manual
+### O que o Setup Assistant gera
+
+O pacote `<robô>_moveit_config` gerado traz arquivos como `kinematics.yaml`, `ompl_planning.yaml`, `joint_limits.yaml` e `moveit_controllers.yaml`. Exemplo de `config/kinematics.yaml` (formato real; os nomes dos grupos são os do seu SRDF):
 
 ```yaml
-# config/moveit_config.yaml
-planning_plugin: pilz_industrial_motion_planner/CommandPlanner
-
-planning_pipelines:
-  ompl:
-    planning_plugin: ompl_interface/OMPLPlanner
-    request_adapters: >-
-      default_planner_request_adapters/AddTimeOptimalParameterization
-      default_planner_request_adapters/FixWorkspaceBounds
-      default_planner_request_adapters/FixStartStateBounds
-      default_planner_request_adapters/FixStartStateCollision
-      default_planner_request_adapters/FixStartStatePathConstraints
-    start_state_max_bounds_error: 0.1
-
-  pilz:
-    planning_plugin: pilz_industrial_motion_planner/CommandPlanner
-
-# Algoritmos de planejamento OMPL
-planner_configs:
-  RRTConnect:
-    type: geometric::RRTConnect
-    range: 0.0  # Max length of motions
-
-  RRT:
-    type: geometric::RRT
-    range: 0.0
-
-  RRTstar:
-    type: geometric::RRTstar
-    range: 0.0
-
-  LBKPIECE:
-    type: geometric::LBKPIECE
-    range: 0.0
-
 left_arm:
-  planner_configs:
-    - RRTConnect
-    - RRTstar
-    - RRT
-  projection_evaluator: joints(left_shoulder_pan,left_shoulder_lift)
-  longest_valid_segment_fraction: 0.005
+  kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+  kinematics_solver_search_resolution: 0.005
+  kinematics_solver_timeout: 0.05
 
-kinematics:
-  left_arm:
-    kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
-    kinematics_solver_search_resolution: 0.005
-    kinematics_solver_timeout: 0.05
-    kinematics_solver_attempts: 3
-
-  right_arm:
-    kinematics_solver: trac_ik_kinematics_plugin/TRAC_IKKinematicsPlugin
-    kinematics_solver_search_resolution: 0.005
-    kinematics_solver_timeout: 0.05
+right_arm:
+  # Alternativa: pick_ik (apt: ros-jazzy-pick-ik)
+  kinematics_solver: pick_ik/PickIkPlugin
+  kinematics_solver_timeout: 0.05
 ```
+
+Prefira editar esses arquivos gerados a escrever a configuração do zero.
 
 ---
 
 ## 🐍 MoveIt Python API
 
-### Exemplo Completo: Mover Braço
+### Exemplo: Mover o Braço com `moveit_py`
+
+Baseado no tutorial oficial. Dois pontos que o tutorial deixa claros:
+- O `MoveItPy` lê a configuração do robô de **parâmetros**, então o script precisa ser iniciado por um launch file que passe `moveit_config.to_dict()` (veja o [launch do tutorial](https://github.com/moveit/moveit2_tutorials/blob/main/doc/examples/motion_planning_python_api/launch/motion_planning_python_api_tutorial.launch.py)). Rodar com `python3 script.py` puro não funciona.
+- Os nomes `left_arm`, `left_gripper`, `home` e as juntas abaixo são do **seu** robô (definidos no SRDF).
 
 ```python
+import time
+
 import rclpy
-from rclpy.node import Node
-from moveit.planning import MoveItPy
+from geometry_msgs.msg import PoseStamped
 from moveit.core.robot_state import RobotState
-from geometry_msgs.msg import Pose, PoseStamped
-import numpy as np
+from moveit.planning import MoveItPy, PlanRequestParameters
+from rclpy.logging import get_logger
 
-class ArmController(Node):
-    """
-    Controlador de braço usando MoveIt.
 
-    Usado em:
-    - Tesla Optimus: pegar peças, apertar parafusos
-    - Figure 01: manipular caixas em warehouse
-    - Boston Dynamics Atlas: abrir portas, girar válvulas
-    """
+def plan_and_execute(robot, planning_component, logger, single_plan_parameters=None):
+    """Planejar e, se der certo, executar (igual ao tutorial oficial)."""
+    logger.info('Planejando trajetória')
+    if single_plan_parameters is not None:
+        plan_result = planning_component.plan(single_plan_parameters=single_plan_parameters)
+    else:
+        plan_result = planning_component.plan()
 
-    def __init__(self):
-        super().__init__('arm_controller')
+    if plan_result:
+        logger.info('Executando')
+        robot.execute(plan_result.trajectory, controllers=[])
+        return True
 
-        # Inicializar MoveIt
-        self.moveit = MoveItPy(node_name="arm_controller_moveit")
+    logger.error('❌ Planejamento falhou')
+    return False
 
-        # Obter grupo de planejamento (braço esquerdo)
-        self.arm_group = self.moveit.get_planning_component("left_arm")
-
-        # Obter estado atual do robô
-        self.robot = self.moveit.get_robot_model()
-        self.robot_state = self.moveit.get_robot_state()
-
-        self.get_logger().info('Arm Controller inicializado')
-        self.get_logger().info(f'Grupos disponíveis: {self.moveit.get_group_names()}')
-
-    def move_to_pose(self, target_pose):
-        """
-        Mover efetuador para pose 3D (posição + orientação).
-
-        Args:
-            target_pose: geometry_msgs/Pose ou [x, y, z, qx, qy, qz, qw]
-        """
-        # ====================================
-        # PASSO 1: Definir pose alvo
-        # ====================================
-        if isinstance(target_pose, list):
-            pose = Pose()
-            pose.position.x = target_pose[0]
-            pose.position.y = target_pose[1]
-            pose.position.z = target_pose[2]
-
-            pose.orientation.x = target_pose[3]
-            pose.orientation.y = target_pose[4]
-            pose.orientation.z = target_pose[5]
-            pose.orientation.w = target_pose[6]
-        else:
-            pose = target_pose
-
-        self.get_logger().info(
-            f'Movendo para pose: ({pose.position.x:.3f}, '
-            f'{pose.position.y:.3f}, {pose.position.z:.3f})'
-        )
-
-        # ====================================
-        # PASSO 2: Definir goal para o planejador
-        # ====================================
-        self.arm_group.set_goal_state(pose_stamped_msg=pose, pose_link="left_gripper")
-
-        # ====================================
-        # PASSO 3: Planejar trajetória
-        # ====================================
-        plan_result = self.arm_group.plan()
-
-        if not plan_result:
-            self.get_logger().error('❌ Planejamento falhou!')
-            return False
-
-        # Obter trajetória planejada
-        trajectory = plan_result.trajectory
-
-        self.get_logger().info(
-            f'✅ Trajetória planejada: {len(trajectory.joint_trajectory.points)} pontos, '
-            f'duração: {trajectory.joint_trajectory.points[-1].time_from_start.sec}s'
-        )
-
-        # ====================================
-        # PASSO 4: Executar trajetória
-        # ====================================
-        # Em robô real: envia comandos para controladores de juntas
-        # Em simulação: Gazebo atualiza posições
-
-        success = self.arm_group.execute()
-
-        if success:
-            self.get_logger().info('✅ Movimento completado!')
-        else:
-            self.get_logger().error('❌ Execução falhou!')
-
-        return success
-
-    def move_to_joint_values(self, joint_angles):
-        """
-        Mover braço para ângulos de junta específicos.
-
-        Args:
-            joint_angles: dict ou list
-                ex: [0.0, -1.57, 1.57, -1.57, 0.0, 0.0]
-        """
-        self.get_logger().info(f'Movendo para ângulos: {joint_angles}')
-
-        # Definir goal como valores de juntas
-        if isinstance(joint_angles, dict):
-            self.arm_group.set_goal_state(configuration_name="joint_angles")
-        else:
-            # Converter lista para joint state
-            joint_names = self.arm_group.get_active_joints()
-            joint_state = {}
-            for i, name in enumerate(joint_names):
-                joint_state[name] = joint_angles[i]
-
-            self.robot_state.set_joint_group_positions("left_arm", joint_angles)
-            self.arm_group.set_goal_state(robot_state=self.robot_state)
-
-        # Planejar e executar
-        plan_result = self.arm_group.plan()
-        if plan_result:
-            return self.arm_group.execute()
-        return False
-
-    def move_cartesian_path(self, waypoints, eef_step=0.01):
-        """
-        Mover seguindo waypoints cartesianos (caminho linear).
-
-        Args:
-            waypoints: lista de Poses
-            eef_step: distância máxima entre pontos (metros)
-        """
-        self.get_logger().info(f'Planejando caminho cartesiano com {len(waypoints)} waypoints')
-
-        # Compute cartesian path
-        (plan, fraction) = self.arm_group.compute_cartesian_path(
-            waypoints=waypoints,
-            eef_step=eef_step,
-            jump_threshold=0.0
-        )
-
-        self.get_logger().info(f'Caminho planejado: {fraction * 100:.1f}% completo')
-
-        if fraction > 0.95:  # 95% do caminho é viável
-            return self.arm_group.execute(plan)
-        else:
-            self.get_logger().error(
-                f'❌ Caminho cartesiano não é totalmente viável ({fraction * 100:.1f}%)'
-            )
-            return False
-
-    def get_current_pose(self):
-        """Obter pose atual do efetuador."""
-        current_state = self.arm_group.get_current_state()
-        pose = self.arm_group.get_current_pose()
-        return pose
-
-    def named_target(self, target_name):
-        """
-        Mover para pose pré-definida (ex: "home", "ready", "stow").
-        """
-        self.get_logger().info(f'Movendo para target nomeado: {target_name}')
-
-        self.arm_group.set_named_target(target_name)
-        plan = self.arm_group.plan()
-
-        if plan:
-            return self.arm_group.execute()
-        return False
 
 def main():
     rclpy.init()
-    controller = ArmController()
+    logger = get_logger('arm_controller')
 
-    # ====================================
-    # Exemplo 1: Mover para pose específica
-    # ====================================
-    target_pose = [
-        0.5,   # x (metros)
-        0.3,   # y
-        1.0,   # z
-        0.0,   # qx (quaternion)
-        0.0,   # qy
-        0.0,   # qz
-        1.0    # qw
-    ]
-    controller.move_to_pose(target_pose)
+    robot = MoveItPy(node_name='moveit_py')
+    arm = robot.get_planning_component('left_arm')
 
-    # ====================================
-    # Exemplo 2: Mover para joint angles
-    # ====================================
-    home_angles = [0.0, -1.57, 1.57, -1.57, 0.0, 0.0]
-    controller.move_to_joint_values(home_angles)
+    # ---------------------------------------------
+    # 1. Ir para um estado com nome (definido no SRDF)
+    # ---------------------------------------------
+    arm.set_start_state_to_current_state()
+    arm.set_goal_state(configuration_name='home')
+    plan_and_execute(robot, arm, logger)
+    time.sleep(1.0)
 
-    # ====================================
-    # Exemplo 3: Caminho cartesiano (linha reta)
-    # ====================================
-    current = controller.get_current_pose()
+    # ---------------------------------------------
+    # 2. Ir para uma pose do efetuador (posição + orientação)
+    # ---------------------------------------------
+    pose_goal = PoseStamped()
+    pose_goal.header.frame_id = 'base_link'
+    pose_goal.pose.position.x = 0.4
+    pose_goal.pose.position.y = 0.2
+    pose_goal.pose.position.z = 0.9
+    pose_goal.pose.orientation.w = 1.0
 
-    # Criar 5 waypoints em linha reta
-    waypoints = []
-    for i in range(5):
-        wp = Pose()
-        wp.position.x = current.position.x + i * 0.1  # Move 10cm por vez
-        wp.position.y = current.position.y
-        wp.position.z = current.position.z
-        wp.orientation = current.orientation
-        waypoints.append(wp)
+    arm.set_start_state_to_current_state()
+    arm.set_goal_state(pose_stamped_msg=pose_goal, pose_link='left_gripper')
+    plan_and_execute(robot, arm, logger)
+    time.sleep(1.0)
 
-    controller.move_cartesian_path(waypoints)
+    # ---------------------------------------------
+    # 3. Ir para ângulos de junta específicos
+    # ---------------------------------------------
+    # Como no tutorial oficial: defina um valor para TODAS as juntas do grupo
+    robot_state = RobotState(robot.get_robot_model())
+    robot_state.joint_positions = {
+        'left_shoulder_pitch_joint': 0.0,   # nomes de exemplo;
+        'left_elbow_joint': 1.2,            # complete com as demais juntas
+    }
+    arm.set_start_state_to_current_state()
+    arm.set_goal_state(robot_state=robot_state)
+    plan_and_execute(robot, arm, logger)
 
-    # ====================================
-    # Exemplo 4: Target nomeado
-    # ====================================
-    controller.named_target("home")
+    # ---------------------------------------------
+    # 4. Linha reta: planejador Pilz com planner_id "LIN"
+    #    Só funciona se existir no YAML do moveit_cpp um bloco "pilz_lin" com
+    #    planning_pipeline: pilz_industrial_motion_planner e planner_id: "LIN".
+    #    (Atenção: no YAML do tutorial oficial o bloco pilz_lin usa "PTP",
+    #     que não garante linha reta.)
+    # ---------------------------------------------
+    arm.set_start_state_to_current_state()
+    pose_goal.pose.position.z -= 0.10   # descer 10 cm em linha reta
+    arm.set_goal_state(pose_stamped_msg=pose_goal, pose_link='left_gripper')
+    plan_and_execute(robot, arm, logger,
+                     single_plan_parameters=PlanRequestParameters(robot, 'pilz_lin'))
 
-    controller.destroy_node()
     rclpy.shutdown()
+
 
 if __name__ == '__main__':
     main()
 ```
+
+**Para testar sem robô:** o tutorial oficial roda tudo com o braço Panda simulado. Siga [Motion Planning Python API](https://moveit.picknik.ai/main/doc/examples/motion_planning_python_api/motion_planning_python_api_tutorial.html) e só depois troque pelo seu robô.
 
 ---
 
@@ -406,11 +243,19 @@ if __name__ == '__main__':
 <Tabs>
 <TabItem value="force" label="Force-Based">
 
+Esboço para entender a ideia: fechar devagar até sentir a força alvo. Num robô real, a garra costuma ter um controlador próprio (por exemplo, a action `control_msgs/action/GripperCommand` do `ros2_controllers`), e o laço de força roda dentro dele, não num nó Python.
+
 ```python
+# Esboço (pseudocódigo executável só com uma garra que aceite estes tópicos)
+from control_msgs.msg import GripperCommand
+from geometry_msgs.msg import WrenchStamped
+from rclpy.node import Node
+
 class ForceGrasp(Node):
     """
-    Grasping baseado em controle de força.
-    Usado para objetos delicados (ovos, copos).
+    Grasping baseado em controle de força (objetos delicados).
+    grasp_object() precisa rodar fora do callback do executor
+    (por exemplo, numa thread), senão create_rate() trava.
     """
 
     def __init__(self):
@@ -443,6 +288,7 @@ class ForceGrasp(Node):
         Fechar gripper até detectar força alvo.
         """
         cmd = GripperCommand()
+        cmd.position = 0.08  # começa aberta (8 cm)
 
         # Loop de controle (100Hz)
         rate = self.create_rate(100)
@@ -468,7 +314,12 @@ class ForceGrasp(Node):
 </TabItem>
 <TabItem value="vision" label="Vision-Based">
 
+Pseudocódigo para entender o fluxo (detectar → transformar → aproximar → pegar → levantar). `DetectedObject`, `apply_transform` e o publisher da garra não existem prontos: dependem do seu sistema.
+
 ```python
+# Pseudocódigo do fluxo de um grasp guiado por visão
+import copy
+
 class VisionGrasp(Node):
     """
     Grasping guiado por visão.
@@ -478,7 +329,7 @@ class VisionGrasp(Node):
     def __init__(self):
         super().__init__('vision_grasp')
 
-        self.arm = ArmController()
+        self.arm = ArmController()  # um wrapper SEU em volta do moveit_py (acima)
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
 
@@ -553,7 +404,7 @@ class VisionGrasp(Node):
         # ====================================
         # PASSO 5: Descer para grasp
         # ====================================
-        grasp_pose = pregrasp_pose
+        grasp_pose = copy.deepcopy(pregrasp_pose)  # cópia, não o mesmo objeto
         grasp_pose.position.z -= 0.15  # Descer 15cm
 
         waypoints = [pregrasp_pose, grasp_pose]
@@ -569,7 +420,7 @@ class VisionGrasp(Node):
         # ====================================
         # PASSO 7: Levantar objeto
         # ====================================
-        lift_pose = grasp_pose
+        lift_pose = copy.deepcopy(grasp_pose)
         lift_pose.position.z += 0.2  # Levantar 20cm
 
         if self.arm.move_to_pose(lift_pose):
@@ -594,7 +445,12 @@ class VisionGrasp(Node):
 </TabItem>
 <TabItem value="grasp_planner" label="Grasp Planner">
 
+Pseudocódigo: `GraspCandidate`, `check_collision` e `is_reachable` são ilustrativos. Para planejamento de grasp de verdade, veja projetos como o [GPD](https://github.com/atenpas/gpd) ou o MoveIt Task Constructor.
+
 ```python
+# Pseudocódigo
+import numpy as np
+
 class GraspPlanner:
     """
     Planejador de grasps usando geometria do objeto.
@@ -679,39 +535,36 @@ class GraspPlanner:
 
 **Causas e soluções:**
 
+**Causas e soluções:**
+
+1. **Pose fora do alcance do braço:** confira a distância da base do braço até o alvo contra o comprimento total dos elos.
+
 ```python
-# Causa 1: Pose fora do alcance do braço
-# Solução: Verificar workspace limits
+import numpy as np
 
-max_reach = 0.85  # metros (soma dos comprimentos dos links)
-distance = np.sqrt(x**2 + y**2 + z**2)
-
+max_reach = 0.85  # metros: soma dos comprimentos dos elos DO SEU braço
+distance = np.linalg.norm([x, y, z])  # alvo no frame da base do braço
 if distance > max_reach:
-    self.get_logger().error(f'Pose muito longe: {distance:.2f}m > {max_reach}m')
-
-# Causa 2: Orientação impossível
-# Solução: Relaxar constraints de orientação
-
-self.arm_group.set_position_only_ik(True)  # Ignorar orientação
-
-# Causa 3: IK solver ruim
-# Solução: Trocar para TracIK (mais robusto que KDL)
-
-# Em moveit_config.yaml:
-# kinematics_solver: trac_ik_kinematics_plugin/TRAC_IKKinematicsPlugin
+    print(f'Pose muito longe: {distance:.2f}m > {max_reach}m')
 ```
+
+2. **Orientação impossível:** braços com menos de 6 juntas não alcançam qualquer orientação. No `kinematics.yaml`, o plugin KDL aceita `position_only_ik: true` para ignorar a orientação.
+
+3. **Solver de IK:** se o KDL falhar muito, teste `pick_ik` ou TRAC-IK (`trac_ik_kinematics_plugin/TRAC_IKKinematicsPlugin`), ambos com pacote apt no Jazzy.
 
 ### Problema 2: Planejamento muito lento
 
-**Solução:**
+No YAML do `moveit_cpp` (o mesmo que define os pipelines), os parâmetros de cada requisição ficam em `plan_request_params`:
 
 ```yaml
-# Reduzir timeout e aumentar tentativas
-planning_time: 2.0  # Reduzir de 5.0 para 2.0 segundos
-planning_attempts: 5  # Aumentar tentativas
-
-# Usar planner mais rápido
-default_planner: RRTConnect  # Mais rápido que RRTstar
+ompl_rrtc:
+  plan_request_params:
+    planning_attempts: 1
+    planning_pipeline: ompl
+    planner_id: "RRTConnectkConfigDefault"   # RRTConnect costuma ser rápido
+    max_velocity_scaling_factor: 1.0
+    max_acceleration_scaling_factor: 1.0
+    planning_time: 2.0
 ```
 
 ### Problema 3: Colisão não detectada
@@ -719,82 +572,42 @@ default_planner: RRTConnect  # Mais rápido que RRTstar
 **Solução:**
 
 ```python
-# Adicionar collision objects manualmente
+# Adicionar uma mesa como obstáculo (padrão do tutorial oficial de planning scene)
+from geometry_msgs.msg import Pose
 from moveit_msgs.msg import CollisionObject
 from shape_msgs.msg import SolidPrimitive
 
-def add_table_collision(self):
-    """Adicionar mesa como obstáculo."""
-    collision_object = CollisionObject()
-    collision_object.header.frame_id = "world"
-    collision_object.id = "table"
+def add_table_collision(robot):
+    """robot é a instância de MoveItPy."""
+    planning_scene_monitor = robot.get_planning_scene_monitor()
 
-    # Definir forma (caixa)
-    box = SolidPrimitive()
-    box.type = SolidPrimitive.BOX
-    box.dimensions = [1.0, 2.0, 0.05]  # 1m x 2m x 5cm
+    with planning_scene_monitor.read_write() as scene:
+        collision_object = CollisionObject()
+        collision_object.header.frame_id = 'base_link'
+        collision_object.id = 'table'
 
-    # Posição da mesa
-    pose = Pose()
-    pose.position.x = 0.5
-    pose.position.y = 0.0
-    pose.position.z = 0.75
-    pose.orientation.w = 1.0
+        box = SolidPrimitive()
+        box.type = SolidPrimitive.BOX
+        box.dimensions = [1.0, 2.0, 0.05]  # 1m x 2m x 5cm
 
-    collision_object.primitives.append(box)
-    collision_object.primitive_poses.append(pose)
-    collision_object.operation = CollisionObject.ADD
+        pose = Pose()
+        pose.position.x = 0.5
+        pose.position.z = 0.75
+        pose.orientation.w = 1.0
 
-    # Publicar
-    self.planning_scene.add_object(collision_object)
+        collision_object.primitives.append(box)
+        collision_object.primitive_poses.append(pose)
+        collision_object.operation = CollisionObject.ADD
+
+        scene.apply_collision_object(collision_object)
+        scene.current_state.update()  # o tutorial oficial marca este passo como importante
 ```
 
 ---
 
-## 🏭 Casos de Uso em Produção
+## 🏭 E no Unitree G1?
 
-### Tesla Optimus (Gigafactory)
-
-**Tarefas de manipulação:**
-1. **Pegar bateria** (8kg, delicada)
-   - Grasp force-controlled: 30N
-   - Pre-grasp de cima (evitar cabos)
-   - Verificar peso após grasp (se < 7kg, bateria escorregou)
-
-2. **Apertar parafusos** (torque preciso)
-   - Usar ferramenta com sensor de torque
-   - Planejar approach perpendicular ao parafuso
-   - Controlar força de inserção: 5-10N
-
-3. **Inserir componentes** (±0.5mm precisão)
-   - Visual servoing (correção em tempo real)
-   - Compliance control (permitir pequenos desvios)
-   - Sensor tátil para confirmar inserção
-
-### Figure 01 (Warehouse)
-
-**Manipulação de caixas:**
-- **Peso variável:** 1-15kg
-- **Grasp adaptativo:** Ajustar força baseado em peso estimado
-- **Stacking:** Planejar trajetória para evitar derrubar outras caixas
-
-**Setup:**
-```python
-# Estimar peso via força necessária para levantar
-initial_height = get_current_height()
-apply_upward_force(20)  # Newtons
-time.sleep(0.1)
-new_height = get_current_height()
-
-if new_height > initial_height:
-    # Objeto leve
-    weight_estimate = "light"
-    grasp_force = 10  # N
-else:
-    # Objeto pesado
-    weight_estimate = "heavy"
-    grasp_force = 50  # N
-```
+O G1 EDU tem braços controláveis pelo SDK. A Unitree publica exemplos oficiais de braço em Python, como [g1_arm7_sdk_dds_example.py](https://github.com/unitreerobotics/unitree_sdk2_python/blob/master/example/g1/high_level/g1_arm7_sdk_dds_example.py). Usar MoveIt 2 com o G1 exige um URDF/SRDF do robô e um controlador que receba as trajetórias; isso não vem pronto no SDK, e este curso não testou essa integração.
 
 ---
 
@@ -806,11 +619,11 @@ Antes de avançar, certifique-se de que você consegue:
 - [ ] Mover braço para pose cartesiana
 - [ ] Mover para ângulos de juntas específicos
 - [ ] Planejar caminhos cartesianos (linhas retas)
-- [ ] Implementar grasping force-based
-- [ ] Implementar grasping vision-guided
+- [ ] Explicar a ideia do grasping por força (esboço)
+- [ ] Descrever o fluxo de um grasping guiado por visão
 - [ ] Adicionar collision objects ao planning scene
 - [ ] Debugar problemas de IK e planejamento
-- [ ] Escolher IK solver adequado (KDL vs TracIK)
+- [ ] Escolher IK solver adequado (KDL, pick_ik, TRAC-IK)
 - [ ] Integrar manipulação com visão e navegação
 
 ---
@@ -820,7 +633,7 @@ Antes de avançar, certifique-se de que você consegue:
 :::tip Próximo Módulo
 **[🧠 IA e Aprendizado →](./ia-aprendizado)**
 
-Dominar Reinforcement Learning para controle, LLMs para reasoning de alto nível, e imitation learning. Aprenda como humanoides aprendem tarefas complexas.
+Reinforcement Learning para controle, LLMs para raciocínio de alto nível e imitation learning.
 :::
 
 **Recursos adicionais:**

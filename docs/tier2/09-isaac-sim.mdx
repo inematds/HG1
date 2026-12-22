@@ -1,7 +1,7 @@
 ---
 sidebar_position: 9
 title: 9. NVIDIA Isaac Sim
-description: Simulador com ray tracing e IA integrada
+description: Simulador realista da NVIDIA, com Isaac Lab para aprendizado por reforço
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,52 +9,55 @@ import TabItem from '@theme/TabItem';
 
 # 🎥 NVIDIA Isaac Sim
 
+:::info Revisado em dezembro de 2026
+A versão anterior trazia requisitos de 2023, um instalador AppImage que não é o oficial e código com nomes de extensões e funções que não existem. Requisitos e formas de instalação foram conferidos na documentação oficial do Isaac Sim (docs.isaacsim.omniverse.nvidia.com, versão 6.3) e os exemplos do G1 nos repositórios oficiais `unitree_rl_lab` e `unitree_sim_isaaclab`, em 22/12/2026.
+:::
+
 :::tip Objetivo do Módulo
-Usar Isaac Sim para gráficos realistas, IA e treinamento de modelos.
+Saber o que o Isaac Sim faz, que computador ele pede, como instalar e onde estão os exemplos oficiais com o Unitree G1.
 :::
 
 ---
 
 ## 💻 Requisitos de Sistema
 
-### Mínimo
+Fonte: [Isaac Sim Requirements](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html) (versão 6.3, acesso 22/12/2026).
 
-- **GPU:** NVIDIA RTX 2060 (6 GB VRAM)
-- **CPU:** Intel i7 ou AMD Ryzen 7
-- **RAM:** 16 GB
-- **Armazenamento:** 50 GB SSD
-- **SO:** Ubuntu 20.04/22.04 ou Windows 10/11
+| Item | Mínimo | Bom | Ideal |
+|------|--------|-----|-------|
+| Sistema | Ubuntu 24.04/26.04 ou Windows 11 | igual | igual |
+| CPU | Intel Core i7 (7ª geração) / Ryzen 5, 4 núcleos | i7 (9ª geração) / Ryzen 7, 8 núcleos | i9 / Ryzen 9 ou Threadripper, 16 núcleos |
+| RAM | 32 GB | 64 GB | 64 GB |
+| Armazenamento | 50 GB SSD | 500 GB SSD | 1 TB NVMe |
+| GPU | GeForce RTX 4080 | GeForce RTX 5080 | RTX PRO 6000 Blackwell |
+| VRAM | 16 GB | 16 GB | 48 GB |
 
-### Recomendado
-
-- **GPU:** NVIDIA RTX 4070 (12 GB VRAM)
-- **RAM:** 32 GB
-- **Armazenamento:** 100 GB NVMe SSD
+:::note
+A NVIDIA avisa que treinar com Isaac Lab pede **mais RAM e VRAM** que isso. É preciso internet para baixar os modelos 3D (assets) usados nas cenas.
+:::
 
 ---
 
 ## 📦 Instalação
 
-### Download
+O [guia oficial de instalação](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/index.html) oferece quatro caminhos:
 
-1. Ir para https://developer.nvidia.com/isaac-sim
-2. Criar conta NVIDIA (grátis)
-3. Download **Isaac Sim 2023.1.1** (~20 GB)
+| Caminho | Para quem |
+|---------|-----------|
+| **Workstation** | Usar a interface gráfica no seu PC com GPU |
+| **Container** (Docker) | Servidor sem tela, instalação repetível (só Linux) |
+| **Cloud** | Rodar em GPU alugada (AWS, Azure, GCP e outros) |
+| **Python** (`pip`) | Quem trabalha direto com Python e scripts |
 
-### Instalação Linux
+No caminho Python, o pacote se chama `isaacsim` e exige **Python 3.12** ([instruções oficiais](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/install_python.html)). Depois de instalado, o comando `isaacsim` abre o programa. Antes de tudo, a NVIDIA oferece um teste de compatibilidade:
 
 ```bash
-# Extrair
-cd ~/Downloads
-chmod +x isaac-sim-*.AppImage
-./isaac-sim-*.AppImage --appimage-extract
-
-# Mover para local permanente
-mv squashfs-root ~/.local/share/ov/pkg/isaac_sim-2023.1.1
-
-# Criar launcher
-~/.local/share/ov/pkg/isaac_sim-*/isaac-sim.sh
+isaacsim isaacsim.exp.compatibility_check
 ```
+
+:::caution Instruções antigas
+Tutoriais de 2023 e 2024 falam em "Omniverse Launcher", AppImage e extensões `omni.isaac.*`. Isso mudou. Siga sempre a documentação da versão que você instalou.
+:::
 
 ---
 
@@ -62,97 +65,60 @@ mv squashfs-root ~/.local/share/ov/pkg/isaac_sim-2023.1.1
 
 ### Interface
 
-1. **Content Browser** (bottom): Arrastar objetos para cena
-2. **Viewport** (center): Ver mundo 3D
-3. **Property** (right): Editar objetos
-4. **Stage** (left): Hierarquia da cena
+Ao abrir o Isaac Sim você vê, em geral:
 
-### Adicionar Humanoide
+1. **Viewport** (centro): o mundo 3D
+2. **Stage** (lado): a hierarquia da cena
+3. **Property** (lado): propriedades do objeto selecionado
+4. **Content** (embaixo): navegador de arquivos e modelos
 
-```python
-# Isaac Sim usa Python Scripting
-from omni.isaac.core.objects import DynamicCuboid
-from omni.isaac.core.utils.stage import add_reference_to_stage
+O tutorial oficial de início rápido monta uma sala simples com um robô. Comece por ele: [Quick Install](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/quick-install.html).
 
-# Importar URDF
-add_reference_to_stage(
-    usd_path="/path/to/robot.usd",
-    prim_path="/World/Robot"
-)
-```
+### Colocar um robô
+
+O Isaac Sim trabalha com arquivos USD. Para usar um robô descrito em URDF (como o G1, cujo URDF está no repositório [unitree_ros](https://github.com/unitreerobotics/unitree_ros)), use o importador de URDF do próprio Isaac Sim, descrito na documentação da sua versão.
 
 ---
 
-## 🤖 ROS2 Bridge
+## 🤖 Ponte com o ROS 2
 
-### Configurar
-
-1. **Window → Extensions**
-2. Buscar "ROS2"
-3. Ativar "omni.isaac.ros2_bridge"
-
-### Publicar Tópicos
-
-```python
-# No Isaac Sim Python console
-import omni.isaac.core
-from omni.isaac.core.utils.extensions import enable_extension
-
-enable_extension("omni.isaac.ros2_bridge")
-
-# Criar publisher de câmera
-import omni.isaac.ros2_bridge as ros_bridge
-ros_bridge.create_camera_publisher(
-    camera_prim_path="/World/Robot/camera",
-    topic_name="/robot/camera/image_raw"
-)
-```
-
-**Ver no ROS2:**
+O Isaac Sim tem uma extensão de ponte com o ROS 2. Com ela, câmeras, LiDAR e juntas simulados aparecem como tópicos do ROS 2, e você confere com:
 
 ```bash
 ros2 topic list
-# /robot/camera/image_raw
-
-ros2 run rqt_image_view rqt_image_view
 ```
+
+Os nomes da extensão e os passos mudam entre versões. Use os tutoriais de ROS 2 da documentação oficial da versão que instalou.
 
 ---
 
-## 🧠 Treinamento de RL
+## 🧠 Aprendizado por Reforço com o G1
 
-### Cartpole Example
+Para treinar políticas (por exemplo, caminhada) usa-se o **Isaac Lab**, que roda em cima do Isaac Sim: [isaac-sim.github.io/IsaacLab](https://isaac-sim.github.io/IsaacLab/).
+
+A Unitree publica exemplos oficiais prontos para o G1:
+
+| Repositório | O que faz |
+|-------------|-----------|
+| [unitree_rl_lab](https://github.com/unitreerobotics/unitree_rl_lab) | Treina políticas de locomoção no Isaac Lab, testa no MuJoCo (sim2sim) e depois no robô real |
+| [unitree_sim_isaaclab](https://github.com/unitreerobotics/unitree_sim_isaaclab) | Cenas de manipulação com o G1 no Isaac Sim, falando DDS como o robô real (o README pede Isaac Sim 6.2.0, Isaac Lab 3.0.0 e Python 3.12) |
+| [unitree_rl_gym](https://github.com/unitreerobotics/unitree_rl_gym) | Fluxo mais antigo: Isaac Gym → MuJoCo → robô real (Go2, H1, H1_2 e G1) |
+
+Exemplo do README do `unitree_rl_lab` (acesso 22/12/2026) para treinar a política de velocidade do G1 de 29 graus de liberdade:
 
 ```bash
-# Isaac Sim vem com exemplos
-cd ~/.local/share/ov/pkg/isaac_sim-*/standalone_examples/api/omni.isaac.gym
-
-# Treinar
-python cartpole.py
+./unitree_rl_lab.sh -t --task Unitree-G1-29dof-Velocity
+# equivale a:
+python scripts/rsl_rl/train.py --headless --task Unitree-G1-29dof-Velocity
 ```
 
-**Saída:**
-
-```
-Episode 1: Reward = 12.3
-Episode 100: Reward = 85.7
-Episode 500: Reward = 195.2  # Resolvido!
-```
+O fluxo recomendado pela Unitree é: **treinar no Isaac Lab → testar no MuJoCo → só então levar ao robô real**. Rodar política própria no robô exige o **G1 EDU** (o G1 básico não permite programar, segundo [unitree.com/g1](https://www.unitree.com/g1), acesso 22/12/2026).
 
 ---
 
-## 🎨 Ray Tracing
+## 🎨 Renderização realista
 
-### Ativar
-
-1. **Viewport Settings** (canto superior esquerdo)
-2. **Renderer:** RTX - Real-Time
-3. **Denoiser:** On
-
-**Performance:**
-
-- RTX 3060: ~30 FPS
-- RTX 4080: ~90 FPS
+O Isaac Sim usa renderização RTX (com *ray tracing*). As opções de renderizador ficam nas configurações do Viewport. O desempenho depende da cena e da GPU; não há um número fixo de quadros por segundo.
 
 ---
 

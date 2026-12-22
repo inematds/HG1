@@ -42,7 +42,7 @@ Compreender os três modos operacionais do G1 e transições entre eles: Damping
                     │   (Walking)     │
                     └───────┬────────┘
                             │
-                L2+R2 →     ↓
+              L2+B 5 s →    ↓
                     ┌────────────────┐
                     │ EMERGENCY STOP │
                     └────────────────┘
@@ -548,7 +548,7 @@ def safe_walk(speed):
 
 **Causas de E-Stop:**
 
-1. **Manual** (L2+R2 no controle)
+1. **Manual** (segurar L2 + B por mais de 5 s no controle; L2 + R2 é modo de depuração, não parada)
 2. **Queda detectada** (IMU)
    ```python
    if abs(imu.pitch) > 45 or abs(imu.roll) > 45:
@@ -657,7 +657,7 @@ Após este módulo, você deve saber:
 - [ ] Preparation = em pé, pronto para comandos
 - [ ] Movement = caminhada/navegação ativa
 - [ ] Emergency stop → sempre retorna para Damping
-- [ ] Transições: L1+UP (stand up), START (walk), L2+R2 (e-stop)
+- [ ] Transições: L1+UP (stand up), START (walk), L2+B por mais de 5 s (parada de emergência)
 
 ---
 

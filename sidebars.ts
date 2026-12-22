@@ -91,11 +91,11 @@ const sidebars: SidebarsConfig = {
     },
   ],
 
-  // Tier 4: MindOn Platform
+  // Tier 4: IA, voz e skills no G1 (revisado dez/2026)
   tier4: [
     {
       type: 'category',
-      label: 'Tier 4: Plataforma MindOn',
+      label: 'Tier 4: IA, voz e skills no G1',
       items: [
         'tier4/introducao-mindon',
         'tier4/instalacao-setup',

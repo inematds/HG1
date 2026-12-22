@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: 10. Operação Prática Completa
-description: Projeto final - missão end-to-end
+description: Projeto final - missão de inspeção em simulação
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,176 +9,195 @@ import TabItem from '@theme/TabItem';
 
 # 🚀 Operação Prática Completa
 
+:::info Revisado em dezembro de 2026
+A versão anterior mandava um humanoide andar publicando em `/cmd_vel` no Gazebo, o que não funciona: o humanoide simulado não tem controlador de caminhada pronto, e os comandos eram do Gazebo Classic (já encerrado). O projeto foi refeito com exemplos oficiais do Gazebo Harmonic (mundo `diff_drive.sdf` do repositório gz-sim e tutorial de ponte com o ROS 2), da Foxglove (docs.foxglove.dev) e do repositório `unitree_rl_lab`, conferidos em 22/12/2026.
+:::
+
 :::tip Objetivo do Módulo
-Integrar todos os conhecimentos do Tier 2 em um projeto prático completo.
+Juntar o que você viu no Tier 2 num projeto completo em simulação: mover um robô, ler a câmera e acompanhar a telemetria.
 :::
 
 ---
 
 ## 🎯 Projeto Final: Missão de Inspeção
 
-### Objetivo
+### Por que um robô com rodas primeiro?
 
-Programar um humanoide simulado para:
+Fazer um humanoide andar exige um controlador de equilíbrio (uma política treinada). O Gazebo não traz um para o G1. Por isso o projeto tem duas partes:
 
-1. ✅ **Caminhar** até área específica (5 metros)
-2. ✅ **Inspecionar** objeto com câmera
-3. ✅ **Pegar** objeto (se possível)
-4. ✅ **Retornar** à base
-5. ✅ **Reportar** status (telemetria)
+1. **Parte A (todos):** treinar o fluxo completo do ROS 2 (comando de velocidade, câmera, telemetria) com o robô de rodas de exemplo do Gazebo.
+2. **Parte B (avançado):** ver um G1 andando em simulação com a política oficial da Unitree (`unitree_rl_lab` + MuJoCo).
 
-### Tempo Estimado
+### Objetivo da Parte A
 
-4-6 horas para completar
+1. ✅ **Andar** cerca de 5 metros
+2. ✅ **Inspecionar** com uma câmera
+3. ✅ **Voltar** à base
+4. ✅ **Acompanhar** a telemetria no Foxglove
 
 ---
 
 ## 📋 Checklist de Preparação
 
-### Software
-
-```bash
-□ ROS2 Humble instalado
-□ Gazebo funcionando
-□ Foxglove Studio instalado
-□ Joystick conectado (opcional)
-```
-
-### Conhecimento
-
-```markdown
-□ Tier 1 completo
-□ Módulos 1-9 do Tier 2 completos
-□ Familiaridade com Python
-```
+- ROS 2 Jazzy e `ros-jazzy-ros-gz` instalados (Módulo 8)
+- Gazebo Harmonic funcionando (`gz sim shapes.sdf` abre)
+- Foxglove instalado (app ou navegador)
+- Python 3 e noções de ROS 2 (nós e tópicos)
 
 ---
 
-## 🏗️ Passo 1: Setup do Ambiente
-
-### Criar Workspace
+## 🏗️ Passo 1: Mundo e ponte
 
 ```bash
-mkdir -p ~/humanoid_mission_ws/src
-cd ~/humanoid_mission_ws
-colcon build
-source install/setup.bash
+# Terminal 1: mundo de exemplo oficial com dois carrinhos (-r já inicia a física)
+gz sim -r diff_drive.sdf
 ```
 
-### Lançar Gazebo
+O carrinho azul escuta comandos no tópico do Gazebo `/model/vehicle_blue/cmd_vel` e publica odometria em `/model/vehicle_blue/odometry`. Teste direto pelo Gazebo:
 
 ```bash
-# Terminal 1
-gazebo --verbose
+gz topic -t "/model/vehicle_blue/cmd_vel" -m gz.msgs.Twist -p "linear: {x: 0.5}, angular: {z: 0.05}"
 ```
 
-### Lançar Foxglove
+Agora ligue esses tópicos ao ROS 2 com o `ros_gz_bridge` (`]` = do ROS para o Gazebo, `[` = do Gazebo para o ROS):
 
 ```bash
 # Terminal 2
-ros2 launch foxglove_bridge foxglove_bridge_launch.xml
+source /opt/ros/jazzy/setup.bash
+ros2 run ros_gz_bridge parameter_bridge \
+  /model/vehicle_blue/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist \
+  /model/vehicle_blue/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry
 ```
 
 ---
 
-## 🚶 Passo 2: Implementar Navegação
+## 🚶 Passo 2: Andar e voltar
 
-### Código Python
+```python
+# missao.py
+import time
+import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+
+TOPICO = '/model/vehicle_blue/cmd_vel'
+
+class Missao(Node):
+    def __init__(self):
+        super().__init__('missao')
+        self.pub = self.create_publisher(Twist, TOPICO, 10)
+
+    def mover(self, vel_x, giro_z, segundos):
+        msg = Twist()
+        msg.linear.x = vel_x
+        msg.angular.z = giro_z
+        fim = time.time() + segundos
+        while time.time() < fim:
+            self.pub.publish(msg)
+            time.sleep(0.1)
+        self.pub.publish(Twist())  # parar
+
+def main():
+    rclpy.init()
+    no = Missao()
+    no.mover(0.5, 0.0, 10.0)   # ~5 m a 0,5 m/s
+    no.mover(0.0, 0.5, 6.3)    # meia-volta (~3,14 rad)
+    no.mover(0.5, 0.0, 10.0)   # volta à base
+    no.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+```
+
+```bash
+# Terminal 3
+source /opt/ros/jazzy/setup.bash
+python3 missao.py
+```
+
+Tempo e velocidade dão só uma distância aproximada (o mundo tem limites de aceleração). Confira na odometria: `ros2 topic echo /model/vehicle_blue/odometry`.
+
+---
+
+## 📸 Passo 3: Câmera
+
+O carrinho do `diff_drive.sdf` não tem câmera. Para esta etapa:
+
+- Abra o mundo oficial `camera_sensor.sdf` (`gz sim -r camera_sensor.sdf`), descubra o tópico da imagem com `gz topic -l` e faça a ponte para o ROS 2 com o tipo `sensor_msgs/msg/Image[gz.msgs.Image`.
+- Desafio: adicionar um sensor de câmera ao carrinho seguindo o tutorial oficial [Sensors](https://gazebosim.org/docs/harmonic/sensors/).
+
+Para salvar uma foto no ROS 2, use `cv_bridge` e OpenCV:
 
 ```python
 import rclpy
-from geometry_msgs.msg import Twist
-
-class WalkController:
-    def __init__(self):
-        self.node = rclpy.create_node('walk_controller')
-        self.pub = self.node.create_publisher(Twist, '/cmd_vel', 10)
-
-    def walk_forward(self, distance_m):
-        """Andar para frente X metros"""
-        speed = 0.5  # m/s
-        duration = distance_m / speed
-
-        msg = Twist()
-        msg.linear.x = speed
-
-        start = self.node.get_clock().now()
-        while (self.node.get_clock().now() - start).nanoseconds < duration * 1e9:
-            self.pub.publish(msg)
-            rclpy.spin_once(self.node, timeout_sec=0.1)
-
-        # Parar
-        msg.linear.x = 0.0
-        self.pub.publish(msg)
-
-# Uso
-controller = WalkController()
-controller.walk_forward(5.0)  # 5 metros
-```
-
----
-
-## 📸 Passo 3: Capturar Imagem
-
-```python
+from rclpy.node import Node
 from sensor_msgs.msg import Image
 from cv_bridge import CvBridge
 import cv2
 
-class CameraInspector:
-    def __init__(self):
-        self.node = rclpy.create_node('camera_inspector')
+class Inspetor(Node):
+    def __init__(self, topico):
+        super().__init__('inspetor')
         self.bridge = CvBridge()
-        self.image = None
+        self.salvou = False
+        self.create_subscription(Image, topico, self.ao_receber, 10)
 
-        self.sub = self.node.create_subscription(
-            Image, '/camera/image_raw', self.image_callback, 10
-        )
+    def ao_receber(self, msg):
+        if not self.salvou:
+            img = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+            cv2.imwrite('inspecao.jpg', img)
+            self.get_logger().info('Foto salva em inspecao.jpg')
+            self.salvou = True
 
-    def image_callback(self, msg):
-        self.image = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+def main():
+    rclpy.init()
+    no = Inspetor('/camera')  # troque pelo tópico que você criou na ponte
+    while rclpy.ok() and not no.salvou:
+        rclpy.spin_once(no, timeout_sec=0.5)
+    rclpy.shutdown()
 
-    def save_inspection_image(self, filename):
-        if self.image is not None:
-            cv2.imwrite(filename, self.image)
-            print(f"Saved {filename}")
-
-# Uso
-inspector = CameraInspector()
-rclpy.spin_once(inspector.node, timeout_sec=1.0)
-inspector.save_inspection_image('inspection.jpg')
+if __name__ == '__main__':
+    main()
 ```
 
 ---
 
-## 📊 Passo 4: Monitoramento
+## 📊 Passo 4: Telemetria no Foxglove
 
-### Dashboard Foxglove
+Instale a ponte da Foxglove seguindo o [guia oficial para ROS 2](https://docs.foxglove.dev/docs/visualization/ros-foxglove-bridge) e rode:
 
-Criar layout com:
-- **3D View** do robô
-- **Image View** da câmera
-- **Plot** de velocidade
-- **Diagnostics**
+```bash
+ros2 launch foxglove_bridge foxglove_bridge_launch.xml
+```
+
+No Foxglove, conecte por WebSocket e monte um layout com:
+- **Plot** da velocidade (odometria)
+- **Image** da câmera
+- **Raw Messages** para ver os tópicos
+
+---
+
+## 🦿 Parte B (avançado): um G1 andando em simulação
+
+A Unitree mostra o caminho oficial no README do [unitree_rl_lab](https://github.com/unitreerobotics/unitree_rl_lab) (acesso 22/12/2026): treinar a política no Isaac Lab, testar no MuJoCo e só depois levar ao robô real. Na etapa MuJoCo, o README usa o mesmo controle do robô real: **L2+UP** para ficar de pé e **R1+X** para rodar a política. Siga os passos do README da versão que você baixar.
+
+Levar a política ao robô real exige o **G1 EDU**: o G1 básico não permite programar ([unitree.com/g1](https://www.unitree.com/g1), acesso 22/12/2026).
 
 ---
 
 ## 🎓 Desafios Extras
 
 ### Fácil
-
-- ✅ Fazer robô girar 360° antes de retornar
+- ✅ Fazer o carrinho girar 360° antes de voltar
 
 ### Médio
-
-- ✅ Detectar cor do objeto com OpenCV
-- ✅ Evitar obstáculo simples
+- ✅ Detectar a cor de um objeto com OpenCV
+- ✅ Parar antes de um obstáculo usando o LiDAR do mundo `visualize_lidar.sdf`
 
 ### Difícil
-
-- ✅ Usar Nav2 para navegação autônoma
-- ✅ Integrar com Isaac Sim
-- ✅ Treinar RL agent para tarefa
+- ✅ Usar o Nav2 para navegação autônoma
+- ✅ Rodar a Parte B (G1 no MuJoCo)
 
 ---
 
@@ -189,42 +208,38 @@ Criar layout com:
 ✅ Segurança operacional  
 ✅ Interfaces de controle  
 ✅ Telemetria e monitoramento  
-✅ Calibração de sensores  
-✅ Manutenção preventiva  
-✅ Simuladores (Gazebo, Isaac Sim)  
-✅ Operação prática completa  
+✅ Calibração e manutenção (o que é seu e o que é do fabricante)  
+✅ Simuladores (Gazebo, Isaac Sim, MuJoCo)  
+✅ Um projeto completo em simulação  
 
 ### Próximos Passos
 
 :::tip Tier 3: Programando Humanoides
-**Em breve:** Programação avançada com ROS2, visão computacional, IA e navegação autônoma.
+Programação com ROS 2 e SDK, visão computacional, IA e navegação.
 
-**Enquanto aguarda:**
+**Enquanto isso:**
 - Pratique projetos extras em simulação
-- Contribua para projetos open-source
-- Participe de comunidades (r/ROS, Discord)
+- Leia os exemplos oficiais da Unitree no GitHub
+- Tire dúvidas nos fóruns abertos de ROS e Gazebo
 :::
 
 ---
 
 ## 📚 Recursos Finais
 
-- **[ROS2 Documentation](https://docs.ros.org/en/humble/)**
-- **[Gazebo Tutorials](https://gazebosim.org/docs)**
-- **[Isaac Sim Docs](https://docs.omniverse.nvidia.com/isaacsim/)**
+- **[Documentação do ROS 2 (Jazzy)](https://docs.ros.org/en/jazzy/)**
+- **[Tutoriais do Gazebo](https://gazebosim.org/docs)**
+- **[Documentação do Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)**
 - **[Foxglove](https://foxglove.dev/)**
 
 ---
 
 ## 🎉 Parabéns!
 
-Você completou o **Tier 2: Operando Humanoides**! 
+Você completou o **Tier 2: Operando Humanoides**!
 
-Agora você está apto para:
-- Operar robôs humanoides em simulação
-- Monitorar sistemas em tempo real
-- Fazer manutenção preventiva
-- Usar simuladores profissionais
-
-**Total de conteúdo:** ~3.5 horas  
-**Próximo tier:** Tier 3 (Programação Avançada)
+Agora você consegue:
+- Montar uma simulação com ROS 2 e Gazebo
+- Acompanhar a telemetria em tempo real
+- Saber o que a manutenção de um robô real envolve
+- Escolher o simulador certo para cada tarefa

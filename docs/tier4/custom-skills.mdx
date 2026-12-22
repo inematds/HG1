@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: 8. Custom Skills
-description: Criar habilidades customizadas
+description: Como uma skill é escrita no formato do Unitree RobotSkills (SKILL.md, ferramentas, calibração e testes)
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,413 +9,101 @@ import TabItem from '@theme/TabItem';
 
 # ⚙️ Custom Skills
 
+:::info Revisado em dezembro de 2026
+Retiramos o "MindOn SDK", a classe `Skill`, o `mindon-cli` e a "Marketplace" de skills: nada disso existe (`mindon-cli` não está no npm e `mindon_sdk` não está no PyPI). O formato abaixo foi conferido no [skill-conventions.md](https://github.com/unitreerobotics/unitree_robotskills/blob/main/docs/skill-conventions.md) e na skill [g1d-draw](https://github.com/unitreerobotics/unitree_robotskills/tree/main/skills/g1d-draw) do Unitree RobotSkills (acesso em 22/12/2026).
+:::
+
 :::tip Objetivo
-Criar, testar e publicar suas próprias habilidades (skills) personalizadas para estender as capacidades do MindOn.
+Saber como é organizada uma skill no formato oficial da Unitree, para ler as que existem e escrever uma nova.
 :::
 
 ---
 
-## 🎯 MindOn SDK Overview
+## 📁 A pasta de uma skill
 
-O **MindOn SDK** permite criar skills customizadas usando Python para adicionar novas funcionalidades ao seu G1.
+Cada skill é uma pasta em `skills/`, com o nome `<robô>-<tarefa>`. A skill `g1d-draw`, por exemplo, tem:
 
-### Anatomia de uma Skill
-
-```python
-# my_custom_skill.py
-from mindon_sdk import Skill, SkillParameter
-
-class MyCustomSkill(Skill):
-    # Metadados da skill
-    name = "my_custom_skill"
-    description = "Descrição da minha skill customizada"
-    version = "1.0.0"
-    author = "Seu Nome"
-    category = "utility"  # ou navigation, manipulation, etc
-
-    # Parâmetros que a skill aceita
-    parameters = [
-        SkillParameter("target", type="string", required=True),
-        SkillParameter("speed", type="float", default=0.5)
-    ]
-
-    def execute(self, target, speed=0.5):
-        """Lógica principal da skill"""
-        self.log(f"Executando skill para: {target}")
-
-        # Sua implementação aqui
-        result = self.do_something(target, speed)
-
-        return {"success": True, "result": result}
-
-    def do_something(self, target, speed):
-        # Implementação específica
-        pass
-```
-
----
-
-## 🚀 Criar Sua Primeira Skill
-
-### Exemplo: Skill de Inspeção
-
-```python
-from mindon_sdk import Skill, SkillParameter
-from mindon_sdk import Vision, Navigation, Voice
-
-class InspectionSkill(Skill):
-    """Navega até um local e tira fotos de múltiplos ângulos"""
-
-    name = "inspect_location"
-    description = "Navega e captura fotos 360° de um local"
-    version = "1.0.0"
-    category = "utility"
-
-    parameters = [
-        SkillParameter("location", type="string", required=True),
-        SkillParameter("num_angles", type="int", default=4),
-        SkillParameter("save_to", type="string", default="/photos")
-    ]
-
-    def __init__(self):
-        self.vision = Vision()
-        self.nav = Navigation()
-        self.voice = Voice()
-
-    def execute(self, location, num_angles=4, save_to="/photos"):
-        # 1. Navegar para local
-        self.voice.speak(f"Navegando para {location}")
-        if not self.nav.go_to(location):
-            return {"success": False, "error": "Navegação falhou"}
-
-        # 2. Tirar fotos em diferentes ângulos
-        photos = []
-        angle_step = 360 / num_angles
-
-        for i in range(num_angles):
-            # Rotacionar
-            self.nav.rotate(angle_step)
-
-            # Capturar foto
-            photo = self.vision.take_photo()
-            photo_path = f"{save_to}/inspection_{location}_{i}.jpg"
-            self.vision.save_photo(photo, photo_path)
-            photos.append(photo_path)
-
-            self.log(f"Foto {i+1}/{num_angles} capturada")
-
-        # 3. Retornar à base
-        self.nav.go_to("home")
-        self.voice.speak(f"Inspeção de {location} completa. {num_angles} fotos capturadas.")
-
-        return {
-            "success": True,
-            "photos": photos,
-            "location": location
-        }
-```
-
----
-
-## 📝 Manifest da Skill
-
-Toda skill precisa de um arquivo `manifest.json`:
-
-```json
-{
-  "name": "inspect_location",
-  "version": "1.0.0",
-  "author": "Seu Nome",
-  "author_email": "seu@email.com",
-  "description": "Navega e captura fotos 360° de um local",
-  "category": "utility",
-  "tags": ["navigation", "vision", "inspection"],
-  "license": "MIT",
-  "min_mindon_version": "1.2.0",
-  "dependencies": [],
-  "parameters": [
-    {
-      "name": "location",
-      "type": "string",
-      "required": true,
-      "description": "Nome do local para inspecionar"
-    },
-    {
-      "name": "num_angles",
-      "type": "int",
-      "default": 4,
-      "description": "Número de ângulos para fotografar"
-    }
-  ],
-  "permissions": [
-    "navigation",
-    "vision",
-    "voice"
-  ]
-}
-```
-
----
-
-## 🧪 Testar Custom Skill
-
-### Teste Local
-
-```python
-# test_inspection_skill.py
-from inspection_skill import InspectionSkill
-
-# Criar instância da skill
-skill = InspectionSkill()
-
-# Testar com parâmetros
-result = skill.execute(
-    location="kitchen",
-    num_angles=8,
-    save_to="/tmp/test_photos"
-)
-
-# Verificar resultado
-assert result["success"] == True
-assert len(result["photos"]) == 8
-print("✅ Teste passou!")
-```
-
-### Teste no G1
-
-```bash
-# Instalar skill localmente no G1
-mindon-cli skill install ./my_inspection_skill --dev
-
-# Testar via comando de voz
-"Hey MindOn, execute inspect location kitchen"
-
-# Ver logs em tempo real
-mindon-cli skill logs inspect_location --follow
-```
-
----
-
-## 📦 Publicar na Marketplace
-
-### Preparar para Publicação
-
-<Tabs>
-<TabItem value="structure" label="Estrutura">
-
-```
-my_inspection_skill/
-├── skill.py              # Código principal
-├── manifest.json         # Metadados
-├── README.md            # Documentação
-├── requirements.txt     # Dependências Python
-├── tests/
-│   └── test_skill.py    # Testes unitários
+```text
+skills/g1d-draw/
+├── SKILL.md / SKILL.zh.md     # instruções para o agente (inglês e chinês)
+├── README.md / README.zh.md   # instalação, calibração e uso, para pessoas
+├── safety.md / safety.zh.md   # limites de segurança desta skill
+├── requirements.txt
+├── config/                    # parâmetros do robô, câmeras e cena
+├── scripts/  src/             # as ferramentas (código)
 ├── examples/
-│   └── example_usage.py # Exemplos de uso
-└── LICENSE              # Licença (MIT, Apache, etc)
+└── assets/
 ```
 
-</TabItem>
+O [skill-conventions.md](https://github.com/unitreerobotics/unitree_robotskills/blob/main/docs/skill-conventions.md) descreve as partes:
 
-<TabItem value="readme" label="README">
+| Parte | Para que serve |
+|---|---|
+| Instruções | `SKILL.md`: como fazer a tarefa, o que conferir em cada passo, quando parar |
+| Ferramentas | scripts, linha de comando, serviço local ou ferramentas MCP, sempre com limites |
+| Configuração e calibração | parâmetros do robô, das câmeras e da cena |
+| Documentação | README para pessoas: instalação, calibração, uso e limitações |
+| Testes | checagens que rodam sem robô e sem rede |
+
+As skills não dependem umas das outras.
+
+---
+
+## 📝 As três regras obrigatórias
+
+Segundo o mesmo documento, toda skill precisa:
+
+1. ter um `SKILL.md` na pasta;
+2. começar o `SKILL.md` com um cabeçalho YAML com:
+   - `name`: só letras minúsculas, números e hífen, igual ao nome da pasta;
+   - `description`: o que a skill faz e quando usar, com no máximo 1024 caracteres;
+   - campos opcionais permitidos: só `license`, `compatibility`, `metadata` e `allowed-tools`;
+3. ter scripts de shell com sintaxe válida.
+
+Início real do `SKILL.md` da `g1d-draw`:
 
 ```markdown
-# Inspection Location Skill
-
-Navega até um local específico e captura fotos de múltiplos ângulos.
-
-## Instalação
-
-\`\`\`bash
-mindon-cli skill install inspect_location
-\`\`\`
-
-## Uso
-
-### Via Voz
-\`\`\`
-"Hey MindOn, inspect kitchen"
-"Hey MindOn, inspect living room with 8 angles"
-\`\`\`
-
-### Via Código
-\`\`\`python
-from mindon_sdk import SkillExecutor
-
-executor = SkillExecutor()
-result = executor.run("inspect_location", {
-    "location": "bedroom",
-    "num_angles": 6
-})
-\`\`\`
-
-## Parâmetros
-
-- `location` (string, obrigatório): Nome do local
-- `num_angles` (int, opcional): Número de ângulos (default: 4)
-- `save_to` (string, opcional): Diretório para salvar fotos
-
-## Licença
-
-MIT
-```
-
-</TabItem>
-</Tabs>
-
-### Upload para Marketplace
-
-```bash
-# 1. Login na conta MindOn
-mindon-cli login
-
-# 2. Validar skill
-mindon-cli skill validate ./my_inspection_skill
-
-# 3. Publicar
-mindon-cli skill publish ./my_inspection_skill \
-  --category utility \
-  --price free  # ou valor em USD
-
-# 4. Aguardar aprovação (1-3 dias)
+---
+name: g1d-draw
+description: Plan reference-image paintings for Unitree G1-D, measure paper and paints, record calibration, compile complete painting jobs and launch scripts, and execute them. ...
+metadata:
+  version: "2.0.0"
+  language: en
+---
 ```
 
 ---
 
-## 🔧 Skills Avançadas
+## 🧭 Convenções que valem a pena copiar
 
-### Skill com Machine Learning
+- **Unidades:** posições em metros, ângulos em radianos, e o sistema de coordenadas escrito na documentação.
+- **Calibração:** a que vem com a skill é só ponto de partida; refaça em cada robô e lugar.
+- **Segredos:** chaves de modelo e senhas do robô vêm do ambiente local e nunca entram no Git.
+- **Registro:** guarde imagens, decisões e resultados de cada execução para revisar depois.
+- **Segurança:** cada skill tem um `safety.md` com os limites dela.
 
-```python
-from mindon_sdk import Skill, MLModel
-
-class ObjectClassifierSkill(Skill):
-    name = "classify_object"
-    description = "Classifica objetos usando ML customizado"
-
-    def __init__(self):
-        # Carregar modelo treinado
-        self.model = MLModel.load("my_model.pth")
-        self.vision = Vision()
-
-    def execute(self, confidence_threshold=0.8):
-        # Capturar imagem
-        image = self.vision.get_rgb_frame()
-
-        # Inferência
-        predictions = self.model.predict(image)
-
-        # Filtrar por confiança
-        results = [
-            p for p in predictions
-            if p.confidence >= confidence_threshold
-        ]
-
-        return {"objects": results}
-```
-
-### Skill com External API
-
-```python
-import requests
-from mindon_sdk import Skill
-
-class WeatherSkill(Skill):
-    name = "get_weather"
-    description = "Busca previsão do tempo via API"
-
-    def execute(self, city="São Paulo"):
-        # Chamar API externa
-        api_key = self.get_config("openweather_api_key")
-        url = f"https://api.openweathermap.org/data/2.5/weather"
-
-        response = requests.get(url, params={
-            "q": city,
-            "appid": api_key,
-            "units": "metric",
-            "lang": "pt_br"
-        })
-
-        if response.status_code == 200:
-            data = response.json()
-            temp = data["main"]["temp"]
-            desc = data["weather"][0]["description"]
-
-            self.voice.speak(
-                f"Em {city}, está fazendo {temp}°C, {desc}"
-            )
-
-            return {"success": True, "temperature": temp}
-        else:
-            return {"success": False, "error": "API falhou"}
-```
+Uma ideia boa da `g1d-draw`: a execução usa **código local e determinístico**, sem chamar o modelo entre um traço e outro. O modelo planeja; o código executa.
 
 ---
 
-## 📊 Monetização
+## ✍️ Esqueleto para começar
 
-### Pricing Models
+**Pseudocódigo para entender a ideia**, seguindo as regras acima. Esta skill não existe: não é oficial nem foi testada em robô:
 
-```python
-# No manifest.json
-{
-  "pricing": {
-    "model": "one_time",  # ou "subscription" ou "usage_based"
-    "price": 4.99,        # USD
-    "currency": "USD",
-    "trial_days": 7       # Período de teste grátis
-  }
-}
-```
-
-### Analytics de Uso
-
-```bash
-# Ver estatísticas da sua skill publicada
-mindon-cli skill stats inspect_location
-
-# Saída:
-# Total installs: 1,247
-# Active users: 892
-# Avg rating: 4.7/5.0
-# Revenue (last 30d): $312.45
-```
-
+```markdown
+---
+name: g1d-acenar-visitante
+description: Faz o G1-D acenar quando um visitante para na frente da câmera. Use para recepção em demonstrações. Não use perto de crianças sem supervisão.
 ---
 
-## ✅ Checklist de Desenvolvimento
+# Acenar para visitante
 
-- [ ] Skill implementada e testada localmente
-- [ ] Manifest.json completo
-- [ ] README com documentação clara
-- [ ] Testes unitários criados
-- [ ] Exemplos de uso incluídos
-- [ ] Validação passou (mindon-cli skill validate)
-- [ ] Publicada na marketplace
-- [ ] Testada por usuários beta
-
----
-
-## 🐛 Debugging
-
-```python
-# Habilitar logs detalhados na skill
-class MySkill(Skill):
-    debug = True  # Logs verbosos
-
-    def execute(self, param):
-        self.log("Iniciando execução", level="INFO")
-        self.log(f"Parâmetro recebido: {param}", level="DEBUG")
-
-        try:
-            result = self.do_work(param)
-        except Exception as e:
-            self.log(f"Erro: {e}", level="ERROR")
-            return {"success": False, "error": str(e)}
-
-        return {"success": True, "result": result}
+1. Tire uma foto com a câmera da cabeça.
+2. Se houver uma pessoa parada a menos de 2 metros, acene uma vez.
+3. Pare se a pessoa sair do quadro ou se o operador pedir.
 ```
+
+As ferramentas que essa skill chamaria (foto, aceno) teriam de ser escritas com o SDK do robô e testadas antes.
 
 ---
 
@@ -424,9 +112,9 @@ class MySkill(Skill):
 :::tip Próximo Módulo
 **[🔒 Privacy e Segurança →](./privacy-seguranca)**
 
-Aprenda sobre proteção de dados e segurança no MindOn!
+Cuidados com câmeras, microfones e modelos em nuvem.
 :::
 
 ---
 
-**⏱️ Tempo:** 90-120 min | **💻 Requisito:** Python 3.8+ | **🧠 Nível:** Avançado
+**⏱️ Tempo:** 30 min | **📊 Nível:** Avançado

@@ -1,92 +1,74 @@
 ---
 sidebar_position: 3
 title: 3. App Móvel
-description: Controle via Unitree Go App
+description: O app oficial Unitree Explore com o G1
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# 📱 App Móvel Unitree Go
+# 📱 App Móvel Unitree Explore
+
+:::info Revisado em dezembro de 2026
+A versão anterior dava o nome errado do app ("Unitree Go"), uma rede Wi-Fi, telas, câmera ao vivo e navegação por pontos que não aparecem na documentação oficial do G1. Nome, funções e passos foram conferidos na página oficial [unitree.com/app/g1](https://www.unitree.com/app/g1) e no **G1 User Manual (V1.6)**, em 22/12/2026.
+:::
 
 :::tip Objetivo
-Operar o G1 via smartphone: interface gráfica, câmera live, controle de voz e navegação por waypoints.
+Saber o que o app oficial faz, como vincular o G1 e o controle, e onde achar os manuais.
 :::
 
 ---
 
-## 📲 Instalação e Conexão
+## 📲 Qual é o app
 
-### Download
+O app do G1 se chama **Unitree Explore**. Há versão para iOS e Android, com edição para a China continental e edição internacional. O download fica em [unitree.com/app/g1](https://www.unitree.com/app/g1).
 
-- **iOS**: App Store - "Unitree Go"
-- **Android**: Google Play - "Unitree Go"
-- **Versão mínima**: iOS 13+ / Android 8+
+### O que a Unitree diz que o app faz
 
-### Primeira Conexão
+Segundo a página oficial (acesso em 22/12/2026):
 
-```
-1. G1 ligado (LED azul/verde)
-2. Smartphone conecta WiFi:
-   SSID: Unitree-G1-XXXX
-   Password: (fornecida com robô)
-3. Abrir app Unitree Go
-4. Auto-detect do G1
-5. ✅ Conectado!
-```
+- **Dados em tempo real:** estado do robô, temperatura, alarmes e outros dados, para testar e achar falhas.
+- **Calibração auxiliar:** recalibrar juntas e IMU (sensor de orientação) para corrigir erro acumulado ou depois de trocar peças.
+- **Ajuste fino das juntas:** compensar desgaste depois de muito uso.
+- **Vídeos e documentos:** tutoriais de ligar e desligar, adicionar o G1 e configurar a rede, calibração (23 e 29 graus de liberdade), conexão do controle, posturas e movimento, modo de depuração e como embalar. Também traz os manuais.
+
+:::caution Calibração não é rotina
+O manual diz que o G1 vem calibrado de fábrica e que **não se deve recalibrar as juntas no uso normal**. Veja o módulo [Manutenção Básica](./manutencao-basica).
+:::
 
 ---
 
-## 🎮 Interface Principal
+## 🔗 Vincular o G1 ao app
 
-### Dashboard
+Passos do manual do usuário:
 
-```
-┌─────────────────────────────────┐
-│ 🔋 85%  📡 WiFi  🌡️ 42°C        │ ← Status bar
-├─────────────────────────────────┤
-│                                 │
-│     [LIVE CAMERA FEED]          │ ← Câmera frontal
-│                                 │
-├─────────────────────────────────┤
-│  [Stop]  [Sit]  [Stand]  [📷]  │ ← Quick actions
-├─────────────────────────────────┤
-│   Virtual Joystick              │
-│        ( ↑ )                    │
-│      ← (●) →                    │
-│        ( ↓ )                    │
-└─────────────────────────────────┘
-```
+1. Instale o app pelo QR code do manual ou pela página oficial. Cadastre-se e entre.
+2. Ligue o Bluetooth do celular e fique perto do robô (dê permissão de Bluetooth ao app).
+3. Toque em **Add Robot** e escolha o G1.
+4. Escolha a forma de conexão:
+   - **Modo AP:** o celular se conecta ao ponto de acesso (hotspot) do próprio robô. Desligue os dados móveis (4G/5G) do celular. Você define nome e senha do hotspot.
+   - **Modo Wi-Fi:** o robô entra na rede de um roteador. Você informa o nome e a senha da rede.
+5. Para desvincular: **Settings → Robot Settings**.
 
-### Tabs
-
-1. **Control**: Joystick virtual
-2. **Camera**: Multi-view (3 câmeras)
-3. **Map**: Waypoint navigation
-4. **Status**: Telemetria detalhada
-5. **Settings**: Configurações
+:::tip Se não conectar
+O manual pede: confira o hotspot (o nome não pode ter símbolos nem espaços), fique perto do robô e reinicie o robô e o app.
+:::
 
 ---
 
-## 📹 Câmera Live
+## 🎮 Telas que o manual mostra
 
-- Stream 1080p @ 15fps
-- Latência: 150-300ms
-- Zoom digital 2x
-- Snapshot button (salva foto)
-- Record button (grava vídeo local)
+- **Data:** itens *Robot Dog*, *Remote Control*, *Battery* e *Automatic Machine Inspection* (inspeção automática). Ali dá para ver informações dos motores.
+- **Remote Control Settings:** onde se digita o código para vincular o controle remoto.
+- **Calibração:** *Settings → Data → Robot → Calibration* (use só quando o suporte orientar).
+
+O app também é a porta de entrada da loja de aplicativos da Unitree para o G1, lançada em versão beta em dezembro de 2025, segundo a imprensa ([eWeek](https://www.eweek.com/news/unitree-launches-robot-app-store/)). Os nomes de menus podem mudar entre versões do app.
 
 ---
 
-## 🗺️ Waypoint Navigation
+## 🔄 Atualização de firmware
 
-```python
-# Modo Map:
-1. Tap no mapa → Define waypoint
-2. "Go" → G1 navega automaticamente
-3. Evita obstáculos (LIDAR)
-4. Chega no ponto
-```
+O manual lista atualização pela internet (OTA) e pede o firmware na versão mais recente antes de usar o robô. Os passos não estão no manual: siga os vídeos do app e as orientações da Unitree.
 
 ---
 
@@ -98,4 +80,4 @@ Operar o G1 via smartphone: interface gráfica, câmera live, controle de voz e 
 
 ---
 
-**⏱️ Tempo:** 30 min | **📱 Hands-on:** Smartphone necessário
+**⏱️ Tempo:** 30 min | **📱 Prática:** smartphone com o app Unitree Explore

@@ -9,12 +9,16 @@ import TabItem from '@theme/TabItem';
 
 # 🧠 IA e Aprendizado
 
+:::info Revisado em dezembro de 2026
+Código conferido em 22/12/2026 contra a documentação do Gymnasium (gymnasium.farama.org) e do Stable-Baselines3; a parte de PyTorch foi revista por análise de sintaxe. O ambiente PyBullet antigo não funcionaria como escrito (o controle por torque do PyBullet exige desligar antes os motores padrão das juntas, e as "17 juntas" não batiam com o modelo carregado); foi trocado pelo ambiente oficial `Humanoid-v5` do Gymnasium e por um ambiente customizado mínimo (sintaxe conferida; não executado nesta revisão). O exemplo de LLM usava modelos já desativados e chave de API no código; virou pseudocódigo neutro de provedor. Saíram os "casos de produção" de Optimus e Figure, sem fonte.
+:::
+
 :::tip Objetivo do Módulo
 Dominar técnicas de IA para robótica humanoide: Reinforcement Learning (RL) para controle robusto, Large Language Models (LLMs) para reasoning e planejamento de alto nível, e Imitation Learning para aprender de demonstrações humanas. Essas são as fronteiras da pesquisa em humanoides.
 :::
 
 **Duração estimada:** 55 minutos
-**Pré-requisitos:** Módulos 1-7 (Python, ROS2, Manipulação)
+**Pré-requisitos:** Módulos 1-7 (Python, ROS 2, Manipulação)
 
 ---
 
@@ -44,9 +48,9 @@ Agente (Robô) interage com Ambiente:
     Objetivo: Maximizar Σ r_t
 ```
 
-**Equação de Bellman:**
+**Equação de Bellman (ótima, para Q):**
 ```
-Q(s, a) = r + γ * max_a' Q(s', a')
+Q*(s, a) = E[ r + γ * max_a' Q*(s', a') ]
 
 Onde:
 - Q(s, a): Valor de tomar ação 'a' no estado 's'
@@ -62,284 +66,145 @@ Onde:
 ### Setup
 
 ```bash
-# Instalar bibliotecas de RL
-pip install stable-baselines3[extra]
-pip install gymnasium
-pip install pybullet  # Simulador de física
+# O Ubuntu 24.04 bloqueia pip no Python do sistema (PEP 668): use um venv
+python3 -m venv ~/venv-rl
+source ~/venv-rl/bin/activate
+
+# Stable-Baselines3 + Gymnasium com os ambientes MuJoCo
+pip install "stable-baselines3[extra]" "gymnasium[mujoco]"
 ```
 
-### Ambiente Customizado: Humanoid Walk
+### Ambiente Customizado: a API do Gymnasium
+
+Todo ambiente segue o mesmo contrato ([Create a Custom Environment](https://gymnasium.farama.org/introduction/create_custom_env/)): `reset()` devolve `(observação, info)` e `step()` devolve `(observação, recompensa, terminated, truncated, info)`. Exemplo mínimo que roda: um "pé" que precisa chegar a um alvo numa linha.
 
 ```python
 import gymnasium as gym
-from gymnasium import spaces
 import numpy as np
-import pybullet as p
-import pybullet_data
+from gymnasium import spaces
 
-class HumanoidWalkEnv(gym.Env):
+
+class ReachTargetEnv(gym.Env):
     """
-    Ambiente de treinamento: humanoide aprendendo a andar.
-
-    Observações: 44 dimensões (posições e velocidades de juntas)
-    Ações: 17 dimensões (torques para cada junta)
-    Recompensa: Distância percorrida - custo de energia
+    Exemplo didático: um ponto em 1D precisa chegar ao alvo.
+    Observação: [posição, velocidade, alvo]. Ação: força em [-1, 1].
     """
 
-    def __init__(self, render=False):
+    def __init__(self):
         super().__init__()
+        self.observation_space = spaces.Box(-np.inf, np.inf, shape=(3,), dtype=np.float32)
+        self.action_space = spaces.Box(-1.0, 1.0, shape=(1,), dtype=np.float32)
+        self.dt = 0.05
+        self.max_steps = 200
 
-        # Conectar ao PyBullet
-        if render:
-            p.connect(p.GUI)
-        else:
-            p.connect(p.DIRECT)
-
-        p.setAdditionalSearchPath(pybullet_data.getDataPath())
-        p.setGravity(0, 0, -9.81)
-
-        # Definir espaços de observação e ação
-        # 44 observações: 17 juntas × (posição + velocidade) + orientação (4)
-        self.observation_space = spaces.Box(
-            low=-np.inf,
-            high=np.inf,
-            shape=(44,),
-            dtype=np.float32
-        )
-
-        # 17 ações: torques para cada junta (-1 a 1, normalizado)
-        self.action_space = spaces.Box(
-            low=-1.0,
-            high=1.0,
-            shape=(17,),
-            dtype=np.float32
-        )
-
-        # Estado
-        self.robot_id = None
-        self.initial_position = [0, 0, 1.0]  # 1 metro de altura
+    def _obs(self):
+        return np.array([self.pos, self.vel, self.target], dtype=np.float32)
 
     def reset(self, seed=None, options=None):
-        """Resetar ambiente para novo episódio."""
-        super().reset(seed=seed)
-
-        p.resetSimulation()
-        p.setGravity(0, 0, -9.81)
-
-        # Carregar chão e robô
-        p.loadURDF("plane.urdf")
-        self.robot_id = p.loadURDF(
-            "humanoid/humanoid.urdf",
-            self.initial_position,
-            useFixedBase=False
-        )
-
-        # Estado inicial
-        observation = self._get_observation()
-        info = {}
-
-        return observation, info
+        super().reset(seed=seed)  # inicializa self.np_random
+        self.pos = 0.0
+        self.vel = 0.0
+        self.target = float(self.np_random.uniform(-1.0, 1.0))
+        self.steps = 0
+        return self._obs(), {}
 
     def step(self, action):
-        """
-        Executar ação e retornar próximo estado.
+        force = float(np.clip(action[0], -1.0, 1.0))
+        self.vel += force * self.dt
+        self.pos += self.vel * self.dt
+        self.steps += 1
 
-        Args:
-            action: array de torques (17 dimensões)
+        distance = abs(self.target - self.pos)
+        reward = -distance - 0.01 * force ** 2   # perto do alvo e pouca energia
+        terminated = distance < 0.02 and abs(self.vel) < 0.05
+        truncated = self.steps >= self.max_steps
+        return self._obs(), reward, terminated, truncated, {}
 
-        Returns:
-            observation, reward, terminated, truncated, info
-        """
-        # ====================================
-        # APLICAR AÇÕES (Torques nas juntas)
-        # ====================================
-        max_torque = 100.0  # Newtons-metro
 
-        for joint_idx in range(17):
-            p.setJointMotorControl2(
-                self.robot_id,
-                joint_idx,
-                p.TORQUE_CONTROL,
-                force=action[joint_idx] * max_torque
-            )
-
-        # Simular física
-        p.stepSimulation()
-
-        # ====================================
-        # OBTER NOVO ESTADO
-        # ====================================
-        observation = self._get_observation()
-
-        # ====================================
-        # CALCULAR RECOMPENSA
-        # ====================================
-        reward = self._compute_reward(action)
-
-        # ====================================
-        # VERIFICAR TÉRMINO
-        # ====================================
-        terminated = self._is_terminated()
-        truncated = False  # Episódio muito longo
-
-        info = {}
-
-        return observation, reward, terminated, truncated, info
-
-    def _get_observation(self):
-        """
-        Construir vetor de observação (44 dimensões).
-        """
-        obs = []
-
-        # Posição e orientação do torso
-        pos, orn = p.getBasePositionAndOrientation(self.robot_id)
-        obs.extend(orn)  # Quaternion (4 valores)
-
-        # Posição e velocidade de cada junta
-        for joint_idx in range(17):
-            joint_state = p.getJointState(self.robot_id, joint_idx)
-            obs.append(joint_state[0])  # Posição angular
-            obs.append(joint_state[1])  # Velocidade angular
-
-        return np.array(obs, dtype=np.float32)
-
-    def _compute_reward(self, action):
-        """
-        Função de recompensa para incentivar caminhada.
-
-        Componentes:
-        1. Velocidade para frente (+)
-        2. Permanecer em pé (+)
-        3. Custo de energia (-) (torques altos)
-        4. Penalidade por queda (-)
-        """
-        pos, orn = p.getBasePositionAndOrientation(self.robot_id)
-        vel, ang_vel = p.getBaseVelocity(self.robot_id)
-
-        # Recompensa por velocidade para frente
-        forward_reward = vel[0] * 5.0  # x é forward
-
-        # Recompensa por permanecer em pé (altura > 0.8m)
-        height_reward = max(0, pos[2] - 0.8) * 2.0
-
-        # Penalidade por energia (torques altos)
-        energy_cost = -0.01 * np.sum(np.square(action))
-
-        # Penalidade por queda
-        if pos[2] < 0.5:  # Caiu
-            fall_penalty = -10.0
-        else:
-            fall_penalty = 0.0
-
-        # Recompensa total
-        reward = forward_reward + height_reward + energy_cost + fall_penalty
-
-        return reward
-
-    def _is_terminated(self):
-        """Episódio termina se robô cair."""
-        pos, _ = p.getBasePositionAndOrientation(self.robot_id)
-        return pos[2] < 0.5  # Altura < 50cm = caiu
-
-    def close(self):
-        p.disconnect()
+if __name__ == '__main__':
+    from stable_baselines3.common.env_checker import check_env
+    check_env(ReachTargetEnv())  # avisa se o ambiente quebrar o contrato
+    print('Ambiente OK')
 ```
+
+Um humanoide de verdade precisa de um simulador de física. Em vez de escrever esse ambiente do zero, use um pronto: o Gymnasium traz o **`Humanoid-v5`** (MuJoCo), com ação de 17 dimensões e observação de 348 ([documentação](https://gymnasium.farama.org/environments/mujoco/humanoid/), acesso em 22/12/2026).
 
 ### Treinar Política com PPO
 
 ```python
 from stable_baselines3 import PPO
-from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
 from stable_baselines3.common.callbacks import CheckpointCallback
+from stable_baselines3.common.env_util import make_vec_env
+from stable_baselines3.common.vec_env import SubprocVecEnv
+
 
 def train_humanoid_walk():
     """
-    Treinar humanoide para andar usando PPO.
+    Treinar o Humanoid-v5 com PPO (Proximal Policy Optimization).
 
-    PPO (Proximal Policy Optimization):
-    - State-of-the-art para robótica
-    - Estável (não diverge facilmente)
-    - Sample-efficient (aprende rápido)
+    PPO é popular em robótica porque costuma ser estável e funciona
+    bem com muitos ambientes em paralelo. Não é o mais eficiente em
+    amostras: algoritmos off-policy como SAC usam menos interações.
     """
+    # 8 cópias do ambiente em processos separados
+    env = make_vec_env('Humanoid-v5', n_envs=8, vec_env_cls=SubprocVecEnv)
 
-    # ====================================
-    # CRIAR AMBIENTES PARALELOS
-    # ====================================
-    # 16 robôs treinando simultaneamente (acelera 16x)
-    def make_env():
-        def _init():
-            return HumanoidWalkEnv(render=False)
-        return _init
-
-    num_envs = 16
-    env = SubprocVecEnv([make_env() for _ in range(num_envs)])
-
-    # ====================================
-    # CONFIGURAR ALGORITMO PPO
-    # ====================================
     model = PPO(
-        policy="MlpPolicy",  # Multi-Layer Perceptron (rede neural)
+        policy='MlpPolicy',  # Multi-Layer Perceptron
         env=env,
         learning_rate=3e-4,
-        n_steps=2048,        # Passos por update
+        n_steps=2048,        # passos por ambiente antes de cada update
         batch_size=64,
         n_epochs=10,
-        gamma=0.99,          # Fator de desconto
+        gamma=0.99,          # fator de desconto
         gae_lambda=0.95,     # Generalized Advantage Estimation
         clip_range=0.2,
-        ent_coef=0.01,       # Entropia (exploração)
         verbose=1,
-        tensorboard_log="./logs/humanoid_walk/"
+        tensorboard_log='./logs/humanoid_walk/'
     )
 
-    # ====================================
-    # CALLBACKS
-    # ====================================
-    # Salvar checkpoint a cada 100k steps
+    # Salvar checkpoint (save_freq conta chamadas de step do VecEnv)
     checkpoint_callback = CheckpointCallback(
-        save_freq=100000,
-        save_path="./models/humanoid_walk/",
-        name_prefix="ppo_humanoid"
+        save_freq=50_000,
+        save_path='./models/humanoid_walk/',
+        name_prefix='ppo_humanoid'
     )
 
-    # ====================================
-    # TREINAR
-    # ====================================
-    total_timesteps = 10_000_000  # 10 milhões de passos
-
-    print(f"Iniciando treinamento por {total_timesteps:,} timesteps...")
-    print("Isso pode levar várias horas dependendo do hardware.")
+    total_timesteps = 10_000_000  # ordem de grandeza; ajuste ao seu hardware
+    print(f'Treinando por {total_timesteps:,} timesteps (pode levar horas)...')
 
     model.learn(
         total_timesteps=total_timesteps,
         callback=checkpoint_callback,
         progress_bar=True
     )
+    model.save('humanoid_walk_final')
+    print('✅ Treinamento completo!')
 
-    # Salvar modelo final
-    model.save("humanoid_walk_final")
 
-    print("✅ Treinamento completo!")
+def test_policy():
+    import gymnasium as gym
 
-    # ====================================
-    # TESTAR POLÍTICA TREINADA
-    # ====================================
-    env_test = HumanoidWalkEnv(render=True)
-    obs, _ = env_test.reset()
+    model = PPO.load('humanoid_walk_final')
+    env = gym.make('Humanoid-v5', render_mode='human')
+    obs, _ = env.reset()
 
     for _ in range(1000):
         action, _ = model.predict(obs, deterministic=True)
-        obs, reward, terminated, truncated, _ = env_test.step(action)
-
+        obs, reward, terminated, truncated, _ = env.step(action)
         if terminated or truncated:
-            obs, _ = env_test.reset()
+            obs, _ = env.reset()
 
-    env_test.close()
+    env.close()
 
-if __name__ == "__main__":
+
+# SubprocVecEnv exige este guarda (cria processos novos)
+if __name__ == '__main__':
     train_humanoid_walk()
+    test_policy()
 ```
+
+Os hiperparâmetros acima são os padrões do PPO no SB3 e servem como ponto de partida, não como receita para o Humanoid. Valores ajustados por ambiente estão no [RL Baselines3 Zoo](https://github.com/DLR-RM/rl-baselines3-zoo).
 
 ### Monitorar Treinamento com TensorBoard
 
@@ -351,7 +216,7 @@ tensorboard --logdir=./logs/humanoid_walk/
 
 # Métricas importantes:
 # - rollout/ep_rew_mean: Recompensa média (deve aumentar)
-# - train/policy_loss: Loss da política (deve estabilizar)
+# - train/policy_gradient_loss: loss da política
 # - train/value_loss: Loss do critic
 ```
 
@@ -359,188 +224,71 @@ tensorboard --logdir=./logs/humanoid_walk/
 
 ## 🤖 LLMs para Robótica
 
-### Integração LLM + Robô (VLMs)
+### Integração LLM + Robô
+
+A ideia: o LLM **não** controla motores. Ele recebe a instrução em linguagem natural e uma lista fechada de ações que o robô sabe fazer, e devolve um plano. O seu código **valida** o plano antes de executar.
+
+O exemplo é **pseudocódigo neutro de provedor**: `call_llm()` representa a chamada à API do LLM que você usa (nuvem ou local). Nomes de modelo mudam rápido; consulte a documentação do provedor. Nunca escreva a chave de API no código: leia de uma variável de ambiente.
 
 ```python
-import openai
-from openai import OpenAI
-import base64
+# Pseudocódigo para entender a ideia
+import json
 
-class LLMRobotPlanner(Node):
-    """
-    Usar LLM (GPT-4, Claude) para planejamento de alto nível.
+ALLOWED_ACTIONS = {
+    'navigate_to': {'location'},
+    'pick_object': {'object_id'},
+    'place_object': {'location'},
+}
+KNOWN_LOCATIONS = {'table', 'trash_bin', 'shelf', 'charging_station'}
 
-    Exemplo:
-    - Humano: "Organize a mesa"
-    - LLM: Decompõe em subtarefas
-        1. Detectar objetos na mesa
-        2. Classificar (lixo vs útil)
-        3. Pegar lixo e jogar fora
-        4. Organizar itens restantes
-    """
-
-    def __init__(self):
-        super().__init__('llm_planner')
-
-        # Cliente OpenAI
-        self.client = OpenAI(api_key="sk-...")
-
-        # Controladores de baixo nível
-        self.navigator = NavigationClient()
-        self.arm = ArmController()
-        self.vision = YOLODetector()
-
-    def plan_task(self, instruction):
-        """
-        Enviar instrução para LLM e obter plano.
-
-        Args:
-            instruction: "Organize a mesa" (linguagem natural)
-
-        Returns:
-            Lista de ações primitivas
-        """
-
-        # ====================================
-        # PROMPT ENGINEERING
-        # ====================================
-        system_prompt = """
-Você é um robô humanoide com as seguintes capacidades:
-
-AÇÕES DISPONÍVEIS:
-- navigate_to(location): Navegar até local
-- pick_object(object_id): Pegar objeto
-- place_object(location): Colocar objeto
-- open_gripper(): Abrir mão
-- close_gripper(): Fechar mão
-
-LOCAIS CONHECIDOS:
-- "table", "trash_bin", "shelf", "charging_station"
-
-Dada uma instrução, decomponha em uma sequência de ações.
-Retorne JSON: [{"action": "navigate_to", "args": {"location": "table"}}, ...]
+SYSTEM_PROMPT = """
+Você planeja tarefas para um robô. Use SOMENTE estas ações:
+- navigate_to(location)
+- pick_object(object_id)
+- place_object(location)
+Locais conhecidos: table, trash_bin, shelf, charging_station.
+Responda só com JSON no formato:
+{"actions": [{"action": "navigate_to", "args": {"location": "table"}}]}
 """
 
-        user_message = f"""
-Instrução: {instruction}
 
-Contexto atual:
-- Posição do robô: na charging_station
-- Objetos detectados: copo (id=1), papel amassado (id=2), caneta (id=3)
-- Bateria: 85%
+def call_llm(system_prompt: str, user_message: str) -> str:
+    """Chamada ao LLM do seu provedor. Devolve o texto da resposta."""
+    raise NotImplementedError
 
-Retorne o plano em JSON.
-"""
 
-        # ====================================
-        # CHAMAR API
-        # ====================================
-        response = self.client.chat.completions.create(
-            model="gpt-4-turbo",
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_message}
-            ],
-            temperature=0.2,  # Baixo = mais determinístico
-            response_format={"type": "json_object"}
-        )
+def plan_task(instruction: str, detected_objects: list) -> list:
+    user_message = (
+        f'Instrução: {instruction}\n'
+        f'Objetos detectados: {detected_objects}\n'
+        'Retorne o plano em JSON.'
+    )
+    plan = json.loads(call_llm(SYSTEM_PROMPT, user_message))
+    return validate_plan(plan['actions'], detected_objects)
 
-        # Parse JSON
-        plan = json.loads(response.choices[0].message.content)
 
-        self.get_logger().info(f"Plano gerado pelo LLM:\n{json.dumps(plan, indent=2)}")
+def validate_plan(actions: list, detected_objects: list) -> list:
+    """Recusar qualquer coisa fora da lista: o LLM pode inventar ações."""
+    valid_ids = {obj['id'] for obj in detected_objects}
+    for step in actions:
+        name, args = step['action'], step.get('args', {})
+        if name not in ALLOWED_ACTIONS or set(args) != ALLOWED_ACTIONS[name]:
+            raise ValueError(f'Ação inválida: {step}')
+        if 'location' in args and args['location'] not in KNOWN_LOCATIONS:
+            raise ValueError(f'Local desconhecido: {args["location"]}')
+        if 'object_id' in args and args['object_id'] not in valid_ids:
+            raise ValueError(f'Objeto desconhecido: {args["object_id"]}')
+    return actions
 
-        return plan["actions"]
 
-    def execute_plan(self, actions):
-        """
-        Executar sequência de ações.
-        """
-        for action in actions:
-            action_name = action["action"]
-            args = action.get("args", {})
-
-            self.get_logger().info(f"Executando: {action_name}({args})")
-
-            if action_name == "navigate_to":
-                location = args["location"]
-                # Mapear location → coordenadas
-                coords = self.location_to_coords(location)
-                self.navigator.navigate_to_pose(*coords)
-
-            elif action_name == "pick_object":
-                object_id = args["object_id"]
-                # Usar visão para localizar objeto
-                object_pose = self.vision.get_object_pose(object_id)
-                # Pegar com braço
-                self.arm.pick(object_pose)
-
-            elif action_name == "place_object":
-                location = args["location"]
-                place_pose = self.location_to_coords(location)
-                self.arm.place(place_pose)
-
-            elif action_name == "open_gripper":
-                self.arm.open_gripper()
-
-            elif action_name == "close_gripper":
-                self.arm.close_gripper()
-
-            else:
-                self.get_logger().error(f"Ação desconhecida: {action_name}")
-
-        self.get_logger().info("✅ Plano executado completamente!")
-
-# Usar:
-planner = LLMRobotPlanner()
-
-instruction = "Organize a mesa: jogue o lixo fora e coloque os itens úteis na prateleira"
-plan = planner.plan_task(instruction)
-planner.execute_plan(plan)
+# Cada ação válida vira uma chamada ao que você já construiu:
+# navigate_to → BasicNavigator.goToPose (módulo 6)
+# pick_object → visão (módulo 5) + MoveIt (módulo 7)
 ```
 
 ### Vision-Language Models (VLMs)
 
-```python
-def plan_with_vision(self, instruction, camera_image):
-    """
-    Usar VLM (GPT-4 Vision) para planejar baseado em imagem.
-    """
-
-    # Converter imagem para base64
-    _, buffer = cv2.imencode('.jpg', camera_image)
-    img_base64 = base64.b64encode(buffer).decode('utf-8')
-
-    response = self.client.chat.completions.create(
-        model="gpt-4-vision-preview",
-        messages=[
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": instruction},
-                    {
-                        "type": "image_url",
-                        "image_url": {
-                            "url": f"data:image/jpeg;base64,{img_base64}"
-                        }
-                    }
-                ]
-            }
-        ],
-        max_tokens=500
-    )
-
-    return response.choices[0].message.content
-
-# Exemplo:
-instruction = "O que você vê na mesa? O que deveria fazer para organizá-la?"
-camera_img = get_current_camera_image()
-response = planner.plan_with_vision(instruction, camera_img)
-
-print(response)
-# "Vejo um copo, papel amassado e uma caneta. Devo jogar o papel no lixo
-#  e organizar o copo e a caneta na prateleira."
-```
+Um VLM recebe **imagem + texto**. O fluxo é o mesmo: codifique o quadro da câmera (por exemplo, `cv2.imencode('.jpg', frame)` e depois base64), envie junto com a pergunta e trate a resposta como **sugestão**, nunca como comando direto para o robô. O formato exato da mensagem com imagem muda de provedor para provedor; siga a documentação de quem você usar.
 
 ---
 
@@ -549,8 +297,9 @@ print(response)
 ### Aprender de Demonstrações Humanas
 
 ```python
-from torch import nn
+import numpy as np
 import torch
+from torch import nn
 
 class BehaviorCloning:
     """
@@ -561,7 +310,7 @@ class BehaviorCloning:
     Modelo: Neural network que mapeia obs → ação
     """
 
-    def __init__(self, obs_dim=44, action_dim=17):
+    def __init__(self, obs_dim=348, action_dim=17):  # dimensões do Humanoid-v5
         # Rede neural simples
         self.policy = nn.Sequential(
             nn.Linear(obs_dim, 256),
@@ -575,21 +324,23 @@ class BehaviorCloning:
         self.optimizer = torch.optim.Adam(self.policy.parameters(), lr=1e-3)
         self.criterion = nn.MSELoss()
 
-    def collect_demonstrations(self, num_episodes=100):
+    def collect_demonstrations(self, env, num_episodes=100):
         """
         Coletar demonstrações de humano (teleoperação).
+        env: um ambiente Gymnasium (API de 5 valores no step).
         """
         demonstrations = []
 
         for episode in range(num_episodes):
-            obs = env.reset()
+            obs, _ = env.reset()
             done = False
 
             while not done:
                 # Humano controla robô via joystick/VR
-                action = get_human_action()  # Implementar teleop
+                action = get_human_action()  # placeholder: implemente a teleoperação
 
-                next_obs, reward, done, _ = env.step(action)
+                next_obs, reward, terminated, truncated, _ = env.step(action)
+                done = terminated or truncated
 
                 # Salvar par (obs, ação)
                 demonstrations.append({
@@ -606,8 +357,8 @@ class BehaviorCloning:
         Treinar política por imitação.
         """
         # Converter para tensors
-        obs = torch.FloatTensor([d['observation'] for d in demonstrations])
-        actions = torch.FloatTensor([d['action'] for d in demonstrations])
+        obs = torch.as_tensor(np.array([d['observation'] for d in demonstrations]), dtype=torch.float32)
+        actions = torch.as_tensor(np.array([d['action'] for d in demonstrations]), dtype=torch.float32)
 
         dataset = torch.utils.data.TensorDataset(obs, actions)
         loader = torch.utils.data.DataLoader(dataset, batch_size=64, shuffle=True)
@@ -633,49 +384,38 @@ class BehaviorCloning:
 
     def predict(self, observation):
         """Prever ação dada observação."""
-        obs_tensor = torch.FloatTensor(observation).unsqueeze(0)
+        obs_tensor = torch.as_tensor(observation, dtype=torch.float32).unsqueeze(0)
         with torch.no_grad():
             action = self.policy(obs_tensor)
         return action.numpy()[0]
 
-# Usar:
+# Usar (env e get_human_action vêm do seu sistema):
 bc = BehaviorCloning()
 
 # 1. Coletar demos
-demos = bc.collect_demonstrations(num_episodes=50)
+demos = bc.collect_demonstrations(env, num_episodes=50)
 
 # 2. Treinar
 bc.train(demos, epochs=200)
 
 # 3. Usar política treinada
-obs = env.reset()
+obs, _ = env.reset()
 action = bc.predict(obs)
 ```
 
 ---
 
-## 🏭 Casos de Uso em Produção
+## 🏭 O Que Existe de Verdade Para Humanoides
 
-### Tesla Optimus
+- **Unitree (G1 EDU):** a Unitree publica repositórios oficiais de aprendizado por reforço, como `unitree_rl_lab`, `unitree_rl_mjlab` (MuJoCo) e `unitree_sim_isaaclab` (Isaac Lab), em [github.com/unitreerobotics](https://github.com/unitreerobotics) (acesso em 22/12/2026). São o ponto de partida mais direto para treinar locomoção do G1 em simulação.
+- **Isaac Lab (NVIDIA):** framework de aprendizado para robôs sobre o Isaac Sim, com ambientes de locomoção de humanoides prontos ([isaac-sim.github.io/IsaacLab](https://isaac-sim.github.io/IsaacLab/)).
+- **NVIDIA Isaac GR00T:** modelo VLA aberto para humanoides ([github.com/NVIDIA/Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T), acesso em 22/12/2026).
 
-**Stack de IA:**
-- **Locomoção:** RL (PPO) treinado em simulação, fine-tuned no real
-- **Manipulação:** Imitation learning de demos + RL para refinamento
-- **Planejamento:** LLM (modelo interno) para task decomposition
-- **Visão:** Neural networks end-to-end (não YOLO tradicional)
+Como empresas como Tesla ou Figure combinam RL, imitação e LLMs internamente não é público em detalhe; este curso não descreve o que não tem fonte.
 
-**Caso:** Dobrar camiseta
-1. LLM decompõe: "pegar canto A", "dobrar ao meio", "pegar canto B", ...
-2. RL controla braços para executar cada primitiva
-3. Visão rastreia camiseta durante movimento
-4. Force control ajusta grip para não amassar
-
-### Figure 01
-
-**Abordagem híbrida:**
-- **LLM:** Raciocínio de alto nível (linguagem natural)
-- **Classical planning:** Sequências de ações (PDDL)
-- **RL:** Controle de baixo nível (juntas)
+:::warning Sim-to-real
+Uma política treinada só em simulação raramente funciona no robô real sem trabalho extra (randomização de domínio, limites de torque, testes com o robô suspenso). No G1, teste sempre com o robô seguro e com alguém pronto para desligá-lo.
+:::
 
 ---
 
@@ -684,15 +424,14 @@ action = bc.predict(obs)
 Antes de avançar, certifique-se de que você consegue:
 
 - [ ] Entender conceitos de RL (MDP, política, recompensa)
-- [ ] Criar ambiente Gym customizado
+- [ ] Criar ambiente Gymnasium customizado
 - [ ] Treinar política com Stable-Baselines3 (PPO)
 - [ ] Integrar LLM para task planning
-- [ ] Usar Vision-Language Models (VLMs)
+- [ ] Explicar como um VLM entra no fluxo (imagem + texto → sugestão)
 - [ ] Implementar Behavioral Cloning
 - [ ] Coletar demonstrações de humanos
-- [ ] Combinar RL + Imitation Learning
 - [ ] Monitorar treinamento com TensorBoard
-- [ ] Transferir política de simulação → real (sim-to-real)
+- [ ] Saber por que sim-to-real exige cuidados extras
 
 ---
 
@@ -706,6 +445,6 @@ Integrar todos os módulos (navegação, visão, manipulação, IA) em um sistem
 
 **Recursos adicionais:**
 - [Stable-Baselines3 Docs](https://stable-baselines3.readthedocs.io/)
-- [OpenAI Gymnasium](https://gymnasium.farama.org/)
-- [Spinning Up in RL](https://spinningup.openai.com/)
-- [LangChain for Robotics](https://python.langchain.com/docs/use_cases/robotics)
+- [Gymnasium (Farama Foundation)](https://gymnasium.farama.org/)
+- [Spinning Up in Deep RL (OpenAI)](https://spinningup.openai.com/)
+- [RL Baselines3 Zoo](https://github.com/DLR-RM/rl-baselines3-zoo)

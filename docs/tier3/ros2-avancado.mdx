@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: 4. ROS2 Avançado
-description: Actions, lifecycle, parameters e TF2
+description: Actions, parameters e TF2
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,12 +9,16 @@ import TabItem from '@theme/TabItem';
 
 # 🚀 ROS2 Avançado
 
+:::info Revisado em dezembro de 2026
+O código de Actions, Parameters e TF2 foi conferido em 22/12/2026 contra a documentação do ROS 2 Jazzy e o exemplo oficial [minimal_action_server](https://github.com/ros2/examples/blob/jazzy/rclpy/actions/minimal_action_server/examples_rclpy_minimal_action_server/server.py). Corrigidos: pacote da mensagem, `asyncio.sleep` dentro do executor do rclpy, imports que faltavam. Saíram os "casos de produção" atribuídos a Atlas, Optimus, Figure e Digit, que não tinham fonte.
+:::
+
 :::tip Objetivo do Módulo
-Dominar recursos avançados de ROS2: Actions para tarefas longas, Lifecycle Nodes para controle de estado, Parameters dinâmicos para configuração em runtime, e TF2 para transformações espaciais. Essas técnicas são fundamentais em robôs humanoides de produção como Atlas (Boston Dynamics) e Optimus (Tesla).
+Dominar recursos avançados de ROS 2: Actions para tarefas longas, Parameters para configuração em runtime e TF2 para transformações espaciais. São as mesmas peças que pacotes como Nav2 e MoveIt 2 usam.
 :::
 
 **Duração estimada:** 45 minutos
-**Pré-requisitos:** Módulos 1-3 (Python, ROS2 Básico, Simulação)
+**Pré-requisitos:** Módulos 1-3 (Introdução, Python, ROS 2 Fundamentos)
 
 ---
 
@@ -38,27 +42,28 @@ Actions são o mecanismo do ROS2 para operações assíncronas com feedback cont
 Action = Goal (entrada) + Feedback (progresso) + Result (saída final)
 ```
 
-**Exemplo no mundo real:** Tesla Optimus pegando um objeto
+**Exemplo:** um braço pegando um objeto
 - **Goal:** "Pegue a caixa na posição (1.0, 0.5, 0.8)"
 - **Feedback:** "Braço movendo... 30% completo... 60%... 90%..."
 - **Result:** "Objeto agarrado com sucesso" ou "Falha: objeto escorregou"
 
 ### Action Server Completo
 
-Vamos implementar um Action Server para fazer o robô andar até um ponto (similar ao usado em humanoides reais):
+Vamos adaptar o exemplo oficial `minimal_action_server` (que usa a action `Fibonacci` do pacote `example_interfaces`) como se fosse uma navegação. A sequência de Fibonacci só faz o papel de "progresso":
 
 ```python
 import rclpy
 from rclpy.node import Node
+import time
+
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
-from action_tutorials_interfaces.action import Fibonacci
-from nav_msgs.msg import Odometry
-import asyncio
+from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.executors import MultiThreadedExecutor
+from example_interfaces.action import Fibonacci
 
 class NavigationActionServer(Node):
     """
-    Action Server que simula navegação de um humanoide.
-    Usado em robôs como Atlas (Boston Dynamics) e Digit (Agility Robotics).
+    Action Server que simula uma navegação (exemplo didático).
     """
 
     def __init__(self):
@@ -66,9 +71,12 @@ class NavigationActionServer(Node):
 
         self._action_server = ActionServer(
             self,
-            Fibonacci,  # Em produção, seria NavigateToGoal.action
+            Fibonacci,  # Num robô real: nav2_msgs/action/NavigateToPose, por exemplo
             'navigate_to_goal',
             execute_callback=self.execute_callback,
+            # Grupo reentrante + MultiThreadedExecutor: o cancelamento
+            # pode ser processado enquanto o execute_callback roda
+            callback_group=ReentrantCallbackGroup(),
             goal_callback=self.goal_callback,
             cancel_callback=self.cancel_callback
         )
@@ -92,7 +100,7 @@ class NavigationActionServer(Node):
             return GoalResponse.REJECT
 
         # Validar goal (exemplo: distância máxima)
-        if goal_request.order > 100:  # Em produção: distância > 100m
+        if goal_request.order > 100:  # Num robô real: distância máxima
             self.get_logger().warn('Rejeitando: distância muito longa')
             return GoalResponse.REJECT
 
@@ -107,7 +115,7 @@ class NavigationActionServer(Node):
         self.get_logger().warn('Cancelamento requisitado!')
         return CancelResponse.ACCEPT
 
-    async def execute_callback(self, goal_handle):
+    def execute_callback(self, goal_handle):
         """
         Executar a navegação e publicar feedback contínuo.
         """
@@ -142,7 +150,7 @@ class NavigationActionServer(Node):
                 f'Fibonacci: {feedback_msg.sequence[-1]}'
             )
 
-            await asyncio.sleep(0.5)  # Simula cálculo de trajetória
+            time.sleep(0.5)  # Simula o tempo de execução
 
         # Sucesso
         goal_handle.succeed()
@@ -160,7 +168,7 @@ def main(args=None):
     node = NavigationActionServer()
 
     try:
-        rclpy.spin(node)
+        rclpy.spin(node, executor=MultiThreadedExecutor())
     except KeyboardInterrupt:
         pass
     finally:
@@ -177,7 +185,8 @@ if __name__ == '__main__':
 import rclpy
 from rclpy.node import Node
 from rclpy.action import ActionClient
-from action_tutorials_interfaces.action import Fibonacci
+from action_msgs.msg import GoalStatus
+from example_interfaces.action import Fibonacci
 
 class NavigationClient(Node):
     def __init__(self):
@@ -214,6 +223,7 @@ class NavigationClient(Node):
             return
 
         self.get_logger().info('Goal aceito! Executando...')
+        self._goal_handle = goal_handle  # guardado para poder cancelar
 
         self._get_result_future = goal_handle.get_result_async()
         self._get_result_future.add_done_callback(self.get_result_callback)
@@ -222,9 +232,9 @@ class NavigationClient(Node):
         result = future.result().result
         status = future.result().status
 
-        if status == 4:  # SUCCEEDED
+        if status == GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().info(f'Sucesso! Resultado: {result.sequence}')
-        elif status == 5:  # CANCELED
+        elif status == GoalStatus.STATUS_CANCELED:
             self.get_logger().warn('Goal foi cancelado')
         else:
             self.get_logger().error(f'Falhou com status: {status}')
@@ -247,10 +257,10 @@ if __name__ == '__main__':
 ### Cancelamento de Action
 
 ```python
-# No cliente, para cancelar:
+# Métodos a acrescentar na classe NavigationClient:
 def cancel_goal(self):
     self.get_logger().info('Cancelando goal...')
-    cancel_future = goal_handle.cancel_goal_async()
+    cancel_future = self._goal_handle.cancel_goal_async()
     cancel_future.add_done_callback(self.cancel_done)
 
 def cancel_done(self, future):
@@ -261,7 +271,7 @@ def cancel_done(self, future):
         self.get_logger().error('Falha ao cancelar')
 ```
 
-**Caso de Uso:** Boston Dynamics Atlas interrompe navegação ao detectar obstáculo inesperado.
+**Caso de uso:** parar uma navegação quando alguém aperta um botão de parada no software. (Parada de emergência de verdade é feita no hardware, não por uma action.)
 
 ---
 
@@ -269,10 +279,12 @@ def cancel_done(self, future):
 
 ### Por Que Parameters São Críticos
 
-Em robôs de produção, você precisa ajustar comportamento **sem recompilar código**:
-- **Tesla Optimus:** Velocidade máxima, força de aperto, agressividade de movimento
-- **Figure 01:** Thresholds de detecção de objetos, altura de pegada
-- **Agility Digit:** Velocidade de caminhada, tamanho de passo
+Parameters permitem ajustar o comportamento **sem recompilar código**. Exemplos típicos:
+- Velocidade máxima de caminhada, altura do passo
+- Força de aperto da garra
+- Limiares de detecção de objetos
+
+O Nav2, por exemplo, é configurado quase todo por parameters em arquivos YAML.
 
 ### Declaração e Uso de Parameters
 
@@ -283,8 +295,8 @@ from rcl_interfaces.msg import SetParametersResult
 
 class HumanoidController(Node):
     """
-    Controlador de humanoide com parâmetros dinâmicos.
-    Inspirado em sistemas reais da Tesla e Boston Dynamics.
+    Controlador de humanoide com parâmetros dinâmicos (exemplo didático;
+    os valores são ilustrativos).
     """
 
     def __init__(self):
@@ -308,7 +320,7 @@ class HumanoidController(Node):
         self.declare_parameter('max_joint_torque', 100.0)       # Nm
 
         # Parâmetros de sistema
-        self.declare_parameter('robot_name', 'Atlas-01')
+        self.declare_parameter('robot_name', 'humanoide-01')
         self.declare_parameter('enable_logging', True)
 
         # ========================================
@@ -448,8 +460,9 @@ ros2 param load /humanoid_controller params.yaml
 
 ```python
 from rclpy.parameter import Parameter
+from rcl_interfaces.srv import SetParameters
 
-# Dentro de outro node:
+# Métodos dentro de outro node:
 def change_robot_speed(self, new_speed):
     client = self.create_client(
         SetParameters,
@@ -479,7 +492,7 @@ def param_changed_callback(self, future):
 # config/humanoid_params.yaml
 humanoid_controller:
   ros__parameters:
-    robot_name: "Atlas-Production-01"
+    robot_name: "humanoide-01"
     max_walk_speed: 1.8
     step_height: 0.09
     balance_threshold: 0.12
@@ -507,28 +520,17 @@ ros2 run my_package humanoid_controller --ros-args --params-file config/humanoid
 TF2 (Transform Framework 2) é o sistema que mantém relações espaciais entre frames de referência. Em um humanoide:
 
 ```
-                    world (frame global)
-                       |
-                    base_link (torso)
-                    /         \
-              left_foot     right_foot
-                    \         /
-                  left_hip  right_hip
-                       |
-                    pelvis
-                       |
-                     spine
-                       |
-                     head
-                    /    \
-            left_shoulder  right_shoulder
-               |              |
-          left_elbow      right_elbow
-               |              |
-          left_wrist      right_wrist
-               |              |
-         left_gripper    right_gripper
+world (frame global)
+  └── base_link (pelve/tronco)
+        ├── left_hip → left_knee → left_ankle → left_foot
+        ├── right_hip → right_knee → right_ankle → right_foot
+        └── torso
+              ├── head → camera_frame
+              ├── left_shoulder → left_elbow → left_wrist → left_gripper
+              └── right_shoulder → right_elbow → right_wrist → right_gripper
 ```
+
+TF2 guarda uma **árvore**: cada frame tem um só pai. Os nomes acima são exemplos; as convenções de nomes estão em [REP 105](https://www.ros.org/reps/rep-0105.html) (`map`, `odom`, `base_link`) e [REP 120](https://www.ros.org/reps/rep-0120.html) (frames de humanoides).
 
 **Exemplo:** Para pegar um objeto, você precisa transformar a posição do objeto (em `camera_frame`) para coordenadas do braço (`left_wrist_frame`).
 
@@ -674,9 +676,12 @@ if __name__ == '__main__':
 ```python
 import rclpy
 from rclpy.node import Node
+from rclpy.duration import Duration
+from rclpy.time import Time
 from tf2_ros import TransformListener, Buffer
 from tf2_ros import LookupException, ConnectivityException, ExtrapolationException
 from geometry_msgs.msg import PointStamped
+import tf2_geometry_msgs  # noqa: F401  registra PointStamped no buffer.transform()
 import math
 
 class ObjectGrabber(Node):
@@ -684,8 +689,7 @@ class ObjectGrabber(Node):
     Usa TF2 para transformar posição de objeto (visto pela câmera)
     para coordenadas do gripper.
 
-    Exemplo real: Tesla Optimus detecta objeto na câmera e calcula
-    onde mover o braço para pegá-lo.
+    Usa os frames publicados pelo HumanoidTFBroadcaster acima.
     """
 
     def __init__(self):
@@ -711,7 +715,8 @@ class ObjectGrabber(Node):
         # ========================================
         object_in_camera = PointStamped()
         object_in_camera.header.frame_id = 'camera_frame'
-        object_in_camera.header.stamp = self.get_clock().now().to_msg()
+        # Stamp zero = "use a transformação mais recente disponível"
+        object_in_camera.header.stamp = Time().to_msg()
 
         # Objeto está 0.5m à frente da câmera, 0.1m à direita, mesma altura
         object_in_camera.point.x = 0.5
@@ -723,19 +728,19 @@ class ObjectGrabber(Node):
             # PASSO 2: Transformar para coordenadas do gripper
             # ========================================
 
-            # Esperar transformação estar disponível (até 1 segundo)
+            # Consultar a transformação diretamente (opcional, só para ver)
             transform = self.tf_buffer.lookup_transform(
                 'left_gripper',           # Frame de destino
                 'camera_frame',           # Frame de origem
-                rclpy.time.Time(),        # Tempo mais recente
-                timeout=rclpy.duration.Duration(seconds=1.0)
+                Time(),                   # Tempo zero = mais recente
+                timeout=Duration(seconds=1.0)
             )
 
-            # Aplicar transformação
+            # Aplicar a transformação ao ponto
             object_in_gripper = self.tf_buffer.transform(
                 object_in_camera,
                 'left_gripper',
-                timeout=rclpy.duration.Duration(seconds=1.0)
+                timeout=Duration(seconds=1.0)
             )
 
             # ========================================
@@ -779,19 +784,18 @@ if __name__ == '__main__':
 
 ```bash
 # Instalar ferramentas
-sudo apt install ros-humble-tf2-tools
+sudo apt install ros-jazzy-tf2-tools
 
 # Ver árvore de transformações
 ros2 run tf2_tools view_frames
 
-# Gera arquivo 'frames.pdf' com diagrama visual
+# Gera frames_<data>.pdf (e .gv) na pasta atual
 
 # Monitorar transformação específica
 ros2 run tf2_ros tf2_echo world left_gripper
 
-# Output:
-# Translation: [1.234, 0.567, 1.890]
-# Rotation: [0.0, 0.0, 0.707, 0.707]
+# A saída mostra, a cada segundo, a translação e a rotação
+# (quaternion, RPY e matriz) do frame filho em relação ao pai
 ```
 
 ---
@@ -808,7 +812,7 @@ ros2 action list
 ros2 action info /navigate_to_goal
 
 # Testar via CLI
-ros2 action send_goal /navigate_to_goal action_tutorials_interfaces/action/Fibonacci "{order: 5}"
+ros2 action send_goal --feedback /navigate_to_goal example_interfaces/action/Fibonacci "{order: 5}"
 ```
 
 **Solução:** Verificar se `wait_for_server()` foi chamado no cliente.
@@ -859,36 +863,11 @@ transform = self.tf_buffer.lookup_transform(
 
 ---
 
-## 🏭 Casos de Uso em Produção
+## 🏭 Onde Isso Aparece em Pacotes Reais
 
-### Boston Dynamics Atlas
-
-**Actions usados:**
-- `NavigateToGoal`: Andar até ponto especificado
-- `PerformBackflip`: Executar backflip (com feedback de progresso)
-- `ClimbStairs`: Subir escadas (cancelável se detectar perigo)
-
-**Parameters dinâmicos:**
-- `balance_aggressiveness`: 0.0 (conservador) a 1.0 (agressivo)
-- `max_step_height`: Ajustado para terreno
-- `recovery_behavior`: Tipo de recuperação ao cair
-
-### Tesla Optimus (Gen 2)
-
-**TF2 frames:**
-```
-world → base_link → torso → head → camera_optical_frame
-              ↓
-         left_arm → left_elbow → left_wrist → left_gripper
-              ↓
-         right_arm → right_elbow → right_wrist → right_gripper
-```
-
-**Caso:** Pegar bateria de carro
-1. Câmera detecta bateria em `camera_optical_frame`
-2. TF2 transforma para `world`
-3. Path planner calcula movimento de `base_link`
-4. IK resolve movimento de `right_arm` até `right_gripper`
+- **Nav2:** a navegação até um ponto é a action `nav2_msgs/action/NavigateToPose`; a configuração inteira é feita por parameters em YAML ([docs.nav2.org](https://docs.nav2.org/)).
+- **MoveIt 2:** o planejamento e a execução de trajetórias usam actions como `moveit_msgs/action/MoveGroup` e `control_msgs/action/FollowJointTrajectory` ([moveit.picknik.ai](https://moveit.picknik.ai/main/index.html)).
+- **TF2 em robôs móveis:** a cadeia `map → odom → base_link` segue a [REP 105](https://www.ros.org/reps/rep-0105.html).
 
 ---
 
@@ -913,11 +892,10 @@ Antes de avançar, certifique-se de que você consegue:
 :::tip Próximo Módulo
 **[👁️ Visão Computacional →](./visao-computacional)**
 
-Dominar OpenCV, detecção de objetos com YOLO, tracking visual e integração com ROS2. Aprenda como Tesla Optimus e Figure 01 usam visão para manipular objetos.
+OpenCV, detecção de objetos com YOLO, tracking visual e integração com ROS 2.
 :::
 
 **Recursos adicionais:**
-- [ROS2 Actions Tutorial](https://docs.ros.org/en/humble/Tutorials/Intermediate/Writing-an-Action-Server-Client/Py.html)
-- [Parameters Guide](https://docs.ros.org/en/humble/Concepts/About-ROS-2-Parameters.html)
-- [TF2 Tutorials](https://docs.ros.org/en/humble/Tutorials/Intermediate/Tf2/Tf2-Main.html)
-- [Boston Dynamics Research Papers](https://bostondynamics.com/resources/)
+- [ROS 2 Actions Tutorial (Python)](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Writing-an-Action-Server-Client/Py.html)
+- [Parameters (conceito)](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Parameters.html)
+- [TF2 Tutorials](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html)

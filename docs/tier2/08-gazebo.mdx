@@ -1,70 +1,106 @@
 ---
 sidebar_position: 8
-title: 8. Gazebo Fortress
-description: Simulador open-source para robótica com ROS2
+title: 8. Gazebo
+description: Simulador open-source para robótica com ROS 2
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# 🏗️ Gazebo Fortress
+# 🏗️ Gazebo
+
+:::info Revisado em dezembro de 2026
+Este módulo usava pacotes do Gazebo Classic (já encerrado) e plugins e modelos que não existem. Comandos, mundo SDF e ponte com o ROS 2 foram refeitos a partir dos tutoriais oficiais do Gazebo Harmonic (gazebosim.org/docs/harmonic), da instalação do ROS 2 Jazzy (docs.ros.org) e do repositório `unitree_ros`, em 22/12/2026.
+:::
 
 :::tip Objetivo do Módulo
-Dominar o Gazebo: criar mundos, simular física e integrar com ROS2.
+Instalar o Gazebo, criar um mundo simples e ligar o Gazebo ao ROS 2.
 :::
 
 ---
 
 ## 📦 Instalação
 
-### Ubuntu 22.04 + ROS2 Humble
+### Escolha o par ROS 2 + Gazebo
+
+O Gazebo recomenda pares fixos ([tabela oficial](https://gazebosim.org/docs/latest/ros_installation/), acesso 22/12/2026):
+
+| ROS 2 | Ubuntu | Gazebo |
+|-------|--------|--------|
+| Lyrical Luth | 26.04 | Jetty |
+| Jazzy Jalisco | 24.04 | Harmonic |
+| Humble Hawksbill | 22.04 | Fortress |
+
+Os exemplos abaixo usam **Jazzy + Harmonic**. Troque `jazzy` pelo nome da sua versão se usar outra.
+
+### Ubuntu 24.04 + ROS 2 Jazzy
+
+1. Configure o repositório do ROS 2 seguindo o [guia oficial do Jazzy](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html).
+2. Instale o ROS 2 e a integração com o Gazebo:
 
 ```bash
-# Gazebo já vem com ROS2 Desktop
-sudo apt install ros-humble-desktop-full
-
-# Pacotes extras
-sudo apt install ros-humble-gazebo-ros-pkgs
-sudo apt install ros-humble-gazebo-plugins
-
-# Verificar instalação
-gazebo --version
-# Gazebo multi-robot simulator, version 11.10.2
+sudo apt update
+sudo apt install ros-jazzy-desktop
+sudo apt install ros-jazzy-ros-gz
 ```
+
+3. Teste:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+gz sim shapes.sdf
+```
+
+:::caution Comandos antigos
+`gazebo`, `gazebo_ros_pkgs` e `libgazebo_ros_*.so` são do Gazebo Classic, que chegou ao fim da vida. No Gazebo atual o comando é `gz sim` e a ligação com o ROS 2 é o pacote `ros_gz`.
+:::
 
 ---
 
 ## 🌍 Criar Seu Primeiro Mundo
 
-### Mundo Básico (XML SDF)
+Um mundo do Gazebo é um arquivo SDF. O mínimo que ele precisa, segundo o [tutorial oficial SDF worlds](https://gazebosim.org/docs/harmonic/sdf_worlds/), são os plugins de física, de comandos e de cena, uma luz e um chão.
 
 ```xml
 <?xml version="1.0" ?>
-<sdf version="1.6">
+<sdf version="1.8">
   <world name="humanoid_lab">
-    <!-- Sol -->
-    <include>
-      <uri>model://sun</uri>
-    </include>
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"></plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"></plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"></plugin>
 
-    <!-- Chão -->
-    <include>
-      <uri>model://ground_plane</uri>
-    </include>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </visual>
+      </link>
+    </model>
 
     <!-- Caixa para manipular -->
     <model name="box1">
-      <pose>2 0 0.5 0 0 0</pose>
+      <pose>2 0 0.25 0 0 0</pose>
       <link name="link">
         <collision name="collision">
-          <geometry>
-            <box><size>0.5 0.5 0.5</size></box>
-          </geometry>
+          <geometry><box><size>0.5 0.5 0.5</size></box></geometry>
         </collision>
         <visual name="visual">
-          <geometry>
-            <box><size>0.5 0.5 0.5</size></box>
-          </geometry>
+          <geometry><box><size>0.5 0.5 0.5</size></box></geometry>
         </visual>
       </link>
     </model>
@@ -72,110 +108,80 @@ gazebo --version
 </sdf>
 ```
 
-**Salvar:** `~/gazebo_ws/worlds/lab.world`
+**Salvar:** `~/gazebo_ws/worlds/lab.sdf`
 
 **Lançar:**
 
 ```bash
-gazebo ~/gazebo_ws/worlds/lab.world
+gz sim ~/gazebo_ws/worlds/lab.sdf
 ```
+
+Aperte o botão ▶️ (play) para a física começar.
 
 ---
 
-## 🤖 Importar Modelo de Humanoide
+## 🤖 Modelo do Unitree G1
 
-### Opção 1: Modelos Prontos
+### De onde vem o modelo
 
-```bash
-# Baixar Unitree H1 (exemplo)
-cd ~/.gazebo/models
-git clone https://github.com/unitreerobotics/unitree_ros.git
+A Unitree publica o URDF do G1 no repositório [unitree_ros](https://github.com/unitreerobotics/unitree_ros) (acesso 22/12/2026), por exemplo `robots/g1_description/g1_23dof.urdf` e `g1_29dof.urdf`.
 
-# Incluir no mundo
-<include>
-  <uri>model://unitree_h1</uri>
-  <pose>0 0 1 0 0 0</pose>
-</include>
-```
+:::warning O que esse repositório faz e o que não faz
+O `unitree_ros` é para **ROS 1** (Melodic) e Gazebo 8. O próprio README avisa que a simulação no Gazebo **não faz caminhada** (só controle de juntas). Use os arquivos de descrição do robô como modelo visual e de juntas. Para simular o G1 andando, a Unitree oferece outros caminhos: `unitree_mujoco`, `unitree_rl_gym` e `unitree_sim_isaaclab` (veja o próximo módulo).
+:::
 
-### Opção 2: Converter URDF → SDF
+### Carregar um URDF no Gazebo
+
+O Gazebo converte URDF para SDF sozinho. O [tutorial oficial Spawn URDF](https://gazebosim.org/docs/harmonic/spawn_urdf/) usa o serviço `create` do mundo:
 
 ```bash
-# Se você tem URDF do robô
-gz sdf -p robot.urdf > robot.sdf
+# Terminal 1
+gz sim empty.sdf
+
+# Terminal 2
+gz service -s /world/empty/create \
+  --reqtype gz.msgs.EntityFactory --reptype gz.msgs.Boolean --timeout 1000 \
+  --req 'sdf_filename: "/caminho/para/g1_29dof.urdf", name: "g1"'
 ```
+
+Os arquivos de malha (meshes) precisam estar onde o URDF aponta. Se o robô aparecer sem forma, o caminho das malhas está errado. Sem um controlador, o robô simplesmente cai: é o comportamento esperado.
 
 ---
 
-## ⚙️ Física e Plugins
+## 🔌 Ligar o Gazebo ao ROS 2
 
-### Configurar Motor
+A ponte entre os dois é o `ros_gz_bridge`. A sintaxe é `/TÓPICO@TIPO_ROS@TIPO_GZ` ([tutorial oficial](https://gazebosim.org/docs/harmonic/ros2_integration/)).
 
-```xml
-<plugin name="joint_controller" filename="libgazebo_ros_joint_state_publisher.so">
-  <ros>
-    <namespace>/robot</namespace>
-    <remapping>joint_states:=joint_states</remapping>
-  </ros>
-  <update_rate>100</update_rate>
-  <joint_name>left_knee</joint_name>
-</plugin>
+Exemplo oficial, com o plugin **Key Publisher** (teclado):
+
+```bash
+# Terminal 1: ponte
+ros2 run ros_gz_bridge parameter_bridge /keyboard/keypress@std_msgs/msg/Int32@gz.msgs.Int32
+
+# Terminal 2: mundo vazio
+gz sim empty.sdf
+# No Gazebo, adicione o plugin "Key Publisher" pelo menu do canto superior direito
+
+# Terminal 3: ouvir no ROS 2
+ros2 topic echo /keyboard/keypress
 ```
 
-### Controlar via ROS2
+Aperte teclas na janela do Gazebo e veja os números chegarem no terminal 3.
 
-```python
-import rclpy
-from sensor_msgs.msg import JointState
+O mesmo padrão vale para sensores. Por exemplo, um LiDAR simulado:
 
-node = rclpy.create_node('joint_commander')
-pub = node.create_publisher(JointState, '/robot/joint_commands', 10)
-
-msg = JointState()
-msg.name = ['left_knee']
-msg.position = [1.57]  # 90 graus
-
-pub.publish(msg)
+```bash
+ros2 run ros_gz_bridge parameter_bridge /scan@sensor_msgs/msg/LaserScan@gz.msgs.LaserScan
 ```
 
 ---
 
 ## 📹 Câmera Simulada
 
-```xml
-<sensor name="camera" type="camera">
-  <camera>
-    <horizontal_fov>1.57</horizontal_fov>
-    <image>
-      <width>1280</width>
-      <height>720</height>
-    </image>
-  </camera>
-  <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
-    <ros>
-      <namespace>/robot</namespace>
-      <remapping>image_raw:=camera/image_raw</remapping>
-    </ros>
-  </plugin>
-</sensor>
-```
-
-**Ver imagem:**
+Sensores no Gazebo atual precisam do plugin de sensores no mundo e de um `<sensor>` dentro de um link do modelo. O passo a passo oficial está em [Sensors](https://gazebosim.org/docs/harmonic/sensors/). Depois, faça a ponte do tópico da imagem para o ROS 2 e veja com:
 
 ```bash
-ros2 run rqt_image_view rqt_image_view /robot/camera/image_raw
-```
-
----
-
-## 🎮 Teleoperação
-
-```bash
-# Terminal 1: Lançar Gazebo com robô
-gazebo my_world.world
-
-# Terminal 2: Teleop
-ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r /cmd_vel:=/robot/cmd_vel
+ros2 run rqt_image_view rqt_image_view
 ```
 
 ---
@@ -185,5 +191,5 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r /cmd_vel:=/ro
 :::tip Próximo Módulo
 **[🎥 NVIDIA Isaac Sim →](./isaac-sim)**
 
-Ray tracing, IA e sim-to-real transfer.
+Simulação realista, IA e passagem da simulação para o robô real.
 :::

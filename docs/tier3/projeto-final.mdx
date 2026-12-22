@@ -9,8 +9,12 @@ import TabItem from '@theme/TabItem';
 
 # 🏆 Projeto Final
 
+:::info Revisado em dezembro de 2026
+Conferidos em 22/12/2026: comando de criação do pacote (ROS 2 Jazzy), imports, links de repositórios e artigos (arXiv). Saíram a lista de "empresas contratando", as estatísticas de horas da Academia e as contas de redes sociais sem fonte. O código agora está marcado como esqueleto que liga as peças dos módulos anteriores.
+:::
+
 :::tip Objetivo do Módulo
-Integrar **todos** os conceitos aprendidos em um projeto end-to-end: robô humanoide autônomo que navega em ambiente real, detecta objetos com visão computacional, manipula-os com precisão e reporta status. Este é seu portfólio para empresas como Tesla, Boston Dynamics, Figure AI e similares.
+Juntar **todos** os conceitos num projeto de ponta a ponta: um robô (em simulação, ou num G1 EDU se você tiver acesso) que navega, detecta objetos, manipula e reporta status. É um bom projeto para o seu portfólio público.
 :::
 
 **Duração estimada:** 6-8 horas
@@ -92,9 +96,9 @@ mkdir -p ~/humanoid_project_ws/src
 cd ~/humanoid_project_ws/src
 
 # Criar pacote
-ros2 pkg create --build-type ament_python humanoid_office_assistant \
+ros2 pkg create --build-type ament_python --license Apache-2.0 humanoid_office_assistant \
   --dependencies rclpy geometry_msgs sensor_msgs nav_msgs \
-  moveit_msgs tf2_ros cv_bridge
+  moveit_msgs tf2_ros cv_bridge nav2_simple_commander
 
 # Estrutura do projeto
 cd humanoid_office_assistant
@@ -119,10 +123,19 @@ humanoid_office_assistant/
 │   └── state_machine.py
 ├── rviz/
 │   └── office.rviz
-└── package.xml
+├── resource/
+│   └── humanoid_office_assistant
+├── test/
+├── package.xml
+├── setup.cfg
+└── setup.py
 ```
 
+Lembre de registrar `launch/`, `config/` e `rviz/` no `data_files` do `setup.py`, senão eles não são instalados.
+
 ### 2. State Machine (Máquina de Estados)
+
+**Esqueleto.** `navigator`, `vision` e `manipulator` são as classes que **você** escreve a partir dos módulos 5, 6 e 7 (por exemplo, um wrapper do `BasicNavigator` com um método `navigate_to_pose(x, y, theta)` que devolve `True`/`False`). As chamadas abaixo são bloqueantes: enquanto um estado roda, este nó não processa outros callbacks. Para um primeiro projeto isso é aceitável; depois, troque por actions assíncronas (módulo 9).
 
 ```python
 # humanoid_office_assistant/state_machine.py
@@ -377,10 +390,15 @@ if __name__ == '__main__':
 
 ### 3. Executor Principal
 
+Esqueleto: `NavigationClient`, `VisionDetector`, `GraspPlanner` e o serviço `StartMission` são seus (o serviço pode ser simplesmente `std_srvs/srv/Trigger`).
+
 ```python
 # humanoid_office_assistant/task_executor.py
 import rclpy
 from rclpy.node import Node
+from std_srvs.srv import Trigger  # usado como StartMission
+
+from humanoid_office_assistant.state_machine import MissionState, OfficeAssistantStateMachine
 
 class OfficeAssistantExecutor(Node):
     """
@@ -416,7 +434,7 @@ class OfficeAssistantExecutor(Node):
 
         # Service para iniciar missão
         self.create_service(
-            StartMission,
+            Trigger,
             'start_mission',
             self.start_mission_callback
         )
@@ -460,14 +478,26 @@ if __name__ == '__main__':
 
 ## 🧪 Testes e Validação
 
-### Teste Unitário: Navegação
+### Teste de Navegação (precisa da simulação rodando)
+
+Este teste fala com o Nav2 de verdade, então é um **teste de integração**: suba a simulação antes. Testes unitários de verdade testam a lógica sem ROS (por exemplo, `state_classify_destination`).
 
 ```python
-# tests/test_navigation.py
+# test/test_navigation.py
 import unittest
-from humanoid_office_assistant.navigation import NavigationClient
+
+import rclpy
+from humanoid_office_assistant.navigation import NavigationClient  # seu wrapper
 
 class TestNavigation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rclpy.init()
+
+    @classmethod
+    def tearDownClass(cls):
+        rclpy.shutdown()
+
     def test_navigate_to_pose(self):
         """Testar navegação até pose."""
         nav = NavigationClient()
@@ -487,7 +517,9 @@ if __name__ == '__main__':
 ### Teste de Integração
 
 ```python
-# tests/test_integration.py
+# test/test_integration.py (pseudocódigo: DetectedObject e start_mission são seus)
+import time
+
 def test_full_mission():
     """Teste end-to-end da missão completa."""
 
@@ -515,20 +547,27 @@ def test_full_mission():
 
 ## 📊 Métricas de Performance
 
-### Benchmarks Esperados
+### Metas Sugeridas (defina as suas)
 
-| Métrica | Valor Alvo | Como Medir |
+Os valores abaixo são **metas de exemplo** para um projeto em simulação, não resultados medidos.
+
+| Métrica | Meta de exemplo | Como Medir |
 |---------|------------|------------|
-| Tempo por objeto | < 60s | Timer de pick + place |
+| Tempo por objeto | menos de 60 s | Timer de pick + place |
 | Taxa de sucesso | > 80% | Objetos organizados / total |
 | Precisão de grasp | ±2cm | Distância gripper → objeto |
 | Precisão de navegação | ±5cm | Distância goal → posição final |
 | FPS de visão | > 15 FPS | Topic rate `/camera/image_raw` |
-| Latência de LLM | < 3s | Tempo de resposta API |
+| Latência de LLM | menos de 3 s | Tempo de resposta API |
 
 ### Logging de Métricas
 
 ```python
+import json
+import time
+
+from rclpy.node import Node
+
 class MetricsLogger(Node):
     """Logger de métricas da missão."""
 
@@ -553,8 +592,6 @@ class MetricsLogger(Node):
 
     def save_metrics(self):
         """Salvar métricas em arquivo JSON."""
-        import json
-
         filename = f'metrics_{int(time.time())}.json'
         with open(filename, 'w') as f:
             json.dump(self.metrics, f, indent=2)
@@ -652,25 +689,16 @@ Ao completar este projeto, você demonstrou competência em:
 - Documentação técnica
 - Trabalho com simulação e hardware real
 
-### Próximos Passos na Carreira
+### Próximos Passos
 
 **1. Contribuir para Open Source**
 - [MoveIt 2](https://github.com/moveit/moveit2)
-- [Nav2](https://github.com/ros-planning/navigation2)
-- [YOLO](https://github.com/ultralytics/ultralytics)
+- [Nav2](https://github.com/ros-navigation/navigation2)
+- [Gazebo](https://github.com/gazebosim)
 
-**2. Aplicar para Vagas**
-
-Empresas contratando:
-- **Tesla (Optimus Team)** - Palo Alto, CA
-- **Boston Dynamics** - Waltham, MA
-- **Figure AI** - Sunnyvale, CA
-- **Agility Robotics** - Albany, OR
-- **1X Technologies** - San Francisco, CA
-
-Skills para destacar no CV:
-- ROS2 (Humble)
-- MoveIt, Nav2, Gazebo
+**2. Habilidades que este tier praticou**
+- ROS 2 (Jazzy)
+- MoveIt 2, Nav2, Gazebo
 - Python, C++
 - Computer Vision (OpenCV, YOLO)
 - RL (Stable-Baselines3, PyTorch)
@@ -678,7 +706,7 @@ Skills para destacar no CV:
 **3. Continuar Aprendendo**
 - Cursos avançados:
   - [CS287 Advanced Robotics (UC Berkeley)](https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/)
-  - [Mobile Manipulation (CMU)](https://manipulation.csail.mit.edu/)
+  - [Robotic Manipulation (MIT, Russ Tedrake)](https://manipulation.csail.mit.edu/)
 - Papers recentes:
   - [Eureka (NVIDIA, 2023)](https://arxiv.org/abs/2310.12931) - RL com LLMs
   - [RT-2 (Google, 2023)](https://arxiv.org/abs/2307.15818) - VLMs para robótica
@@ -695,17 +723,6 @@ Skills para destacar no CV:
 
 :::success Parabéns!
 Você completou a **Academia de Humanoides** - Tier 3.0!
-
-**Estatísticas da jornada:**
-- **Tier 1:** 3h (Fundamentos teóricos)
-- **Tier 2:** 3.5h (Operação prática)
-- **Tier 3:** 4.5h (Programação avançada)
-- **Total:** **11 horas** de conteúdo técnico de alto nível
-
-**Projetos completados:**
-- Tier 1: Análise de humanoides comerciais
-- Tier 2: Operação de robô simulado
-- Tier 3: Robô autônomo end-to-end
 
 **Próximos caminhos possíveis:**
 - Mostrar o seu projeto num portfólio público
@@ -724,14 +741,8 @@ Você completou a **Academia de Humanoides** - Tier 3.0!
 
 ### Competições
 - [RoboCup Humanoid League](https://humanoid.robocup.org/)
-- [DARPA Robotics Challenge](https://www.darpa.mil/program/darpa-robotics-challenge)
-- [ANA Avatar XPRIZE](https://www.xprize.org/prizes/avatar)
-
-### Seguir no Twitter/X
-- [@OpenAI Robotics](https://twitter.com/OpenAI)
-- [@BostonDynamics](https://twitter.com/BostonDynamics)
-- [@Tesla AI](https://twitter.com/Tesla_AI)
-- [@Figure AI](https://twitter.com/Figure_robot)
+- [DARPA Robotics Challenge](https://www.darpa.mil/program/darpa-robotics-challenge) (histórico: final em 2015)
+- [ANA Avatar XPRIZE](https://www.xprize.org/prizes/avatar) (histórico: final em 2022)
 
 ---
 

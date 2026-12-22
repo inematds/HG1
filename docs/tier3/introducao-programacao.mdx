@@ -9,6 +9,10 @@ import TabItem from '@theme/TabItem';
 
 # 💻 Introdução à Programação de Humanoides
 
+:::info Revisado em dezembro de 2026
+Distro, comandos de instalação, nomes de pacotes e links foram conferidos em 22/12/2026 na documentação oficial do ROS 2 (docs.ros.org), do Gazebo (gazebosim.org), do MoveIt (moveit.ai) e no índice oficial de pacotes (rosdistro). A tabela de salários sem fonte foi removida.
+:::
+
 :::tip Objetivo do Módulo
 Entender o que significa programar um robô humanoide, preparar o ambiente de desenvolvimento completo, e compreender a arquitetura de software moderna para robôs humanoides.
 :::
@@ -25,7 +29,7 @@ Entender o que significa programar um robô humanoide, preparar o ambiente de de
 **Programação de Tarefas e Comportamentos**
 
 ```python
-# Exemplo: Comando de alto nível
+# Pseudocódigo para entender a ideia (não é uma API real)
 robot.walk_to_location("kitchen")
 robot.pick_object("cup")
 robot.return_to_base()
@@ -47,7 +51,7 @@ robot.return_to_base()
 **Programação de Controladores**
 
 ```python
-# Exemplo: Controle de marcha
+# Pseudocódigo para entender a ideia (não é uma API real)
 def walking_controller():
     left_leg.swing_forward(speed=0.5)
     right_leg.push_ground(force=800)
@@ -70,7 +74,7 @@ def walking_controller():
 **Programação de Firmware**
 
 ```cpp
-// Exemplo: Driver de motor
+// Pseudocódigo para entender a ideia (não é uma API real)
 void set_motor_torque(int motor_id, float torque) {
     can_send(motor_id, torque_to_current(torque));
 }
@@ -90,6 +94,10 @@ void set_motor_torque(int motor_id, float torque) {
 </Tabs>
 
 **Neste Tier:** Foco em **médio e alto nível** (Python + ROS2)
+
+:::note E o Unitree G1?
+O código deste tier é genérico: roda em simulação e em qualquer robô com ROS 2. No G1, só a versão **G1 EDU** aceita programação pelo SDK; o G1 básico não ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026). O pacote oficial [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) diz ter sido testado em Ubuntu 20.04 com Foxy e Ubuntu 22.04 com Humble (README, acesso em 22/12/2026).
+:::
 
 ---
 
@@ -121,8 +129,6 @@ void set_motor_torque(int motor_id, float torque) {
 4. **Layer 2 (Control):** Envia comandos de torque para cada junta
 5. **Layer 1 (HAL):** Converte torques em sinais elétricos para motores
 
-**Tempo total típico:** 2-5 segundos
-
 ---
 
 ## 🛠️ Stack de Desenvolvimento Completa
@@ -130,29 +136,27 @@ void set_motor_torque(int motor_id, float torque) {
 ### Sistema Operacional
 
 <Tabs>
-<TabItem value="ubuntu" label="🐧 Ubuntu 22.04 (Recomendado)">
+<TabItem value="ubuntu" label="🐧 Ubuntu 24.04 (Recomendado)">
 
-**Por que Ubuntu 22.04?**
-- ROS2 Humble oficialmente suportado
-- Kernel RT-PREEMPT disponível (baixa latência)
-- Maior compatibilidade com drivers
-- Comunidade ativa
+**Qual ROS 2 usar em dezembro de 2026?** Segundo a [lista oficial de distribuições](https://docs.ros.org/en/rolling/Releases.html) (acesso em 22/12/2026):
 
-**Instalação:**
-```bash
-# Download ISO
-wget https://releases.ubuntu.com/22.04/ubuntu-22.04.3-desktop-amd64.iso
+| Distro | Lançamento | Fim do suporte | Ubuntu |
+|---|---|---|---|
+| **Lyrical Luth** (LTS) | 22/05/2026 | maio de 2031 | 26.04 |
+| **Jazzy Jalisco** (LTS) | 23/05/2024 | maio de 2029 | 24.04 |
+| **Humble Hawksbill** (LTS) | 23/05/2022 | maio de 2027 | 22.04 |
+| Kilted Kaiju | 23/05/2025 | 30/11/2026 (encerrado) | 24.04 |
 
-# Criar USB bootável (Linux)
-sudo dd if=ubuntu-22.04.3-desktop-amd64.iso of=/dev/sdX bs=4M status=progress
+**Este tier usa Jazzy em Ubuntu 24.04.** Motivo: todos os pacotes usados aqui (Nav2, MoveIt 2, slam_toolbox, ros_gz) têm versão para Jazzy, e o ecossistema já está maduro. Lyrical é a LTS mais nova; se quiser usá-la, troque `jazzy` por `lyrical` nos comandos e use Ubuntu 26.04, com duas ressalvas: o Gazebo recomendado lá é o Jetty (não o Harmonic) e, em 22/12/2026, o `plotjuggler_ros` ainda não tinha versão para Lyrical no índice oficial (rosdistro). Humble ainda vale para quem usa o `unitree_ros2`, mas termina em maio de 2027.
 
-# Ou usar Rufus (Windows) / Etcher (macOS)
-```
+**Instalação do Ubuntu:**
+- Baixe a imagem oficial em [releases.ubuntu.com/noble](https://releases.ubuntu.com/noble/).
+- Grave num pendrive com o balenaEtcher ou o Rufus, ou com `dd` no Linux (cuidado: `dd` apaga o disco de destino).
 
-**Particionamento recomendado:**
-- `/` (root): 50GB mínimo
-- `/home`: Resto do disco
-- swap: 16GB (se RAM &lt; 32GB)
+**Particionamento sugerido:**
+- `/` (root): 50 GB no mínimo (simuladores ocupam bastante)
+- `/home`: resto do disco
+- swap: 16 GB se tiver pouca RAM
 
 </TabItem>
 <TabItem value="docker" label="🐳 Docker (Alternativa)">
@@ -174,10 +178,10 @@ curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
 
 # Pull imagem ROS2
-docker pull osrf/ros:humble-desktop-full
+docker pull osrf/ros:jazzy-desktop-full
 
 # Rodar container
-docker run -it --net=host osrf/ros:humble-desktop-full
+docker run -it --net=host osrf/ros:jazzy-desktop-full
 ```
 
 </TabItem>
@@ -202,16 +206,19 @@ docker run -it --net=host osrf/ros:humble-desktop-full
 
 ### Ferramentas Essenciais
 
-| Ferramenta | Uso | Instalação | Versão Mín. |
-|------------|-----|------------|-------------|
-| **Ubuntu 22.04** | Sistema operacional | ISO oficial | 22.04.3 |
-| **ROS2 Humble** | Framework de robótica | `apt install ros-humble-desktop` | Humble Hawksbill |
-| **Python 3.10** | Linguagem principal | Incluído no Ubuntu 22.04 | 3.10.x |
-| **VS Code** | Editor de código | `snap install code --classic` | 1.85+ |
-| **Git** | Controle de versão | `apt install git` | 2.34+ |
-| **Terminator** | Terminal avançado | `apt install terminator` | - |
-| **RViz2** | Visualização 3D | Incluído no ROS2 Desktop | - |
-| **Gazebo** | Simulador físico | `apt install gazebo` | 11.x |
+| Ferramenta | Uso | Instalação |
+|------------|-----|------------|
+| **Ubuntu 24.04** | Sistema operacional | Imagem oficial |
+| **ROS 2 Jazzy** | Framework de robótica | `sudo apt install ros-jazzy-desktop` |
+| **Python 3.12** | Linguagem principal | Já vem no Ubuntu 24.04 |
+| **VS Code** | Editor de código | Pacote `.deb` do site oficial ou `snap install code --classic` |
+| **Git** | Controle de versão | `sudo apt install git` |
+| **RViz2** | Visualização 3D | Incluído no `ros-jazzy-desktop` |
+| **Gazebo Harmonic** | Simulador físico | `sudo apt install ros-jazzy-ros-gz` |
+
+:::warning Gazebo Classic acabou
+O antigo Gazebo (versão 11, pacotes `gazebo` e `gazebo_ros_pkgs`) não tem versão para Jazzy. A combinação recomendada pelo [gazebosim.org](https://gazebosim.org/docs/latest/ros_installation/) (acesso em 22/12/2026) é Jazzy + Gazebo Harmonic, instalado pelo pacote `ros_gz`.
+:::
 
 ---
 
@@ -240,52 +247,51 @@ sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 export LANG=en_US.UTF-8
 ```
 
-#### 2. Instalar ROS2 Humble
+#### 2. Instalar ROS 2 Jazzy
+
+Comandos do guia oficial [Ubuntu (deb packages)](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) (acesso em 22/12/2026). O jeito antigo de baixar a `ros.key` à mão foi trocado pelo pacote `ros2-apt-source`.
 
 ```bash
-# Adicionar repositório ROS2
+# Habilitar o repositório Universe
 sudo apt install software-properties-common
 sudo add-apt-repository universe
+
+# Instalar o pacote que configura o repositório do ROS 2
 sudo apt update && sudo apt install curl -y
+export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
+curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb
 
-sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
-  -o /usr/share/keyrings/ros-archive-keyring.gpg
+# Ferramentas de desenvolvimento (colcon, rosdep, vcstool)
+sudo apt update && sudo apt install ros-dev-tools
 
-echo "deb [arch=$(dpkg --print-architecture) \
-  signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] \
-  http://packages.ros.org/ros2/ubuntu \
-  $(. /etc/os-release && echo $UBUNTU_CODENAME) main" \
-  | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+# Instalar o ROS 2 (desktop: ROS, RViz, demos e tutoriais)
+sudo apt upgrade
+sudo apt install ros-jazzy-desktop
 
-# Instalar ROS2
-sudo apt update
-sudo apt install -y ros-humble-desktop-full
-
-# Instalar ferramentas de desenvolvimento
-sudo apt install -y \
-  python3-colcon-common-extensions \
-  python3-rosdep \
-  python3-vcstool
-
-# Inicializar rosdep
+# Inicializar o rosdep
 sudo rosdep init
 rosdep update
 ```
+
+:::tip Se o ros-dev-tools der conflito
+O guia oficial avisa: no Ubuntu 24.04, confira se `/etc/apt/sources.list.d/ubuntu.sources` tem `Suites: noble noble-updates noble-backports`.
+:::
 
 #### 3. Configurar Ambiente ROS2
 
 ```bash
 # Adicionar source automático
-echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
+echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc
 
-# Configurar DDS (middleware de comunicação)
+# Opcional: usar o Cyclone DDS como middleware (o padrão do Jazzy é o Fast DDS)
+sudo apt install -y ros-jazzy-rmw-cyclonedds-cpp
 echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
 
 # Configurar aliases úteis
 cat << 'EOF' >> ~/.bashrc
 alias cb='colcon build --symlink-install'
 alias cs='source install/setup.bash'
-alias killros='killall -9 gzserver gzclient; killall -9 rviz2'
 EOF
 
 source ~/.bashrc
@@ -309,22 +315,20 @@ source ~/.bashrc
 #### 5. Instalar Pacotes Adicionais
 
 ```bash
-# Navegação (Nav2)
-sudo apt install -y ros-humble-navigation2 ros-humble-nav2-bringup
+# Navegação (Nav2) e SLAM
+sudo apt install -y ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-slam-toolbox
 
-# Manipulação (MoveIt2)
-sudo apt install -y ros-humble-moveit
+# Manipulação (MoveIt 2)
+sudo apt install -y ros-jazzy-moveit
 
 # Visão computacional
-sudo apt install -y ros-humble-vision-msgs ros-humble-image-transport-plugins
+sudo apt install -y ros-jazzy-vision-msgs ros-jazzy-cv-bridge ros-jazzy-image-transport-plugins
 
-# Simuladores
-sudo apt install -y ros-humble-gazebo-ros-pkgs
+# Simulador (Gazebo Harmonic + ponte com o ROS)
+sudo apt install -y ros-jazzy-ros-gz
 
-# Ferramentas úteis
-sudo apt install -y \
-  ros-humble-rqt-* \
-  ros-humble-plotjuggler-ros
+# Ferramentas úteis (o rqt já vem no ros-jazzy-desktop)
+sudo apt install -y ros-jazzy-plotjuggler-ros
 ```
 
 ---
@@ -349,7 +353,7 @@ sudo apt install -y \
 ❌ NÃO NECESSÁRIO:
 - C++ (usaremos Python)
 - ROS1 (começaremos direto no ROS2)
-- Machine Learning (ensinado no módulo 8)
+- Machine Learning (introduzido no módulo 8)
 - Eletrônica (abstração via ROS2)
 ```
 
@@ -377,7 +381,7 @@ sudo apt install -y \
 | **1** | 💻 Introdução à Programação | 15 min | Setup, conceitos, ambiente | Workspace configurado |
 | **2** | 🐍 Python para Robótica | 25 min | NumPy, classes, async | Scripts de controle |
 | **3** | 🤖 ROS2 Fundamentos | 30 min | Nodes, topics, services | Publisher/Subscriber |
-| **4** | 🚀 ROS2 Avançado | 30 min | Actions, lifecycle, parameters | Action server completo |
+| **4** | 🚀 ROS2 Avançado | 30 min | Actions, parameters, TF2 | Action server completo |
 | **5** | 👁️ Visão Computacional | 35 min | OpenCV, detecção, tracking | Detector de objetos |
 | **6** | 🗺️ Navegação Autônoma | 30 min | Nav2, SLAM, path planning | Robô navegando |
 | **7** | 🦾 Manipulação | 30 min | MoveIt, inverse kinematics | Braço pegando objetos |
@@ -397,6 +401,7 @@ sudo apt install -y \
 #!/usr/bin/env python3
 # test_installation.py
 
+import os
 import sys
 import rclpy
 from rclpy.node import Node
@@ -405,7 +410,7 @@ class HelloHumanoid(Node):
     def __init__(self):
         super().__init__('hello_humanoid')
         self.get_logger().info('🤖 Hello from Humanoid Robot!')
-        self.get_logger().info(f'ROS2 Version: {rclpy.__version__}')
+        self.get_logger().info(f"ROS 2 distro: {os.environ.get('ROS_DISTRO', '?')}")
         self.get_logger().info(f'Python Version: {sys.version}')
 
 def main():
@@ -428,9 +433,9 @@ python3 test_installation.py
 
 **Output esperado:**
 ```
-[INFO] [hello_humanoid]: 🤖 Hello from Humanoid Robot!
-[INFO] [hello_humanoid]: ROS2 Version: 0.x.x
-[INFO] [hello_humanoid]: Python Version: 3.10.x
+[INFO] [<timestamp>] [hello_humanoid]: 🤖 Hello from Humanoid Robot!
+[INFO] [<timestamp>] [hello_humanoid]: ROS 2 distro: jazzy
+[INFO] [<timestamp>] [hello_humanoid]: Python Version: 3.12.x
 
 ✅ Instalação funcionando corretamente!
 🎉 Você está pronto para programar humanoides!
@@ -449,8 +454,8 @@ bash: ros2: command not found
 
 **Solução:**
 ```bash
-source /opt/ros/humble/setup.bash
-echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
+source /opt/ros/jazzy/setup.bash
+echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc
 ```
 
 ---
@@ -493,44 +498,15 @@ sudo usermod -a -G video $USER
 
 ---
 
-## 💼 Oportunidades de Carreira
+## 💼 Para Onde Isso Leva
 
-### Salários (EUA, 2025)
+Este curso não traz números de salário ou de vagas: eles mudam rápido e variam por país. Se quiser saber, consulte as páginas de vagas das empresas e pesquisas salariais com data e fonte.
 
-| Cargo | Júnior | Pleno | Sênior | Staff+ |
-|-------|--------|-------|--------|--------|
-| **Robotics Software Engineer** | $80k | $120k | $180k | $250k+ |
-| **ROS2 Developer** | $75k | $110k | $160k | $220k |
-| **Computer Vision Engineer** | $90k | $130k | $200k | $300k+ |
-| **AI/ML Robotics Engineer** | $100k | $150k | $250k | $400k+ |
-
-**Empresas contratando:**
-- 🚗 **Tesla:** Optimus team (Palo Alto, CA)
-- 🤖 **Boston Dynamics:** Software engineers (Waltham, MA)
-- 🏃 **Agility Robotics:** Digit development (Albany, OR)
-- 🦾 **Figure AI:** Humanoid development (Sunnyvale, CA)
-- 🐕 **Unitree:** International team (China/Remote)
-- 🏭 **Sanctuary AI:** Phoenix robot (Vancouver, Canada)
-- 🤖 **Apptronik:** Apollo robot (Austin, TX)
-
----
-
-### Habilidades Mais Valorizadas (2025)
-
-| Skill | Demanda | Salário Premium |
-|-------|---------|-----------------|
-| **ROS2 + Nav2** | 🔥🔥🔥🔥🔥 | +$25k |
-| **MoveIt2** | 🔥🔥🔥🔥 | +$20k |
-| **PyTorch + RL** | 🔥🔥🔥🔥🔥 | +$40k |
-| **Isaac Sim** | 🔥🔥🔥 | +$15k |
-| **Whole-Body Control** | 🔥🔥🔥🔥 | +$30k |
-| **Computer Vision (3D)** | 🔥🔥🔥🔥🔥 | +$35k |
-
-**Portfólio ideal:**
-- GitHub com 5+ projetos ROS2
-- Vídeos de robôs funcionando (YouTube)
-- Contribuições para projetos open-source
-- Blog técnico com posts sobre desafios resolvidos
+O que costuma pesar num portfólio de robótica:
+- Projetos ROS 2 públicos no GitHub, com README e instruções para rodar
+- Vídeos curtos do robô (simulado ou real) funcionando
+- Contribuições para projetos open-source (Nav2, MoveIt, Gazebo e outros)
+- Textos explicando problemas que você resolveu
 
 ---
 
@@ -538,9 +514,9 @@ sudo usermod -a -G video $USER
 
 ### Documentação Oficial
 
-- **ROS2:** https://docs.ros.org/en/humble/
-- **MoveIt2:** https://moveit.picknik.ai/humble/
-- **Nav2:** https://navigation.ros.org/
+- **ROS 2 Jazzy:** https://docs.ros.org/en/jazzy/
+- **MoveIt 2:** https://moveit.picknik.ai/main/index.html
+- **Nav2:** https://docs.nav2.org/
 - **Gazebo:** https://gazebosim.org/docs
 
 ### Comunidades
@@ -548,21 +524,19 @@ sudo usermod -a -G video $USER
 - **ROS Discourse:** https://discourse.ros.org/
 - **Robotics Stack Exchange:** https://robotics.stackexchange.com/
 - **r/ROS:** https://reddit.com/r/ROS
-- **Discord:** The Construct, ROS Developers
 
-### Cursos Complementares
+### Cursos Complementares (gratuitos)
 
-- **The Construct:** ROS2 for Beginners
-- **Udemy:** ROS2 for Robotics Developers
-- **Coursera:** Modern Robotics (Northwestern)
-- **MIT OCW:** Underactuated Robotics
+- **Tutoriais oficiais do ROS 2:** https://docs.ros.org/en/jazzy/Tutorials.html
+- **Modern Robotics (Northwestern, Kevin Lynch):** livro e vídeos em https://hades.mech.northwestern.edu/index.php/Modern_Robotics
+- **Underactuated Robotics (MIT, Russ Tedrake):** https://underactuated.mit.edu/
 
 ---
 
 ## ✅ Checklist de Conclusão
 
-- [ ] Ubuntu 22.04 instalado e funcionando
-- [ ] ROS2 Humble instalado (`ros2 --version` funciona)
+- [ ] Ubuntu 24.04 instalado e funcionando
+- [ ] ROS 2 Jazzy instalado (`printenv ROS_DISTRO` mostra `jazzy`)
 - [ ] Workspace `~/humanoid_ws` criado e compilado
 - [ ] Hello Humanoid rodou com sucesso
 - [ ] Entendi os 5 layers da arquitetura de software

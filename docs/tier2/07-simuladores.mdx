@@ -1,13 +1,17 @@
 ---
 sidebar_position: 7
 title: 7. Introdução a Simuladores
-description: Gazebo vs Isaac Sim vs Webots - quando usar cada um
+description: Gazebo, Isaac Sim, MuJoCo e Webots - quando usar cada um
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
 # 🌐 Introdução a Simuladores
+
+:::info Revisado em dezembro de 2026
+Versões, requisitos e comandos conferidos nas páginas oficiais do ROS 2 (docs.ros.org), do Gazebo (gazebosim.org), da NVIDIA (docs.isaacsim.omniverse.nvidia.com), do Webots (cyberbotics.com) e nos repositórios oficiais da Unitree no GitHub, em 22/12/2026.
+:::
 
 :::tip Objetivo do Módulo
 Entender as diferenças entre os principais simuladores e escolher o ideal para cada uso.
@@ -19,49 +23,53 @@ Entender as diferenças entre os principais simuladores e escolher o ideal para 
 
 ### Vantagens
 
-✅ **Segurança** - Testar sem risco de quebrar hardware  
-✅ **Custo** - Não precisa comprar robô de $90k  
-✅ **Velocidade** - Testar 1000 cenários em paralelo  
-✅ **Reprodutibilidade** - Mesmo teste, mesmos resultados  
+✅ **Segurança** - testar sem risco de quebrar o robô nem machucar alguém  
+✅ **Custo** - aprender sem ter o robô  
+✅ **Velocidade** - rodar muitos testes, inclusive em paralelo  
+✅ **Reprodutibilidade** - mesmo teste, mesmo resultado  
 
 ### Limitações
 
-❌ **Sim-to-Real Gap** - Comportamento difere do real  
-❌ **Física aproximada** - Colisões, fricção não são perfeitas  
-❌ **Sensores idealizados** - Sem ruído realista  
+❌ **Diferença simulação-realidade** (*sim-to-real gap*) - o robô real se comporta diferente  
+❌ **Física aproximada** - contato, atrito e folgas não são perfeitos  
+❌ **Sensores idealizados** - pouco ruído, sem as falhas do mundo real  
 
 ---
 
 ## 🏗️ Comparação de Simuladores
 
-| Aspecto | Gazebo Fortress | Isaac Sim | Webots |
-|---------|----------------|-----------|--------|
-| **Preço** | Grátis | Grátis | Grátis |
-| **Física** | ODE/Bullet/DART | PhysX 5 | ODE |
-| **Gráficos** | OpenGL | Ray tracing (RTX) | OpenGL |
-| **ROS2** | Nativo | Plugin | Plugin |
-| **GPU Necessária** | Não | NVIDIA RTX obrigatória | Não |
-| **IA/ML** | Básico | Nativo (Pytorch) | Básico |
-| **Curva Aprendizado** | Moderada | Íngreme | Fácil |
-| **Comunidade** | Grande (10+ anos) | Crescendo | Média |
+| Aspecto | Gazebo (Harmonic/Jetty) | Isaac Sim | MuJoCo | Webots |
+|---------|-------------------------|-----------|--------|--------|
+| **Preço** | Grátis, código aberto | Grátis para baixar | Grátis, código aberto | Grátis, código aberto |
+| **Ponto forte** | Integração com ROS 2 | Render realista, IA, muitos robôs em paralelo (com Isaac Lab) | Física de contato rápida, muito usada em aprendizado por reforço | Interface simples, ensino |
+| **GPU NVIDIA** | Não obrigatória | Obrigatória (RTX) | Não obrigatória | Não obrigatória |
+| **Ligação com o G1** | URDF oficial do G1 existe, mas a Unitree não publica um pacote de caminhada no Gazebo | Repositórios oficiais `unitree_sim_isaaclab` e `unitree_rl_lab` | Repositório oficial `unitree_mujoco` | Sem pacote oficial da Unitree |
+
+:::note Gazebo "Classic" acabou
+O antigo Gazebo 11 ("Gazebo Classic", pacotes `gazebo_ros_pkgs`) chegou ao fim da vida. Use o Gazebo novo (Fortress, Harmonic ou Jetty), escolhido conforme sua versão do ROS 2.
+:::
 
 ---
 
-## 🔧 Gazebo Fortress
+## 🔧 Gazebo
 
 ### Quando Usar
 
-✅ Aprender ROS2  
-✅ Testes rápidos de navegação  
-✅ Hardware limitado (sem GPU dedicada)  
-✅ Projetos open-source colaborativos  
+✅ Aprender ROS 2  
+✅ Testes de navegação e sensores  
+✅ Computador sem GPU dedicada  
 
-### Instalação
+### Qual versão
 
-```bash
-sudo apt install ros-humble-gazebo-ros-pkgs
-gazebo --version  # Deve mostrar Gazebo 11.x
-```
+A página oficial [Installing Gazebo with ROS](https://gazebosim.org/docs/latest/ros_installation/) (acesso 22/12/2026) recomenda estes pares:
+
+| ROS 2 | Gazebo recomendado |
+|-------|--------------------|
+| Lyrical Luth (LTS mais nova, maio de 2026) | Jetty |
+| Jazzy Jalisco (LTS até maio de 2029) | Harmonic |
+| Humble Hawksbill (LTS até maio de 2027) | Fortress |
+
+Detalhes no próximo módulo.
 
 ---
 
@@ -69,24 +77,30 @@ gazebo --version  # Deve mostrar Gazebo 11.x
 
 ### Quando Usar
 
-✅ IA/Reinforcement Learning  
-✅ Gráficos ultra-realistas (ray tracing)  
-✅ Simulação de frota (100+ robôs)  
-✅ Treinar modelos de visão  
+✅ Aprendizado por reforço (com Isaac Lab)  
+✅ Imagens realistas para treinar visão  
+✅ Muitos robôs simulados em paralelo  
 
-### Requisitos
+### Requisitos mínimos (versão 6.3)
 
-- **GPU:** NVIDIA RTX 2060 ou superior  
-- **VRAM:** 8 GB mínimo (16 GB recomendado)  
-- **RAM:** 32 GB  
-- **Armazenamento:** 50 GB  
+Segundo a [página oficial de requisitos](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html) (acesso 22/12/2026):
+
+- **Sistema:** Ubuntu 24.04/26.04 ou Windows 11
+- **GPU:** GeForce RTX 4080 ou equivalente, **16 GB de VRAM**
+- **RAM:** 32 GB
+- **Armazenamento:** 50 GB SSD
+
+Para treinar com Isaac Lab, a NVIDIA avisa que é preciso mais RAM e VRAM.
 
 ### Instalação
 
-```bash
-# Download: https://developer.nvidia.com/isaac-sim
-# Requer conta NVIDIA (grátis)
-```
+Siga o [guia oficial de instalação](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/index.html). Há quatro caminhos: estação de trabalho, contêiner, nuvem ou pacote Python (`pip`).
+
+---
+
+## 🦾 MuJoCo (o simulador oficial da Unitree)
+
+O repositório [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco) (acesso 22/12/2026) junta o MuJoCo com o SDK da Unitree. O mesmo programa que você escreve com `unitree_sdk2`, `unitree_sdk2_python` ou `unitree_ros2` roda no simulador e depois no robô real. Tem versão em C++ (recomendada) e em Python.
 
 ---
 
@@ -99,6 +113,8 @@ gazebo --version  # Deve mostrar Gazebo 11.x
 ✅ Prototipagem rápida  
 
 ### Instalação
+
+Veja o [guia oficial de instalação do Webots](https://cyberbotics.com/doc/guide/installation-procedure). No Ubuntu, uma das opções é:
 
 ```bash
 sudo snap install webots
@@ -113,18 +129,18 @@ sudo snap install webots
 
 **Recomendação:** Gazebo
 
-- Mais tutoriais disponíveis
-- Integração perfeita com ROS2
-- Roda em qualquer PC
+- Muitos tutoriais oficiais
+- Integração direta com ROS 2
+- Roda em PC comum
 
 </TabItem>
 <TabItem value="ai" label="🧠 IA/ML">
 
-**Recomendação:** Isaac Sim
+**Recomendação:** Isaac Sim + Isaac Lab, ou MuJoCo
 
-- Domínio randomization nativo
-- PyTorch integrado
-- Sintético dataset generation
+- Randomização de domínio
+- Treino de políticas com PyTorch
+- A Unitree publica exemplos para os dois (`unitree_rl_lab`, `unitree_rl_gym`, `unitree_mujoco`)
 
 </TabItem>
 <TabItem value="education" label="👨‍🏫 Educação">
@@ -132,8 +148,8 @@ sudo snap install webots
 **Recomendação:** Webots
 
 - Interface gráfica intuitiva
-- Controladores em Python/C++
-- Documentação excelente
+- Controladores em Python ou C++
+- Boa documentação
 
 </TabItem>
 </Tabs>
@@ -143,7 +159,7 @@ sudo snap install webots
 ## 🔗 Próximos Passos
 
 :::tip Próximo Módulo
-**[🏗️ Gazebo Fortress →](./gazebo)**
+**[🏗️ Gazebo →](./gazebo)**
 
 Instalação, criação de mundos e física.
 :::

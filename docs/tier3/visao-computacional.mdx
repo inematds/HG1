@@ -9,12 +9,22 @@ import TabItem from '@theme/TabItem';
 
 # 👁️ Visão Computacional
 
+:::info Revisado em dezembro de 2026
+Código conferido em 22/12/2026 contra o código-fonte do OpenCV e do opencv_contrib no GitHub (cabeçalhos do `aruco` e do `tracking`, e o tutorial oficial de ArUco), o pacote `python3-opencv` do Ubuntu 24.04 e a documentação da Ultralytics (docs.ultralytics.com). Corrigidos: API do ArUco (mudou no OpenCV 4.7), tracker MOSSE (foi para `cv2.legacy`), exportação INT8, nomes de nó das subclasses e imports. Saíram FPS e uso de RAM sem fonte e os "casos de produção" de Optimus, Figure e Spot, que não tinham fonte.
+:::
+
 :::tip Objetivo do Módulo
-Dominar visão computacional para robôs humanoides: OpenCV para processamento de imagens, YOLO para detecção de objetos, algoritmos de tracking e integração completa com ROS2. Aprenda as técnicas usadas por Tesla Optimus, Figure 01 e Agility Digit para perceber e interagir com o mundo.
+Visão computacional para robôs: OpenCV para processar imagens, YOLO para detectar objetos, tracking e integração com ROS 2.
+:::
+
+:::note Instalação
+- OpenCV e cv_bridge pelo apt: `sudo apt install python3-opencv ros-jazzy-cv-bridge`. No Ubuntu 24.04, o `python3-opencv` é a versão **4.6** e já inclui os módulos contrib ([packages.ubuntu.com](https://packages.ubuntu.com/noble/python3-opencv), acesso em 22/12/2026).
+- O Ubuntu 24.04 não deixa usar `pip install` direto no Python do sistema (PEP 668). Para o YOLO, crie um ambiente virtual que enxergue os pacotes do ROS: `python3 -m venv --system-site-packages ~/venv-visao`, depois `source ~/venv-visao/bin/activate` e `pip install ultralytics`.
+- Atenção: o `ultralytics` instala o `opencv-python` do pip (sem os módulos contrib, como CSRT/KCF) e pode atualizar o NumPy. Isso pode esconder a versão do apt e quebrar o `cv_bridge`. Se acontecer, rode o detector YOLO num venv separado do nó ROS, ou teste com cuidado antes de misturar.
 :::
 
 **Duração estimada:** 50 minutos
-**Pré-requisitos:** Módulos 1-4 (Python, ROS2, TF2)
+**Pré-requisitos:** Módulos 1-4 (Python, ROS 2, TF2)
 
 ---
 
@@ -49,12 +59,11 @@ class CameraProcessor(Node):
     """
     Nó base para processamento de imagens.
     Converte mensagens ROS Image para arrays NumPy/OpenCV.
-
-    Usado em todos os humanoides: Atlas, Optimus, Figure 01, Digit.
+    As subclasses passam o próprio nome de nó.
     """
 
-    def __init__(self):
-        super().__init__('camera_processor')
+    def __init__(self, node_name='camera_processor'):
+        super().__init__(node_name)
 
         # Bridge ROS ↔ OpenCV
         self.bridge = CvBridge()
@@ -113,10 +122,10 @@ class CameraProcessor(Node):
             # CONVERTER ROS IMAGE → OPENCV
             # ====================================
             # Encodings comuns:
-            # - 'bgr8': RGB 8-bit (mais comum)
+            # - 'bgr8': BGR 8-bit (ordem de canais do OpenCV)
             # - 'mono8': Grayscale 8-bit
             # - 'rgb8': RGB 8-bit
-            # - '32FC1': Depth map 32-bit float
+            # - '16UC1' / '32FC1': profundidade (mm em uint16 ou m em float32)
 
             cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
 
@@ -171,15 +180,11 @@ if __name__ == '__main__':
 ```python
 class ColorDetector(CameraProcessor):
     """
-    Detectar objetos por cor.
-
-    Caso de uso real: Tesla Optimus detecta objetos vermelhos (botão de emergência),
-    objetos azuis (ferramentas), etc.
+    Detectar objetos por cor (ex.: uma bola vermelha, uma caixa azul).
     """
 
     def __init__(self):
-        super().__init__()
-        self.node_name = 'color_detector'
+        super().__init__('color_detector')
 
         # Declarar parâmetros para ajuste dinâmico de cores
         self.declare_parameter('target_color', 'red')
@@ -332,30 +337,30 @@ def detect_features(image):
 
 ## 🤖 YOLO: Detecção de Objetos com Deep Learning
 
-### YOLOv5 com PyTorch
+### YOLO com a biblioteca Ultralytics
+
+A Ultralytics mantém vários modelos YOLO. Em 22/12/2026, a documentação oficial aponta o **YOLO26** (janeiro de 2026) como o mais novo e recomenda YOLO26 ou YOLO11 para uso estável ([docs.ultralytics.com/models](https://docs.ultralytics.com/models/)). O exemplo usa `yolo11n.pt`; trocar para `yolo26n.pt` não muda o código. Licença: AGPL-3.0 (ou licença comercial da Ultralytics).
 
 ```python
+import cv2
+import numpy as np
+import rclpy
 import torch
 from ultralytics import YOLO
 
 class YOLODetector(CameraProcessor):
     """
-    Detector de objetos usando YOLO.
-
-    YOLO (You Only Look Once) é usado em:
-    - Tesla Optimus: detectar ferramentas, objetos, pessoas
-    - Figure 01: detectar caixas, produtos em warehouse
-    - Agility Digit: detectar obstáculos, pacotes
+    Detector de objetos usando YOLO (modelo pré-treinado no COCO).
+    CameraProcessor é a classe definida no início deste módulo.
     """
 
     def __init__(self):
-        super().__init__()
-        self.node_name = 'yolo_detector'
+        super().__init__('yolo_detector')
 
         # ====================================
         # Parâmetros
         # ====================================
-        self.declare_parameter('model_name', 'yolov8n.pt')  # n=nano (rápido)
+        self.declare_parameter('model_name', 'yolo11n.pt')  # n=nano (mais leve); baixa sozinho na 1ª vez
         self.declare_parameter('confidence_threshold', 0.5)
         self.declare_parameter('device', 'cuda')  # 'cuda' ou 'cpu'
 
@@ -467,59 +472,14 @@ if __name__ == '__main__':
     main()
 ```
 
-### Comparação de Modelos YOLO
+### Escolher o Tamanho do Modelo
 
-<Tabs>
-<TabItem value="yolov8n" label="YOLOv8 Nano (Recomendado)">
+Cada família YOLO vem em tamanhos `n`, `s`, `m`, `l`, `x` (ex.: `yolo11n.pt` … `yolo11x.pt`). Quanto maior, mais preciso e mais lento. A precisão (mAP no COCO) e a velocidade medida pela Ultralytics de cada tamanho estão na tabela da página do modelo, por exemplo [YOLO11](https://docs.ultralytics.com/models/yolo11/).
 
-```python
-# Mais rápido, ideal para tempo real em humanoides
-model = YOLO('yolov8n.pt')
-
-# Performance:
-# - Velocidade: ~45 FPS em RTX 3060
-# - mAP: 37.3%
-# - Tamanho: 6 MB
-# - Uso de RAM: ~500 MB
-
-# Use quando: Precisa de baixa latência (<50ms)
-```
-
-</TabItem>
-<TabItem value="yolov8s" label="YOLOv8 Small">
-
-```python
-# Balanço entre velocidade e precisão
-model = YOLO('yolov8s.pt')
-
-# Performance:
-# - Velocidade: ~30 FPS em RTX 3060
-# - mAP: 44.9%
-# - Tamanho: 22 MB
-# - Uso de RAM: ~1 GB
-
-# Use quando: Quer melhor precisão sem sacrificar muito FPS
-```
-
-</TabItem>
-<TabItem value="yolov8m" label="YOLOv8 Medium">
-
-```python
-# Alta precisão para tarefas críticas
-model = YOLO('yolov8m.pt')
-
-# Performance:
-# - Velocidade: ~18 FPS em RTX 3060
-# - mAP: 50.2%
-# - Tamanho: 52 MB
-# - Uso de RAM: ~2 GB
-
-# Use quando: Precisão é mais importante que velocidade
-# (ex: identificar ferramentas específicas antes de pegar)
-```
-
-</TabItem>
-</Tabs>
+Regra prática:
+- **n ou s:** tempo real em placas embarcadas ou CPU
+- **m:** quando a precisão importa mais que o FPS
+- Meça no **seu** hardware: o FPS depende da GPU, da resolução e do formato de exportação
 
 ---
 
@@ -532,15 +492,14 @@ import cv2
 
 class ObjectTracker(CameraProcessor):
     """
-    Rastrear objetos entre frames.
+    Rastrear objetos entre frames (ex.: seguir uma caixa enquanto o robô anda).
 
-    Caso de uso: Tesla Optimus rastreando mão de humano para handshake,
-    ou Figure 01 rastreando caixa durante movimento.
+    CSRT e KCF vêm do módulo contrib "tracking" do OpenCV
+    (incluído no python3-opencv do Ubuntu e no pip opencv-contrib-python).
     """
 
     def __init__(self):
-        super().__init__()
-        self.node_name = 'object_tracker'
+        super().__init__('object_tracker')
 
         self.declare_parameter('tracker_type', 'CSRT')
 
@@ -571,8 +530,8 @@ class ObjectTracker(CameraProcessor):
 
         elif tracker_type == 'MOSSE':
             # Minimum Output Sum of Squared Error
-            # Muito rápido, menos robusto
-            self.tracker = cv2.TrackerMOSSE_create()
+            # Muito rápido, menos robusto. Desde o OpenCV 4.5.1 só existe em cv2.legacy
+            self.tracker = cv2.legacy.TrackerMOSSE_create()
 
         elif tracker_type == 'MIL':
             # Multiple Instance Learning
@@ -593,10 +552,10 @@ class ObjectTracker(CameraProcessor):
         Atualizar tracking a cada frame.
         """
         if not self.tracking:
-            # Modo de detecção: esperar usuário selecionar objeto
-            # Em produção, YOLO detectaria automaticamente
+            # Ainda sem alvo: chame initialize_tracker(image, bbox)
+            # com uma caixa vinda do YOLO ou de cv2.selectROI()
             cv2.putText(
-                image, 'Pressione "s" para selecionar objeto',
+                image, 'Aguardando alvo para rastrear',
                 (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2
             )
             return image
@@ -639,25 +598,22 @@ class ObjectTracker(CameraProcessor):
 ### Kalman Filter para Tracking Suave
 
 ```python
+import cv2
 import numpy as np
 
 class KalmanTracker:
     """
-    Filtro de Kalman para suavizar tracking e prever posições futuras.
-
-    Usado em: Todos os humanoides para prever movimento de objetos
-    e compensar latência de visão (~30-50ms).
+    Filtro de Kalman (velocidade constante) para suavizar a posição de um
+    objeto na imagem e prever onde ele estará no próximo frame.
     """
 
-    def __init__(self):
-        # Inicializar Kalman Filter
+    def __init__(self, dt=1.0):
         # Estado: [x, y, vx, vy] (posição + velocidade)
         self.kf = cv2.KalmanFilter(4, 2)  # 4 estados, 2 medições
 
-        # Matrix de transição de estado
+        # Matriz de transição de estado
         # x_new = x + vx * dt
         # y_new = y + vy * dt
-        dt = 1.0
         self.kf.transitionMatrix = np.array([
             [1, 0, dt, 0],
             [0, 1, 0, dt],
@@ -665,44 +621,36 @@ class KalmanTracker:
             [0, 0, 0, 1]
         ], dtype=np.float32)
 
-        # Matrix de medição (medimos apenas x, y)
+        # Matriz de medição (medimos apenas x, y)
         self.kf.measurementMatrix = np.array([
             [1, 0, 0, 0],
             [0, 1, 0, 0]
         ], dtype=np.float32)
 
-        # Ruído de processo
         self.kf.processNoiseCov = np.eye(4, dtype=np.float32) * 0.03
-
-        # Ruído de medição
-        self.kf.measurementNoiseCov = np.eye(2, dtype=np.float32) * 1
+        self.kf.measurementNoiseCov = np.eye(2, dtype=np.float32) * 1.0
 
     def predict(self):
-        """Prever próxima posição."""
+        """Prever a próxima posição."""
         prediction = self.kf.predict()
-        return int(prediction[0]), int(prediction[1])
+        return float(prediction[0, 0]), float(prediction[1, 0])
 
     def update(self, x, y):
-        """Atualizar com nova medição."""
-        measurement = np.array([[np.float32(x)], [np.float32(y)]])
-        self.kf.correct(measurement)
+        """Corrigir com uma nova medição e devolver a posição filtrada."""
+        measurement = np.array([[x], [y]], dtype=np.float32)
+        corrected = self.kf.correct(measurement)
+        return float(corrected[0, 0]), float(corrected[1, 0])
 
-# Uso:
+# Uso (pseudocódigo: detect_object e frames vêm do seu sistema)
 tracker = KalmanTracker()
 
-for frame in video:
-    # Detectar objeto
-    detected_x, detected_y = detect_object(frame)
-
-    # Prever onde deveria estar
-    predicted_x, predicted_y = tracker.predict()
-
-    # Atualizar com medição real
-    tracker.update(detected_x, detected_y)
-
-    # Usar posição suavizada para controle do robô
-    smooth_x = (predicted_x + detected_x) // 2
-    smooth_y = (predicted_y + detected_y) // 2
+for frame in frames:
+    predicted_x, predicted_y = tracker.predict()   # onde deve estar
+    detection = detect_object(frame)               # pode falhar (None)
+    if detection is not None:
+        smooth_x, smooth_y = tracker.update(*detection)
+    else:
+        smooth_x, smooth_y = predicted_x, predicted_y  # segue a previsão
 ```
 
 ---
@@ -712,88 +660,88 @@ for frame in video:
 ### Depth Camera: Estimar Distância
 
 ```python
-from sensor_msgs.msg import Image
 import cv2
+import numpy as np
+from cv_bridge import CvBridge
+from rclpy.node import Node
+from sensor_msgs.msg import CameraInfo, Image
 
 class DepthProcessor(Node):
     """
-    Processar depth camera (RealSense, Kinect, ZED).
+    Processar uma câmera de profundidade (RGB-D).
 
-    Humanoides usam depth para:
-    - Estimar distância até objetos
-    - Evitar colisões
-    - Mapear ambiente 3D
+    Os nomes de tópico abaixo seguem o driver realsense2_camera; outras
+    câmeras usam nomes diferentes (confira com `ros2 topic list`).
     """
 
     def __init__(self):
         super().__init__('depth_processor')
         self.bridge = CvBridge()
+        self.camera_matrix = None
 
-        # Subscribers
         self.rgb_sub = self.create_subscription(
             Image, '/camera/color/image_raw', self.rgb_callback, 10
         )
         self.depth_sub = self.create_subscription(
-            Image, '/camera/depth/image_raw', self.depth_callback, 10
+            Image, '/camera/depth/image_rect_raw', self.depth_callback, 10
+        )
+        self.info_sub = self.create_subscription(
+            CameraInfo, '/camera/depth/camera_info', self.info_callback, 10
         )
 
         self.rgb_image = None
-        self.depth_image = None
+        self.depth_image = None  # sempre em metros (float32)
+
+    def info_callback(self, msg):
+        self.camera_matrix = np.array(msg.k).reshape(3, 3)
 
     def rgb_callback(self, msg):
         self.rgb_image = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
 
     def depth_callback(self, msg):
-        # Depth geralmente é 32FC1 (float32) em metros
-        self.depth_image = self.bridge.imgmsg_to_cv2(msg, '32FC1')
+        depth = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
+        if msg.encoding == '16UC1':
+            # Convenção REP 118: 16UC1 em milímetros
+            depth = depth.astype(np.float32) / 1000.0
+        self.depth_image = depth
 
         if self.rgb_image is not None:
             self.process_rgbd()
 
     def process_rgbd(self):
-        """
-        Combinar RGB + Depth para detecção 3D.
-        """
-        # Exemplo: Detectar objetos próximos (< 1 metro)
+        """Destacar o que está a menos de 1 m (só visualização)."""
         close_mask = (self.depth_image < 1.0) & (self.depth_image > 0.1)
 
-        # Visualizar
         depth_colored = cv2.applyColorMap(
             cv2.convertScaleAbs(self.depth_image, alpha=50),
             cv2.COLORMAP_JET
         )
-
-        # Destacar objetos próximos em vermelho
         depth_colored[close_mask] = [0, 0, 255]
 
-        # Mostrar lado a lado
-        combined = np.hstack([self.rgb_image, depth_colored])
-
-        cv2.imshow('RGB + Depth', combined)
+        # RGB e profundidade podem ter resoluções diferentes
+        if depth_colored.shape[:2] == self.rgb_image.shape[:2]:
+            cv2.imshow('RGB + Depth', np.hstack([self.rgb_image, depth_colored]))
+        else:
+            cv2.imshow('Depth', depth_colored)
         cv2.waitKey(1)
 
     def get_3d_position(self, pixel_x, pixel_y):
         """
-        Converter pixel 2D + depth → posição 3D.
-
-        Requer calibração da câmera (camera_matrix).
+        Pixel 2D + profundidade → ponto 3D no frame óptico da câmera
+        (modelo pinhole; z para a frente, x para a direita, y para baixo).
         """
         if self.depth_image is None or self.camera_matrix is None:
             return None
 
-        # Ler profundidade no pixel
-        depth = self.depth_image[pixel_y, pixel_x]
-
+        depth = float(self.depth_image[pixel_y, pixel_x])
         if depth == 0 or np.isnan(depth):
             return None  # Sem leitura válida
 
-        # Parâmetros intrínsecos da câmera
         fx = self.camera_matrix[0, 0]
         fy = self.camera_matrix[1, 1]
         cx = self.camera_matrix[0, 2]
         cy = self.camera_matrix[1, 2]
 
-        # Converter para 3D
         x = (pixel_x - cx) * depth / fx
         y = (pixel_y - cy) * depth / fy
         z = depth
@@ -804,67 +752,79 @@ class DepthProcessor(Node):
 ### ArUco Markers: Detecção de Pose Precisa
 
 ```python
+import cv2
 import cv2.aruco as aruco
+import numpy as np
 
 class ArucoDetector(CameraProcessor):
     """
-    Detectar marcadores ArUco para estimação de pose 6DOF.
+    Detectar marcadores ArUco e estimar a pose 6DOF de cada um.
 
-    Usado em:
-    - Calibração de espaço de trabalho
-    - Localização precisa de objetos
-    - Hand-eye calibration
+    Usado em: calibração do espaço de trabalho, localização de objetos,
+    calibração câmera-braço (hand-eye).
     """
 
     def __init__(self):
-        super().__init__()
+        super().__init__('aruco_detector')
 
-        # Dicionário de ArUco (4x4, 50 marcadores)
         self.aruco_dict = aruco.getPredefinedDictionary(aruco.DICT_4X4_50)
-        self.aruco_params = aruco.DetectorParameters()
 
-        # Tamanho real do marcador (em metros)
+        # A API mudou no OpenCV 4.7. O apt do Ubuntu 24.04 traz a 4.6.
+        if hasattr(aruco, 'ArucoDetector'):          # OpenCV 4.7 ou mais nova
+            self.detector = aruco.ArucoDetector(self.aruco_dict, aruco.DetectorParameters())
+        else:                                        # OpenCV 4.6
+            self.detector = None
+            self.aruco_params = aruco.DetectorParameters_create()
+
+        # Tamanho real do lado do marcador (em metros)
         self.declare_parameter('marker_size', 0.05)  # 5cm
 
+    def detect(self, gray):
+        if self.detector is not None:
+            return self.detector.detectMarkers(gray)
+        return aruco.detectMarkers(gray, self.aruco_dict, parameters=self.aruco_params)
+
     def process_image(self, image):
-        """
-        Detectar marcadores ArUco e estimar pose 3D.
-        """
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        corners, ids, _rejected = self.detect(gray)
 
-        # Detectar marcadores
-        corners, ids, rejected = aruco.detectMarkers(
-            gray, self.aruco_dict, parameters=self.aruco_params
-        )
+        if ids is None:
+            return image
 
-        if ids is not None:
-            # Desenhar marcadores detectados
-            aruco.drawDetectedMarkers(image, corners, ids)
+        aruco.drawDetectedMarkers(image, corners, ids)
 
-            if self.camera_matrix is not None:
-                # Estimar pose 3D de cada marcador
-                marker_size = self.get_parameter('marker_size').value
+        if self.camera_matrix is None:
+            return image  # sem calibração (camera_info) não há pose 3D
 
-                rvecs, tvecs, _ = aruco.estimatePoseSingleMarkers(
-                    corners, marker_size, self.camera_matrix, self.dist_coeffs
-                )
+        s = self.get_parameter('marker_size').value / 2.0
+        # Cantos do marcador no frame dele, na ordem que o ArUco devolve
+        object_points = np.array([
+            [-s,  s, 0], [ s,  s, 0], [ s, -s, 0], [-s, -s, 0]
+        ], dtype=np.float32)
 
-                for i in range(len(ids)):
-                    # Desenhar eixos 3D
-                    cv2.drawFrameAxes(
-                        image, self.camera_matrix, self.dist_coeffs,
-                        rvecs[i], tvecs[i], marker_size * 0.5
-                    )
+        for marker_corners, marker_id in zip(corners, ids.flatten()):
+            ok, rvec, tvec = cv2.solvePnP(
+                object_points, marker_corners.reshape(4, 2),
+                self.camera_matrix, self.dist_coeffs,
+                flags=cv2.SOLVEPNP_IPPE_SQUARE
+            )
+            if not ok:
+                continue
 
-                    # Informações de pose
-                    x, y, z = tvecs[i][0]
-                    self.get_logger().info(
-                        f'Marcador {ids[i][0]}: '
-                        f'posição=({x:.3f}, {y:.3f}, {z:.3f})m'
-                    )
+            cv2.drawFrameAxes(image, self.camera_matrix, self.dist_coeffs,
+                              rvec, tvec, s)
+
+            x, y, z = tvec.flatten()
+            self.get_logger().info(
+                f'Marcador {marker_id}: posição=({x:.3f}, {y:.3f}, {z:.3f}) m'
+            )
 
         return image
 ```
+
+:::note Por que solvePnP?
+A função `aruco.estimatePoseSingleMarkers` está marcada como obsoleta (*deprecated*) no OpenCV 4.7+; o cabeçalho oficial diz "Use cv::solvePnP". O tutorial oficial de detecção de ArUco também usa `cv2.solvePnP` ([docs.opencv.org](https://docs.opencv.org/4.x/d5/dae/tutorial_aruco_detection.html)). `solvePnP` funciona tanto na 4.6 quanto nas novas.
+:::
 
 ---
 
@@ -872,24 +832,26 @@ class ArucoDetector(CameraProcessor):
 
 ### Problema 1: YOLO Muito Lento
 
-**Sintoma:** FPS < 10, latência alta
+**Sintoma:** FPS abaixo de 10, latência alta
 
 **Soluções:**
 
 ```python
 # 1. Usar modelo menor
-model = YOLO('yolov8n.pt')  # Ao invés de yolov8m.pt
+model = YOLO('yolo11n.pt')  # Ao invés de yolo11m.pt
 
-# 2. Reduzir resolução da imagem
-image_resized = cv2.resize(image, (640, 480))  # Ao invés de 1920x1080
+# 2. Controlar a resolução de entrada do modelo
+results = model(image, imgsz=640)
 
 # 3. Pular frames (processar 1 a cada N frames)
 self.frame_count += 1
 if self.frame_count % 3 != 0:
     return image  # Pular este frame
 
-# 4. Usar INT8 quantization (inferência 4x mais rápida)
-model.export(format='onnx', int8=True)
+# 4. Exportar para um runtime otimizado (ex.: TensorRT na NVIDIA, OpenVINO na Intel)
+#    e, se quiser, com precisão reduzida. As opções de cada formato estão em
+#    https://docs.ultralytics.com/modes/export/
+model.export(format='onnx')
 ```
 
 ### Problema 2: Detecção de Cores Instável
@@ -903,10 +865,10 @@ model.export(format='onnx', int8=True)
 clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
 hsv[:, :, 2] = clahe.apply(hsv[:, :, 2])  # Aplicar no canal V
 
-# Usar filtro temporal (média dos últimos N frames)
-self.color_detections.append(current_detection)
-if len(self.color_detections) > 5:
-    self.color_detections.pop(0)
+# Usar filtro temporal (média dos últimos N centros detectados)
+from collections import deque
+self.color_detections = deque(maxlen=5)   # no __init__
+self.color_detections.append((cx, cy))    # a cada frame
 stable_detection = np.mean(self.color_detections, axis=0)
 ```
 
@@ -915,47 +877,21 @@ stable_detection = np.mean(self.color_detections, axis=0)
 **Solução:** Combinar tracker com detector
 
 ```python
-# Re-detectar a cada N frames com YOLO
+# Re-detectar a cada N frames com YOLO (esboço)
 if self.frame_count % 30 == 0:  # A cada 30 frames
-    detections = self.yolo_detect(image)
-    if len(detections) > 0:
-        # Reinicializar tracker com nova detecção
-        self.tracker.init(image, detections[0].bbox)
+    results = self.model(image, verbose=False)
+    boxes = results[0].boxes
+    if len(boxes) > 0:
+        x1, y1, x2, y2 = map(int, boxes.xyxy[0])
+        # Os trackers do OpenCV esperam (x, y, largura, altura)
+        self.initialize_tracker(image, (x1, y1, x2 - x1, y2 - y1))
 ```
 
 ---
 
-## 🏭 Casos de Uso em Produção
+## 🏭 E no Unitree G1?
 
-### Tesla Optimus
-
-**Stack de visão:**
-- **8 câmeras** (360° coverage)
-- **YOLOv8** customizado para objetos de fábrica
-- **Depth estimation** via stereo (sem LIDAR)
-- **Tracking multi-objeto** com Kalman Filters
-
-**Caso:** Sortear peças na Gigafactory
-1. Câmera detecta 5 objetos diferentes na esteira
-2. YOLO classifica cada um (bateria, motor, parafuso, etc.)
-3. Tracking mantém ID de cada objeto enquanto se move
-4. Sistema decide qual pegar baseado em prioridade
-5. Depth estima distância exata para planejamento de trajetória
-
-### Figure 01
-
-**Visão para warehouse:**
-- **RealSense D435i** (RGB-D camera)
-- **Segmentation** para distinguir caixas individuais em pilhas
-- **ArUco markers** em prateleiras para localização precisa
-- **OCR** para ler códigos de barras
-
-### Boston Dynamics Spot
-
-**Mesmo não sendo humanoide, usa técnicas similares:**
-- 5 câmeras stereo para navegação 360°
-- Detecção de obstáculos em tempo real
-- Visual SLAM para mapeamento
+A Unitree lista para o G1 uma **câmera de profundidade** e um **LiDAR 3D** ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026). Tudo neste módulo (cv_bridge, OpenCV, YOLO, profundidade) se aplica a imagens dessas fontes, desde que estejam publicadas como tópicos ROS 2. Lembre que só o **G1 EDU** dá acesso de desenvolvedor ao robô.
 
 ---
 
@@ -981,11 +917,11 @@ Antes de avançar, certifique-se de que você consegue:
 :::tip Próximo Módulo
 **[🗺️ Navegação Autônoma →](./navegacao-autonoma)**
 
-Dominar Nav2, SLAM, mapeamento e planejamento de trajetória. Aprenda como humanoides navegam autonomamente em ambientes complexos usando LIDAR, odometria e mapas.
+Nav2, SLAM, mapeamento e planejamento de trajetória com LIDAR, odometria e mapas.
 :::
 
 **Recursos adicionais:**
 - [OpenCV Tutorials](https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html)
-- [Ultralytics YOLOv8 Docs](https://docs.ultralytics.com/)
+- [Ultralytics Docs](https://docs.ultralytics.com/)
 - [RealSense SDK](https://github.com/IntelRealSense/librealsense)
-- [cv_bridge Tutorial](https://wiki.ros.org/cv_bridge/Tutorials)
+- [cv_bridge (vision_opencv, ROS 2)](https://github.com/ros-perception/vision_opencv/tree/rolling/cv_bridge)

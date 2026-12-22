@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: 2. Segurança Operacional
-description: Protocolos de segurança para trabalhar com robôs humanoides sem acidentes
+description: Procedimentos de segurança para trabalhar com robôs humanoides sem acidentes
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,137 +9,94 @@ import TabItem from '@theme/TabItem';
 
 # 🛡️ Segurança Operacional com Humanoides
 
+:::info Revisado em dezembro de 2026
+Saíram a tabela de "dados reais de acidentes" (sem fonte verificável), os custos de acidentes, a lista de cursos com preços e os comandos inventados (`go_to_home_position()`, `ssh robot@192.168.1.100`, `enable_gravity_compensation()`). Os procedimentos agora seguem o manual do usuário do G1 (V1.6), o manual do controle remoto e o manual da bateria, ligados na página oficial do app (unitree.com/app/g1), e a pesquisa de normas do curso (ISO), conferidos em 22/12/2026.
+:::
+
 :::danger Segurança em Primeiro Lugar
-Um robô humanoide de 50-80kg movendo-se a 1.5 m/s pode causar **lesões graves**. Este módulo pode salvar vidas - incluindo a sua.
+Até um humanoide pequeno como o Unitree G1 (cerca de 35 kg e 1,32 m) pode ferir alguém ao cair ou ao bater. O manual oficial diz que ele **não é brinquedo** e **não é para menores de 18 anos**.
 :::
 
 ---
 
 ## ⚠️ Por Que Segurança é Crítica?
 
-### 📊 Dados Reais de Acidentes (2020-2024)
+Um humanoide se equilibra de forma ativa: se o controle falhar, ele cai. Os riscos principais são:
 
-| Tipo de Acidente | Frequência | Gravidade | Causa Principal |
-|------------------|------------|-----------|-----------------|
-| **Colisão com operador** | 45% | Média-Alta | Falta de zona de segurança |
-| **Queda do robô** | 30% | Média | Calibração incorreta |
-| **Erro de comando** | 15% | Baixa-Média | Interface confusa |
-| **Falha elétrica/bateria** | 7% | Alta | Manutenção inadequada |
-| **Pânico do operador** | 3% | Média | Falta de treinamento em emergências |
+| Risco | Exemplo |
+|-------|---------|
+| **Queda do robô** | Bateria acaba, sinal do controle cai, comando errado |
+| **Colisão** | Pessoa entra no caminho do robô |
+| **Pinçamento** | Mão presa numa junta (joelho, quadril) |
+| **Bateria** | Superaquecimento, impacto, carga errada |
+| **Conflito de comandos** | Programa próprio e controle remoto mandando ao mesmo tempo |
 
-:::info Fonte
-Dados compilados de relatórios de segurança da **Boston Dynamics**, **Unitree**, e **OSHA (EUA)**.
-:::
-
-### 💰 Custo de Acidentes
-
-| Impacto | Custo Estimado (USD) |
-|---------|---------------------|
-| **Lesão humana leve** | $5k - $20k (tratamento médico) |
-| **Lesão grave** | $50k - $500k+ (cirurgia, afastamento) |
-| **Dano ao robô (queda)** | $10k - $50k (reparos) |
-| **Perda total do robô** | $90k - $150k (substituição) |
-| **Processo judicial** | $100k - $1M+ (indenização) |
+Não existem estatísticas públicas confiáveis de acidentes com humanoides. Trate cada risco como real.
 
 ---
 
-## 🚨 Sistema de Parada de Emergência (E-Stop)
+## 🚨 Parada de Emergência
 
-### O Que é E-Stop?
+### O conceito
 
-O **Emergency Stop** é um botão físico (ou comando remoto) que:
-- **Corta TODA a potência** dos motores instantaneamente
-- **Mantém freios mecânicos** ativos (evita queda descontrolada)
-- **Preserva logs** em memória não-volátil
-- **Não pode ser revertido acidentalmente** (requer reset manual)
+Um sistema de parada de emergência (*E-Stop*) leva o robô a um **estado seguro** rápido e de forma previsível. Em robôs industriais, costuma ser um botão vermelho em forma de cogumelo (norma ISO 13850). Num humanoide, cortar toda a força faz o robô **cair**. Por isso muitos humanoides usam um modo intermediário: os motores param de empurrar, mas freiam o movimento.
 
 <Tabs>
-<TabItem value="hardware" label="🔴 E-Stop Físico">
+<TabItem value="g1" label="🤖 No Unitree G1">
 
-**Características de um E-Stop Adequado:**
+O manual do usuário do G1 (V1.6) define assim:
 
-✅ **Cor vermelho vivo** (padrão ISO 13850)
-✅ **Formato cogumelo** (fácil de acertar em pânico)
-✅ **Posicionamento acessível** (distância máxima 3 metros)
-✅ **Redundância** (mínimo 2 botões em laboratório)
-✅ **Cabo de emergência** (operador pode carregar botão portátil)
+- **Parada de emergência:** segure **L2 + B por mais de 5 segundos**. O robô entra em **amortecimento** (*damping*) e desce devagar até o chão.
+- Em amortecimento, os motores não fazem movimento ativo, mas resistem quando você mexe nas juntas.
 
-**Exemplo Real: Boston Dynamics Atlas**
-```
-- E-Stop principal: Na base traseira do robô
-- E-Stop remoto: Caixa de controle do operador (cabo 10m)
-- E-Stop virtual: Comando no software (backup)
-```
+O manual do controle explica os modos:
+
+| Modo | O que acontece |
+|------|----------------|
+| **Zero Torque** | Motores soltos, sem resistência |
+| **Damping (amortecimento)** | Motores param e freiam o movimento |
+| **Debug (desenvolvimento)** | Para uso com o SDK. Só entra a partir de zero torque ou amortecimento, com L2 + R2. **Não é parada de emergência.** |
+
+:::warning
+Confira sempre o manual da **sua** versão de firmware. As combinações de botões já mudaram entre versões.
+:::
 
 </TabItem>
-<TabItem value="software" label="💻 E-Stop em Software">
+<TabItem value="software" label="💻 Parada em software">
 
-**Implementação em ROS2:**
+Se você programa o robô (G1 EDU), seu programa deve ter uma forma clara de parar. A ideia:
 
 ```python
-import rclpy
-from std_msgs.msg import Bool
-
-class EmergencyStop:
-    def __init__(self):
-        self.node = rclpy.create_node('emergency_stop')
-
-        # Subscribe to E-Stop button
-        self.sub = self.node.create_subscription(
-            Bool, '/emergency_stop', self.estop_callback, 10
-        )
-
-        # Publisher to disable all motors
-        self.motor_pub = self.node.create_publisher(
-            Bool, '/motors_enabled', 10
-        )
-
-    def estop_callback(self, msg):
-        if msg.data:  # E-Stop pressed
-            self.node.get_logger().error('🚨 E-STOP ACTIVATED!')
-
-            # Disable all motors immediately
-            disable_msg = Bool()
-            disable_msg.data = False
-            self.motor_pub.publish(disable_msg)
-
-            # Log event with timestamp
-            self.log_estop_event()
-
-    def log_estop_event(self):
-        with open('/var/log/robot_estop.log', 'a') as f:
-            import datetime
-            timestamp = datetime.datetime.now().isoformat()
-            f.write(f'{timestamp} - E-STOP ACTIVATED\n')
+# Pseudocódigo para entender a ideia (não é código pronto)
+def ao_receber_pedido_de_parada():
+    parar_de_enviar_comandos_de_movimento()
+    levar_robo_ao_modo_seguro()   # no G1, o modo de amortecimento
+    registrar_evento_com_hora()
 ```
 
-**⚠️ Importante:** E-Stop em software **NÃO SUBSTITUI** E-Stop físico! É apenas um backup.
+O SDK oficial do G1 tem a opção `damp` no exemplo [g1_loco_client_example.py](https://github.com/unitreerobotics/unitree_sdk2_python/tree/master/example/g1/high_level). A parada por software **não substitui** a parada pelo controle remoto.
 
 </TabItem>
-<TabItem value="procedimento" label="📋 Procedimento de Uso">
+<TabItem value="procedimento" label="📋 Quando parar">
 
-**Quando Acionar o E-Stop:**
+🚨 **Pare sempre que:**
+- O robô se mover de forma inesperada
+- Uma pessoa entrar na área de risco
+- Houver som ou cheiro estranho
+- O controle perder o sinal ou a bateria estiver no fim
+- Você tiver **qualquer dúvida**
 
-🚨 **SEMPRE que:**
-- Robô se movendo de forma inesperada
-- Pessoa entrando na zona de risco
-- Som ou cheiro anormal (superaquecimento)
-- Perda de controle da interface
-- **Qualquer dúvida** (melhor parar e verificar)
-
-**Como Resetar Após E-Stop:**
-
-1. **Verificar área** - Garantir que a zona está segura
-2. **Identificar causa** - Por que o E-Stop foi acionado?
-3. **Resolver problema** - Corrigir antes de religar
-4. **Inspeção física** - Verificar danos mecânicos
-5. **Resetar E-Stop** - Girar botão no sentido horário
-6. **Teste incremental** - Começar com movimentos lentos
+**Depois de uma parada:**
+1. Confira se a área está segura
+2. Descubra a causa
+3. Resolva antes de religar
+4. Faça a checagem antes do uso (Módulo 6)
+5. Recomece devagar
 
 :::danger Nunca Faça Isso
-❌ Resetar E-Stop sem investigar a causa
-❌ Desabilitar E-Stop para "facilitar testes"
-❌ Ignorar E-Stops acidentais repetidos (sinal de problema)
+❌ Voltar a operar sem saber por que parou
+❌ Desligar recursos de segurança "para facilitar o teste"
+❌ Ignorar paradas repetidas (são sinal de problema)
 :::
 
 </TabItem>
@@ -147,349 +104,195 @@ class EmergencyStop:
 
 ---
 
-## 🏗️ Zonas de Segurança
+## 🏗️ Área de Segurança
 
-### Conceito de Zonas Concêntricas
+### A distância mínima do fabricante
+
+O manual do G1 pede para manter o robô **à vista** e a **pelo menos 2 metros** de obstáculos, terreno complicado, multidões e água. Não toque no robô depois de ligado nem enquanto ele se move.
+
+### Zonas (ideia geral)
 
 <Tabs>
-<TabItem value="zona1" label="🔴 Zona Proibida (0-1m)">
+<TabItem value="zona1" label="🔴 Zona do robô">
 
-**Raio de Alcance Máximo do Robô**
-
-- **Entrada PROIBIDA** durante operação
-- **Acesso apenas** com robô totalmente desligado
-- **Demarcação física** (fita zebrada, cones, barreiras)
-
-**Cálculo do Raio:**
-```
-Raio da Zona 1 = Altura do robô + Margem de segurança
-
-Exemplos:
-- Atlas (1.5m altura): Zona 1 = 2.0m de raio
-- Unitree H1 (1.8m altura): Zona 1 = 2.3m de raio
-- Optimus (1.7m altura): Zona 1 = 2.2m de raio
-```
+- Área onde o robô se move e alcança, com folga
+- Ninguém entra com o robô em operação
+- Marque no chão (fita, cones)
 
 </TabItem>
-<TabItem value="zona2" label="🟡 Zona de Atenção (1-3m)">
+<TabItem value="zona2" label="🟡 Zona de atenção">
 
-**Área de Monitoramento Ativo**
-
-- **Acesso permitido** apenas para operador treinado
-- **Atenção máxima** (olhos sempre no robô)
-- **E-Stop portátil** obrigatório
-- **Comunicação verbal** ("entrando na zona 2!")
-
-**Equipamentos Obrigatórios:**
-- ✅ Capacete (proteção contra queda de objetos)
-- ✅ Óculos de segurança
-- ✅ Calçado de segurança (biqueira de aço)
-- ✅ Luvas mecânicas (se manipular robô)
+- Só o operador treinado, com o controle na mão
+- Olhos sempre no robô
+- Avise em voz alta antes de se aproximar
 
 </TabItem>
-<TabItem value="zona3" label="🟢 Zona Operacional (3-10m)">
+<TabItem value="zona3" label="🟢 Zona de observação">
 
-**Área de Trabalho Normal**
-
-- **Estação de controle** (monitor, joystick, teclado)
-- **Observadores** e visitantes permitidos
-- **Linha de visão** clara para o robô
-- **Saídas de emergência** sinalizadas
-
-**Layout Ideal:**
-```
-[Robô] --1m-- [Zona Proibida] --2m-- [Zona Atenção] --7m-- [Estação de Controle]
-                                                              ↓
-                                                         [E-Stop Principal]
-```
+- Estação de controle e observadores
+- Linha de visão livre para o robô
+- Saídas sinalizadas
 
 </TabItem>
 </Tabs>
 
-### 🚧 Demarcação Física
+### Ambiente (manual do G1)
 
-**Opções de Barreira:**
-
-| Tipo | Custo | Eficácia | Uso Recomendado |
-|------|-------|----------|-----------------|
-| **Fita zebrada** | $10 | Baixa | Laboratório acadêmico |
-| **Cones de trânsito** | $50 | Média | Demos e testes temporários |
-| **Corrente retrátil** | $200 | Média-Alta | Área permanente (fábrica) |
-| **Cerca metálica** | $1000+ | Alta | Instalação industrial |
-| **Cortina de luz** | $3000+ | Altíssima | Produção 24/7 (para E-Stop automático) |
-
-:::tip Solução Caseira
-Para hobbyistas: use **fita adesiva amarela** no chão + placas impressas "ZONA DE ROBÔ - CUIDADO".
-:::
+- Temperatura de 0 °C a 40 °C, tempo bom.
+- O G1 **não é à prova d'água nem de poeira**.
+- Chão plano, aberto e sem obstáculos. Em rampas, reduza a velocidade. Nada de gelo ou chão muito macio (esponjoso). Em vidro ou cerâmica, movimentos lentos.
+- O modo de caminhada atual **não sobe escadas** (manual do controle).
+- Paredes e portas enfraquecem o sinal do controle: opere em espaço aberto.
+- Evite fontes de interferência (linhas de energia, antenas).
 
 ---
 
-## 👷 Equipamento de Proteção Individual (EPI)
+## 👷 Equipamento de Proteção
 
-### EPIs Obrigatórios por Tipo de Operação
+O manual do G1 não exige EPIs específicos. Uma boa prática para laboratório:
 
-<Tabs>
-<TabItem value="operacao-remota" label="🖥️ Operação Remota (Simulação)">
+- ✅ **Calçado fechado** e resistente
+- ✅ **Óculos de segurança** em testes de movimento rápido
+- ✅ **Luvas** ao manusear o robô desligado
+- ✅ Roupas sem partes soltas e cabelo preso
 
-**Risco:** Praticamente zero (apenas cansaço visual)
-
-**EPIs:**
-- ❌ Nenhum EPI físico necessário
-- ✅ Óculos para tela (opcional, reduz fadiga)
-- ✅ Cadeira ergonômica (previne LER/DORT)
-- ✅ Pausas a cada 50 minutos
-
-</TabItem>
-<TabItem value="operacao-presencial" label="🤖 Operação Presencial (Hardware Real)">
-
-**Risco:** Médio (colisão, queda de objetos)
-
-**EPIs Obrigatórios:**
-- ✅ **Capacete** (ANSI Z89.1 ou equivalente)
-- ✅ **Óculos de segurança** (ANSI Z87.1)
-- ✅ **Calçado de segurança** (biqueira de aço, CA válido)
-- ✅ **Luvas mecânicas** (ao tocar no robô)
-- ✅ **Protetor auricular** (se ruído &gt; 85 dB)
-
-**EPIs Recomendados:**
-- 🟡 Colete refletivo (visibilidade em área grande)
-- 🟡 Joelheiras (ao trabalhar agachado)
-
-</TabItem>
-<TabItem value="manutencao" label="🔧 Manutenção Interna">
-
-**Risco:** Alto (partes móveis, eletricidade, baterias)
-
-**EPIs Adicionais:**
-- ✅ **Luvas dielétricas** (trabalho em baterias 48V+)
-- ✅ **Máscara PFF2** (limpeza com ar comprimido)
-- ✅ **Avental anti-estático** (eletrônica sensível)
-- ✅ **Tapete isolante** (ao abrir compartimento de bateria)
-
-**Ferramentas Isoladas:**
-- Chaves de fenda/allen com cabo isolado (1000V)
-- Multímetro CAT III (para medir alta tensão)
-
-</TabItem>
-</Tabs>
+Ao erguer o robô, **não ponha as mãos nas juntas** (por exemplo, no quadril), para não prender os dedos (manual do usuário).
 
 ---
 
-## 📋 Procedimentos Operacionais Padrão (SOP)
+## 📋 Procedimentos Operacionais Padrão
 
-### SOP 01: Ligando o Robô com Segurança
-
-**Checklist Pré-Operação (SEMPRE seguir):**
+### SOP 01: Antes de ligar
 
 ```markdown
-□ 1. INSPEÇÃO VISUAL
-  □ Robô está em postura estável? (não inclinado)
-  □ Área ao redor livre de obstáculos?
-  □ Cabos e conexões intactos?
-  □ Vazamento de fluidos? (óleo hidráulico, refrigeração)
+□ 1. PESSOAS E AMBIENTE
+  □ Operador descansado, sem álcool ou remédios que tirem a atenção
+  □ Área livre, com pelo menos 2 m de folga
+  □ Crianças e curiosos afastados
 
-□ 2. VERIFICAÇÃO DE SEGURANÇA
-  □ E-Stop físico testado? (pressionar e verificar resposta)
-  □ Zona de segurança demarcada?
-  □ Operador com EPIs adequados?
-  □ Observadores fora da Zona 1 e 2?
+□ 2. ROBÔ (checagem do Módulo 6)
+  □ Firmware atualizado
+  □ Peças originais, nada estranho no corpo
+  □ Bateria do robô e do controle carregadas
+  □ Suporte de proteção conferido e rodinhas travadas
 
-□ 3. SISTEMA DE ENERGIA
-  □ Bateria carregada acima de 30%?
-  □ Temperatura da bateria normal? (20-40°C)
-  □ Conectores da bateria firmes?
-  □ Sistema de refrigeração funcionando?
-
-□ 4. INICIALIZAÇÃO
-  □ Ligar fonte externa (se houver)
-  □ Pressionar botão de POWER (aguardar 30s para boot)
-  □ Verificar LEDs de status (verde = ok)
-  □ Conectar via SSH/ROS (testar ping)
-
-□ 5. TESTE DE SISTEMAS
-  □ Mover 1 junta por vez (amplitude mínima)
-  □ Verificar resposta dos sensores (IMU, encoders)
-  □ Testar E-Stop remoto (pressionar e resetar)
-  □ Calibração automática (se necessário)
-
-□ 6. OPERAÇÃO GRADUAL
-  □ Começar com velocidade 10% da máxima
-  □ Aumentar gradualmente após 5 min de operação estável
-  □ Monitorar temperatura dos motores
+□ 3. BATERIA
+  □ Encaixada com o robô desligado, até ouvir o "clique"
 ```
 
-:::warning Tempo Estimado
-Este checklist completo leva **10-15 minutos**. Nunca pule etapas para "economizar tempo" - acidentes custam muito mais.
-:::
+### SOP 02: Ligar e levantar o G1
 
-### SOP 02: Desligando o Robô
+Resumo do manual do usuário. Siga o manual da sua versão.
 
-**Procedimento de Shutdown Seguro:**
+<Tabs>
+<TabItem value="pendurado" label="🪝 Pendurado (recomendado ao aprender)">
 
-1. **Retornar à posição neutra**
-   - Comando: `go_to_home_position()`
-   - Robô deve estar com pés paralelos, joelhos levemente flexionados
+1. Passe a corda pelas fivelas dos ombros e erga o robô até os pés saírem do chão.
+2. Ligue: toque curto no botão da bateria e depois segure por mais de 2 segundos.
+3. Espere cerca de 1 minuto. Com todas as juntas em zero torque, a inicialização terminou.
+4. **L2 + B**: amortecimento.
+5. **L2 + UP**: postura de pronto.
+6. Desça a corda até os pés tocarem o chão.
+7. **R2 + A**: modo de movimento (o robô marcha no lugar).
+8. Solte o gancho quando o robô estiver estável.
 
-2. **Desabilitar motores gradualmente**
-   - Não cortar potência abruptamente (pode causar queda)
-   - Sequência: Braços → Tronco → Pernas
+</TabItem>
+<TabItem value="sentado" label="🪑 Sentado numa cadeira">
 
-3. **Shutdown do sistema operacional**
-   ```bash
-   ssh robot@192.168.1.100
-   sudo shutdown -h now
-   ```
+1. Robô sentado, com braços e pernas em posição natural.
+2. Ligue a bateria (toque curto e depois segure por mais de 2 s).
+3. Espere cerca de 1 minuto até o zero torque.
+4. **L2 + B**: amortecimento.
+5. Segurando o ombro do robô, **L2 + UP**: postura de pronto.
+6. **R2 + A**: modo de movimento.
 
-4. **Desconectar bateria** (se for armazenar por &gt; 7 dias)
-   - Usar luvas dielétricas
-   - Seguir sequência: Terra → Negativo → Positivo
+</TabItem>
+</Tabs>
 
-5. **Cobrir o robô** (proteção contra poeira)
+Para andar, o manual indica que um duplo clique em **START** alterna entre ficar parado e andar.
 
----
+### SOP 03: Desligar
 
-## 🚑 Primeiros Socorros e Emergências
+O manual é claro: desligue **só com o robô pendurado no suporte ou sentado numa cadeira**, e em amortecimento. Se não, ele cai com força no chão.
 
-### Cenário 1: Colisão entre Robô e Pessoa
-
-**Ação Imediata:**
-1. **Acionar E-Stop** (se ainda não foi)
-2. **Avaliar vítima** (consciência, respiração, sangramento)
-3. **Chamar ajuda** (SAMU: 192 no Brasil, 911 nos EUA)
-4. **NÃO mover vítima** se houver suspeita de fratura de coluna
-5. **Registrar incidente** (fotos, testemunhas, logs do robô)
-
-**Prevenção:**
-- ✅ Nunca operar robô com pessoas na Zona 1
-- ✅ Comandos sempre em velocidade reduzida perto de pessoas
-- ✅ Usar modo "colaborativo" se disponível (força limitada)
-
-### Cenário 2: Incêndio na Bateria
-
-**Sinais de Alerta:**
-- 🔥 Fumaça saindo do compartimento
-- 🌡️ Temperatura &gt; 70°C (detectável por cheiro)
-- ⚡ Faíscas ou cheiro de queimado
-
-**Ação Imediata:**
-1. **Acionar E-Stop**
-2. **Evacuar área** (raio de 10 metros)
-3. **Chamar bombeiros** (nunca tentar apagar sozinho)
-4. **NÃO jogar água** (usar extintor CO2 ou pó químico)
-
-**Tempo Crítico:** Bateria de Li-Ion pode entrar em **thermal runaway** (reação em cadeia) em 30-60 segundos.
-
-### Cenário 3: Robô Travado em Posição Perigosa
-
-**Exemplo:** Robô com braço estendido sobre pessoa inconsciente
-
-**Ação:**
-1. **E-Stop já deve estar acionado**
-2. **Avaliar se é seguro mover braço manualmente**
-   - Se motores estão quentes (&gt;60°C): **NÃO TOCAR** (risco de queimadura)
-   - Se frio: pode mover lentamente
-3. **Usar modo de gravidade zero** (se disponível):
-   ```python
-   robot.enable_gravity_compensation()  # Motores ajudam a sustentar peso
-   ```
-4. **Chamar equipe técnica** se não conseguir resolver
+1. Sentado: segurando atrás dos ombros, **L2 + LEFT** para sentar. Pendurado: corda esticada.
+2. **L2 + B**: amortecimento.
+3. Botão da bateria: toque curto e depois segure por mais de 2 segundos.
+4. Se o robô ficar muito tempo parado, tire a bateria.
 
 ---
 
-## 📱 Sistema de Monitoramento de Segurança
+## 🚑 Emergências
 
-### Dashboard de Segurança em Tempo Real
+### Colisão com uma pessoa
 
-**Indicadores Críticos a Monitorar:**
+1. **Pare o robô** (L2 + B segurado no G1)
+2. **Avalie a pessoa** (consciência, respiração, sangramento)
+3. **Chame ajuda**: SAMU 192 no Brasil
+4. **Não mova a vítima** se houver suspeita de lesão na coluna
+5. **Registre** o que aconteceu (fotos, testemunhas)
 
-| Métrica | Valor Seguro | Ação se Exceder |
-|---------|--------------|-----------------|
-| **Temperatura motores** | &lt; 60°C | Reduzir carga, aumentar refrigeração |
-| **Corrente por motor** | &lt; 80% do máximo | Verificar se há obstrução mecânica |
-| **Tensão bateria** | &gt; 20% carga | Retornar para estação de carga |
-| **Erro de IMU** | &lt; 0.5° de drift | Recalibrar IMU |
-| **Latência de rede** | &lt; 50ms | Verificar interferência WiFi |
-| **Pessoas na Zona 1** | 0 | **E-STOP IMEDIATO** |
+### Bateria com fumaça ou cheiro de queimado
 
-**Implementação com ROS2 + Grafana:**
+1. Afaste todos
+2. Chame os bombeiros (193 no Brasil)
+3. Só tente combater no início e se for seguro. O manual da bateria indica **areia, manta antichamas, extintor de pó químico ou de CO2**
 
-```python
-# Publicar métricas de segurança
-from rclpy.node import Node
-from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus
+### Bateria acabando
 
-class SafetyMonitor(Node):
-    def __init__(self):
-        super().__init__('safety_monitor')
-        self.pub = self.create_publisher(DiagnosticArray, '/diagnostics', 10)
-        self.timer = self.create_timer(1.0, self.check_safety)  # 1 Hz
+Quando o último segmento do indicador piscar, **pare e desligue** o robô (pendurado ou sentado). O manual da bateria pede para parar abaixo de 10%.
 
-    def check_safety(self):
-        diag_array = DiagnosticArray()
+### Controle sem resposta
 
-        # Check motor temperature
-        temp_status = DiagnosticStatus()
-        temp_status.name = 'Motor Temperature'
-        temp_status.level = DiagnosticStatus.OK
-
-        max_temp = self.get_max_motor_temp()  # Função fictícia
-        if max_temp > 60:
-            temp_status.level = DiagnosticStatus.WARN
-            temp_status.message = f'High temperature: {max_temp}°C'
-        elif max_temp > 70:
-            temp_status.level = DiagnosticStatus.ERROR
-            temp_status.message = f'CRITICAL TEMP: {max_temp}°C - SHUTTING DOWN'
-            self.emergency_shutdown()
-
-        diag_array.status.append(temp_status)
-        self.pub.publish(diag_array)
-```
+O manual indica desligamento forçado pelo botão da bateria (segurar mais de 10 segundos), **com o robô pendurado** e 2 m de área livre.
 
 ---
 
-## 🎓 Certificações e Treinamento
+## 📱 Monitoramento de Segurança
 
-### Cursos de Segurança Recomendados
+Acompanhe durante a operação:
 
-| Curso | Provedor | Duração | Custo |
-|-------|----------|---------|-------|
-| **Robot Safety Fundamentals** | RIA (Robotic Industries Association) | 8h online | $395 |
-| **Collaborative Robot Safety** | TÜV Rheinland | 2 dias | $1200 |
-| **First Aid for Robotics Labs** | Cruz Vermelha + adaptação customizada | 4h | $150 |
-| **Electrical Safety (NFPA 70E)** | IEEE | 16h | $600 |
+| O que | Onde ver no G1 |
+|-------|----------------|
+| Carga da bateria | Indicador da bateria e app Unitree Explore |
+| Temperatura e alarmes | App Unitree Explore (dados em tempo real) |
+| Sinal do controle | LED "DL" aceso no controle = conectado |
+| Pessoas na área | Seus olhos: nenhum sistema substitui o operador atento |
 
-:::tip Para Iniciantes
-Se você está apenas simulando (Gazebo/Isaac Sim), **não precisa** desses cursos. Eles são para quem vai trabalhar com hardware real.
-:::
+---
+
+## 📜 Normas
+
+- **ISO 10218 (partes 1 e 2):** segurança de robôs industriais. Confira a edição em vigor.
+- **ISO/TS 15066:** robôs colaborativos.
+- **ISO 13850:** função de parada de emergência.
+- **ISO 25785-1:** segurança de robôs móveis industriais "dinamicamente estáveis" (inclui humanoides). Em dezembro de 2026 ainda era rascunho, não norma publicada ([iso.org](https://www.iso.org/standard/91469.html), acesso 22/12/2026).
+
+Ainda **não existe certificação ISO específica para humanoides**.
 
 ---
 
 ## ✅ Checklist de Segurança Diária
 
-Imprima e mantenha próximo à estação de controle:
-
 ```markdown
 DATA: ___/___/_____ OPERADOR: _________________
 
-PRÉ-OPERAÇÃO:
-□ EPIs verificados e em uso
-□ E-Stop testado e funcional
-□ Zona de segurança demarcada
-□ Bateria &gt; 30% de carga
-□ Inspeção visual completa
+ANTES:
+□ Checagem do robô feita (Módulo 6)
+□ Área com 2 m livres, sem crianças
+□ Bateria do robô e do controle carregadas
+□ Suporte/corda prontos para ligar e desligar
+□ Todos sabem a parada de emergência (L2 + B segurado no G1)
 
-DURANTE OPERAÇÃO:
-□ Monitoramento contínuo de temperatura
-□ Latência de rede &lt; 50ms
-□ Nenhuma pessoa na Zona 1 ou 2
-□ Logs de erro vazios
+DURANTE:
+□ Robô sempre à vista
+□ Ninguém na zona do robô
+□ Atenção ao indicador de bateria
 
-PÓS-OPERAÇÃO:
-□ Shutdown seguro executado
-□ Robô em posição neutra
-□ Bateria em carga (se necessário)
-□ Incidentes registrados (se houver)
-□ Área limpa e organizada
+DEPOIS:
+□ Desligado pendurado ou sentado, em amortecimento
+□ Bateria retirada se for ficar parado muito tempo
+□ Incidentes registrados
 
 ASSINATURA: _________________
 ```
@@ -501,18 +304,5 @@ ASSINATURA: _________________
 :::tip Próximo Módulo
 **[🕹️ Interfaces de Controle →](./interface-controle)**
 
-Agora que você conhece os protocolos de segurança, aprenda a operar o robô usando joystick, tablets, VR e comandos de voz.
+Controle remoto, app, teclado e ROS 2.
 :::
-
----
-
-## 📚 Referências e Normas
-
-- **ISO 10218-1:2011** - Robots and robotic devices - Safety requirements
-- **ISO/TS 15066:2016** - Collaborative robots (cobots)
-- **ANSI/RIA R15.06** - Industrial robot safety (EUA)
-- **OSHA 3853** - Safeguarding industrial robots (PDF gratuito)
-
-**Downloads:**
-- [OSHA Robot Safety Guide (PDF)](https://www.osha.gov/publications/3853-safeguarding-industrial-robots)
-- [RIA Safety Poster (Grátis)](https://www.robotics.org/safety)

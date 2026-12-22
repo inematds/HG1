@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: 5. Calibração de Sistemas
-description: Calibração de IMU, encoders, sensores de força e câmeras
+description: O que é calibrar IMU, juntas e câmeras, e o que o fabricante do G1 recomenda
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,254 +9,134 @@ import TabItem from '@theme/TabItem';
 
 # ⚙️ Calibração de Sistemas
 
+:::info Revisado em dezembro de 2026
+A versão anterior trazia comandos e serviços inventados (`robot_calibration calibrate_imu`, `/calibrate_joint_left_knee`) e uma rotina diária/semanal/mensal sem fonte. Foi refeita com o manual do usuário do G1 (V1.6) e o manual do controle remoto, ambos ligados na página oficial do app (unitree.com/app/g1), e com a documentação do pacote ROS 2 `camera_calibration`, em 22/12/2026.
+:::
+
 :::tip Objetivo do Módulo
-Aprender a calibrar os principais sensores de um humanoide para garantir precisão máxima em operação.
+Entender o que é calibrar cada sensor de um humanoide e saber o que, no G1, é tarefa do fabricante e o que é tarefa sua.
 :::
 
 ---
 
-## 🧭 Calibração de IMU (Unidade de Medição Inercial)
+## ⚠️ Primeiro: a regra do fabricante
 
-### Por Que Calibrar?
+:::danger Não recalibre as juntas do G1 no uso normal
+O manual do usuário do G1 diz que o robô **vem calibrado de fábrica** e que você **não deve recalibrar as juntas no uso normal**. Fale com o suporte da Unitree antes. A recalibração só é indicada quando o robô cai com facilidade e reiniciar não resolve. Nesse caso, o caminho no app Unitree Explore é **[Settings] → [Data] → [Robot] → [Calibration]**. A página do app traz vídeos de calibração separados para o G1 de 23 e de 29 graus de liberdade. Fonte: manual do usuário e [página oficial do app](https://www.unitree.com/app/g1) (acesso 22/12/2026).
+:::
 
-IMU mede **aceleração** e **rotação**, mas sofre de **drift** (desvio acumulado). Sem calibração, após 10 minutos o robô pode pensar que está inclinado 5°.
+O resto deste módulo explica **o conceito** de cada calibração, para você entender o que acontece por dentro.
 
-### Procedimento de Calibração
+---
+
+## 🧭 IMU (Unidade de Medição Inercial)
+
+### O que é
+
+A IMU mede **aceleração** e **rotação**. É ela que diz ao robô se ele está inclinando. O giroscópio sofre **deriva** (*drift*): pequenos erros que se acumulam com o tempo.
+
+### Como se calibra, em geral
 
 <Tabs>
-<TabItem value="static" label="🛑 Calibração Estática">
+<TabItem value="static" label="🛑 Estática">
 
-**Quando:** Calibrar offsets de acelerômetro e giroscópio
-
-**Passos:**
-
-```bash
-# 1. Colocar robô em superfície PERFEITAMENTE plana
-# 2. Robô totalmente parado (motores desligados)
-# 3. Executar calibração
-
-ros2 run robot_calibration calibrate_imu
-
-# Aguardar 60 segundos (coleta 6000 amostras @ 100 Hz)
-# Saída:
-# Accel offset: x=0.02, y=-0.01, z=9.81
-# Gyro offset: x=0.001, y=0.002, z=0.000
-```
-
-**Salvar Calibração:**
-
-```yaml
-# imu_calibration.yaml
-accelerometer_offset:
-  x: 0.02
-  y: -0.01
-  z: 0.00  # Z deve ser ~0 (9.81 é gravidade)
-gyroscope_offset:
-  x: 0.001
-  y: 0.002
-  z: 0.000
-```
+1. Robô parado sobre superfície plana.
+2. Coletam-se muitas leituras.
+3. A média do giroscópio parado deveria ser zero: o que sobra é o **desvio** (*offset*), que se subtrai depois.
+4. O acelerômetro parado deve medir só a gravidade (cerca de 9,81 m/s²).
 
 </TabItem>
-<TabItem value="dynamic" label="🔄 Calibração Dinâmica">
+<TabItem value="dynamic" label="🔄 Dinâmica">
 
-**Quando:** Calibrar matriz de transformação
-
-**Procedimento:**
-
-1. **Rotação em X** (pitch): Inclinar robô para frente/trás
-2. **Rotação em Y** (roll): Inclinar robô esquerda/direita
-3. **Rotação em Z** (yaw): Girar robô 360°
-
-```python
-import numpy as np
-
-# Dados coletados durante rotações
-accel_samples = []  # Lista de (ax, ay, az)
-gyro_samples = []   # Lista de (gx, gy, gz)
-
-# Calcular matriz de calibração
-accel_mean = np.mean(accel_samples, axis=0)
-accel_std = np.std(accel_samples, axis=0)
-
-# Fator de escala (ideal = 1.0)
-scale_factor = 9.81 / np.linalg.norm(accel_mean)
-
-print(f"Scale factor: {scale_factor}")  # Deve estar entre 0.95-1.05
-```
+O sensor é girado em várias posições conhecidas. Comparando o que ele mediu com o esperado, calcula-se o **fator de escala** e o alinhamento dos eixos.
 
 </TabItem>
 </Tabs>
 
-### Verificação Pós-Calibração
+### No G1
+
+O app Unitree Explore oferece calibração auxiliar das juntas e da IMU para corrigir erros acumulados com o uso ([página do app](https://www.unitree.com/app/g1), acesso 22/12/2026). O manual do usuário não descreve um passo a passo de calibração da IMU. Siga o app e o suporte oficial.
+
+### Verificação (com ROS 2)
+
+Num robô ou simulador que publique a IMU como `sensor_msgs/msg/Imu`, com o robô parado e nivelado:
+
+- velocidade angular perto de zero;
+- aceleração linear com módulo perto de 9,81 m/s².
 
 ```bash
-# Verificar se IMU está reportando corretamente
-ros2 topic echo /imu/data
-
-# Com robô parado e plano:
-# - angular_velocity: ~(0, 0, 0)
-# - linear_acceleration.z: ~9.81 m/s²
+ros2 topic echo <tópico_da_imu>
 ```
 
 ---
 
-## 🔧 Calibração de Encoders
+## 🔧 Juntas (encoders)
 
-### O Que São Encoders?
+### O que são
 
-Sensores que medem **ângulo das juntas** (quantos graus o joelho flexionou).
+Encoders medem o **ângulo de cada junta**. Calibrar é ensinar ao robô onde fica o "zero" de cada uma.
 
-### Calibrar Zero Mecânico
+### Como se faz, em geral
 
-<Tabs>
-<TabItem value="manual" label="🖐️ Calibração Manual">
+- **Manual:** a junta é posta numa posição conhecida (por exemplo, perna esticada) e o sistema grava aquele ângulo como referência.
+- **Por limite mecânico:** a junta se move devagar até um batente conhecido e o sistema zera ali.
 
-**Procedimento:**
-
-1. **Posicionar junta em posição conhecida** (ex: joelho totalmente reto = 0°)
-2. **Executar comando de calibração:**
-
-```python
-import rclpy
-from std_srvs.srv import Trigger
-
-# Chamar serviço de calibração
-client = node.create_client(Trigger, '/calibrate_joint_left_knee')
-client.wait_for_service()
-
-request = Trigger.Request()
-response = client.call(request)
-
-if response.success:
-    print("Calibrado: left_knee @ 0°")
-```
-
-</TabItem>
-<TabItem value="auto" label="🤖 Calibração Automática">
-
-**Usando Limites Mecânicos:**
-
-Alguns robôs têm **limit switches** (chaves fim-de-curso). O robô move a junta até tocar o limite, então sabe que está em 0°.
-
-```python
-def auto_calibrate_joint(joint_name):
-    # 1. Mover lentamente até limit switch
-    while not limit_switch_pressed(joint_name):
-        move_joint(joint_name, velocity=-0.1)  # Velocidade baixa
-
-    # 2. Zerar encoder
-    reset_encoder(joint_name)
-    print(f"{joint_name} calibrated to 0°")
-```
-
-</TabItem>
-</Tabs>
+No G1 isso é feito pelo app, só quando o fabricante orienta (veja o aviso no início). O app também permite um **ajuste fino** do ângulo das juntas, para compensar desgaste depois de muito uso ([página do app](https://www.unitree.com/app/g1)).
 
 ---
 
-## ⚖️ Calibração de Sensores de Força/Torque
+## ⚖️ Sensores de força e tato
 
-### Onde Estão?
+Alguns humanoides medem força nos pés ou nos punhos. A calibração típica tem duas partes:
 
-- **Pés** (medir força de contato com chão)
-- **Punhos** (medir força ao pegar objetos)
+- **Zero (offset):** ler o sensor sem carga e guardar o valor.
+- **Escala:** aplicar um peso conhecido e comparar com a leitura.
 
-### Calibração de Offset
-
-```python
-# Robô suspenso (pés no ar, sem carga)
-force_samples = []
-for i in range(100):
-    force = read_force_sensor('left_foot')
-    force_samples.append(force)
-
-offset = np.mean(force_samples, axis=0)
-# offset = (0.5, -0.2, 2.0) N
-
-# Salvar
-save_calibration('left_foot', offset)
-```
-
-### Calibração de Escala
-
-```python
-# Aplicar peso conhecido (ex: 10 kg = 98.1 N)
-force_with_weight = read_force_sensor('left_foot') - offset
-expected_force = 98.1  # N
-
-scale_factor = expected_force / force_with_weight[2]  # Eixo Z
-print(f"Scale: {scale_factor}")  # Deve ser ~1.0
-```
+No G1, a mão opcional Dex3-1 (versões EDU) tem sensores táteis. Siga o manual dela se tiver esse acessório.
 
 ---
 
-## 📷 Calibração de Câmeras
+## 🎮 Controle remoto (joysticks)
 
-### Parâmetros Intrínsecos
+Esta calibração **você pode fazer**. O manual oficial do controle do G1 manda ([manual do controle](https://marketing.unitree.com/article/en/G1/Remote_Control.html), acesso 22/12/2026):
 
-**O que calibrar:** Distorção da lente, focal length
+1. Segure o controle **sem tocar nos sticks**.
+2. Aperte **F1 e F3** juntos e solte juntos. O controle bipa uma vez por segundo: entrou em calibração.
+3. Gire os dois sticks até o fim, várias vezes, até o bipe parar.
+4. Aperte **F3** uma vez para gravar.
 
-**Ferramenta:** OpenCV
+---
+
+## 📷 Câmeras
+
+O G1 usa uma câmera de profundidade Intel RealSense D435i (manual do usuário). Câmeras assim saem calibradas de fábrica. Para câmeras comuns, a calibração de lente se faz assim:
+
+### Parâmetros intrínsecos (lente)
+
+O que se calibra: distância focal, centro da imagem e distorção. Ferramenta do ROS 2: pacote `camera_calibration`, com um tabuleiro de xadrez impresso.
 
 ```bash
-# Imprimir padrão xadrez
-# https://docs.opencv.org/4.x/pattern.png
-
-# Capturar 20+ fotos do padrão em ângulos diferentes
-ros2 run image_view image_saver --ros-args -r image:=/camera/image_raw
-
-# Calibrar
-ros2 run camera_calibration cameracalibrator --size 8x6 --square 0.025 image:=/camera/image_raw
+ros2 run camera_calibration cameracalibrator --size 8x6 --square 0.025 \
+  --ros-args -r image:=/camera/image_raw -p camera:=/camera
 ```
 
-**Saída:**
+`--size` é o número de cantos internos do tabuleiro e `--square` é o lado de cada quadrado em metros. Mova o tabuleiro pela imagem até a ferramenta liberar o botão de calibrar. Tutorial: documentação do `image_pipeline` no [docs.ros.org](https://docs.ros.org).
 
-```yaml
-image_width: 1280
-image_height: 720
-camera_matrix:
-  rows: 3
-  cols: 3
-  data: [800.0, 0.0, 640.0,
-         0.0, 800.0, 360.0,
-         0.0, 0.0, 1.0]
-distortion_coefficients:
-  rows: 1
-  cols: 5
-  data: [-0.2, 0.05, 0.0, 0.0, 0.0]  # k1, k2, p1, p2, k3
-```
+### Parâmetros extrínsecos (posição da câmera)
 
-### Parâmetros Extrínsecos
-
-**O que calibrar:** Posição da câmera relativa ao corpo do robô
-
-**Ferramenta:** TF tree + ArUco marker
-
-```python
-# Robô olha para marcador ArUco de posição conhecida
-# Sistema calcula transformação camera → base_link
-```
+O que se calibra: onde a câmera está em relação ao corpo do robô. Uma técnica comum é olhar para um marcador (por exemplo, ArUco) em posição conhecida e calcular a transformação câmera → corpo.
 
 ---
 
-## 🎯 Checklist de Calibração Completo
+## 🎯 Resumo: o que é seu e o que é do fabricante
 
-```markdown
-PRÉ-OPERAÇÃO DIÁRIA:
-□ IMU: Verificar drift (&lt; 0.5°/min)
-□ Encoders: Testar 5 juntas aleatórias
-□ Força: Zero com robô suspenso
-
-SEMANAL:
-□ Câmeras: Verificar foco e distorção
-□ IMU: Calibração estática completa
-
-MENSAL:
-□ Encoders: Calibração completa de todos
-□ Força: Teste com pesos conhecidos
-□ Câmeras: Recalibração intrinseca
-```
+| Item | No G1 |
+|------|-------|
+| Joysticks do controle | Você calibra (manual do controle) |
+| Juntas | Vem de fábrica. Só recalibrar com orientação do suporte, pelo app |
+| IMU | Pelo app, quando orientado |
+| Câmera de profundidade | Calibrada de fábrica |
+| Checagem antes de cada uso | Você faz (veja o próximo módulo) |
 
 ---
 
@@ -265,5 +145,5 @@ MENSAL:
 :::tip Próximo Módulo
 **[🔧 Manutenção Preventiva →](./manutencao)**
 
-Aprenda inspeção, lubrificação e troca de componentes.
+A checagem que o manual pede antes de cada uso, limpeza e cuidados com a bateria.
 :::

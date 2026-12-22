@@ -9,8 +9,12 @@ import TabItem from '@theme/TabItem';
 
 # 🔗 Integração de Sistemas
 
+:::info Revisado em dezembro de 2026
+Launch files, Dockerfile e padrões de código conferidos em 22/12/2026 contra a documentação do ROS 2 Jazzy (launch, executors, "Sync vs Async calls"), do Gazebo (`ros_gz_sim`) e as imagens oficiais `ros` do Docker Hub. Corrigidos: imports que faltavam, `IncludeLaunchDescription` usado de forma inválida, launch do Gazebo Classic, chamadas `spin_until_future_complete` dentro de callbacks (travam o nó) e métodos de action que não existem no `rclpy`. O controlador mestre agora está marcado como esboço de arquitetura.
+:::
+
 :::tip Objetivo do Módulo
-Integrar todos os sistemas do humanoide (navegação, visão, manipulação, IA) em uma arquitetura coesa e robusta. Aprenda deployment, otimização, monitoring e debugging de sistemas complexos rodando em produção.
+Integrar os sistemas do robô (navegação, visão, manipulação, IA) numa arquitetura só, com launch files, monitoramento, tratamento de erros e Docker.
 :::
 
 **Duração estimada:** 50 minutos
@@ -61,26 +65,34 @@ Integrar todos os sistemas do humanoide (navegação, visão, manipulação, IA)
 
 ### Launch File Monolítico (Tudo em um)
 
+Os pacotes `humanoid_system`, `humanoid_description`, `humanoid_vision`, `humanoid_ai` e `humanoid_moveit_config` são **seus** (os que você cria no projeto). Os outros (`ros_gz_sim`, `robot_state_publisher`, `rviz2`) são oficiais.
+
 ```python
 # launch/humanoid_full_system.launch.py
+import os
+
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
-import os
 
 def generate_launch_description():
     # ========================================
     # PARÂMETROS CONFIGURÁVEIS
     # ========================================
     use_sim = LaunchConfiguration('use_sim', default='true')
-    robot_name = LaunchConfiguration('robot_name', default='optimus_01')
+    # use_sim_time precisa ser bool, não a string 'true'
+    use_sim_time = ParameterValue(use_sim, value_type=bool)
+    robot_name = LaunchConfiguration('robot_name', default='humanoide_01')
     enable_vision = LaunchConfiguration('enable_vision', default='true')
     enable_navigation = LaunchConfiguration('enable_navigation', default='true')
 
-    pkg_share = FindPackageShare('humanoid_system').find('humanoid_system')
+    pkg_share = get_package_share_directory('humanoid_system')
 
     # ========================================
     # CONFIGURAÇÕES
@@ -100,21 +112,22 @@ def generate_launch_description():
 
         DeclareLaunchArgument(
             'robot_name',
-            default_value='optimus_01',
+            default_value='humanoide_01',
             description='Nome do robô'
         ),
 
         # ====================================
-        # 1. SIMULAÇÃO (GAZEBO)
+        # 1. SIMULAÇÃO (Gazebo Harmonic via ros_gz_sim)
         # ====================================
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource([
                 PathJoinSubstitution([
-                    FindPackageShare('gazebo_ros'),
+                    FindPackageShare('ros_gz_sim'),
                     'launch',
-                    'gazebo.launch.py'
+                    'gz_sim.launch.py'
                 ])
             ]),
+            launch_arguments={'gz_args': '-r empty.sdf'}.items(),
             condition=IfCondition(use_sim)
         ),
 
@@ -128,7 +141,7 @@ def generate_launch_description():
             output='screen',
             parameters=[{
                 'robot_description': read_urdf_file(),
-                'use_sim_time': use_sim
+                'use_sim_time': use_sim_time
             }]
         ),
 
@@ -139,7 +152,7 @@ def generate_launch_description():
             PythonLaunchDescriptionSource([
                 PathJoinSubstitution([pkg_share, 'launch', 'navigation.launch.py'])
             ]),
-            launch_arguments={'use_sim_time': use_sim}.items(),
+            launch_arguments={'use_sim_time': use_sim}.items(),  # launch args são strings
             condition=IfCondition(enable_navigation)
         ),
 
@@ -153,7 +166,7 @@ def generate_launch_description():
             output='screen',
             parameters=[
                 PathJoinSubstitution([config_dir, 'vision_params.yaml']),
-                {'use_sim_time': use_sim}
+                {'use_sim_time': use_sim_time}
             ],
             condition=IfCondition(enable_vision)
         ),
@@ -203,7 +216,7 @@ def generate_launch_description():
                 PathJoinSubstitution([config_dir, 'master_params.yaml']),
                 {
                     'robot_name': robot_name,
-                    'use_sim_time': use_sim
+                    'use_sim_time': use_sim_time
                 }
             ]
         ),
@@ -232,7 +245,7 @@ def generate_launch_description():
 
 def read_urdf_file():
     """Ler URDF do robô."""
-    pkg_share = FindPackageShare('humanoid_description').find('humanoid_description')
+    pkg_share = get_package_share_directory('humanoid_description')
     urdf_file = os.path.join(pkg_share, 'urdf', 'humanoid.urdf')
 
     with open(urdf_file, 'r') as file:
@@ -246,30 +259,55 @@ def read_urdf_file():
 
 ```python
 # launch/main.launch.py
+import os
+
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+
+
+def include(name):
+    path = os.path.join(get_package_share_directory('humanoid_system'), 'launch', name)
+    return IncludeLaunchDescription(PythonLaunchDescriptionSource(path))
+
 
 def generate_launch_description():
     return LaunchDescription([
         # Incluir cada subsistema
-        IncludeLaunchDescription('navigation.launch.py'),
-        IncludeLaunchDescription('vision.launch.py'),
-        IncludeLaunchDescription('manipulation.launch.py'),
-        IncludeLaunchDescription('ai.launch.py'),
+        include('navigation.launch.py'),
+        include('vision.launch.py'),
+        include('manipulation.launch.py'),
+        include('ai.launch.py'),
     ])
 ```
 
 </TabItem>
 <TabItem value="navigation" label="Navigation Launch">
 
+Os servidores do Nav2 são lifecycle nodes e precisam do `lifecycle_manager` para serem ativados. Em vez de listar cada nó, inclua o launch oficial:
+
 ```python
 # launch/navigation.launch.py
+import os
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+
+
 def generate_launch_description():
+    nav2_launch = os.path.join(
+        get_package_share_directory('nav2_bringup'), 'launch', 'navigation_launch.py')
+    params = os.path.join(
+        get_package_share_directory('humanoid_system'), 'config', 'nav2_params.yaml')
+
     return LaunchDescription([
-        Node(package='slam_toolbox', executable='async_slam_toolbox_node', ...),
-        Node(package='nav2_amcl', executable='amcl', ...),
-        Node(package='nav2_planner', executable='planner_server', ...),
-        Node(package='nav2_controller', executable='controller_server', ...),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(nav2_launch),
+            launch_arguments={'params_file': params, 'use_sim_time': 'true'}.items(),
+        ),
     ])
 ```
 
@@ -277,12 +315,15 @@ def generate_launch_description():
 <TabItem value="vision" label="Vision Launch">
 
 ```python
-# launch/vision.launch.py
+# launch/vision.launch.py (esboço: acrescente os parâmetros do seu sistema)
+from launch import LaunchDescription
+from launch_ros.actions import Node
+
 def generate_launch_description():
     return LaunchDescription([
-        Node(package='realsense2_camera', executable='realsense2_camera_node', ...),
-        Node(package='humanoid_vision', executable='yolo_detector', ...),
-        Node(package='humanoid_vision', executable='object_tracker', ...),
+        Node(package='realsense2_camera', executable='realsense2_camera_node'),  # + parameters
+        Node(package='humanoid_vision', executable='yolo_detector'),
+        Node(package='humanoid_vision', executable='object_tracker'),
     ])
 ```
 
@@ -293,12 +334,26 @@ def generate_launch_description():
 
 ## 🎛️ Master Controller: Coordenando Tudo
 
+**Esboço de arquitetura.** `DetectObjects`, `PlanTask`, `NavigationStatus`, `DetectedObjects`, `RobotStatus` e `ExecuteTask` são interfaces **customizadas** que você define num pacote `*_interfaces`; não existem prontas. `NavigateToPose` (nav2_msgs) e `MoveGroup` (moveit_msgs) são reais.
+
+:::warning Não espere uma resposta dentro de um callback
+Chamar `rclpy.spin_until_future_complete()` dentro de um callback de serviço ou timer trava o nó (deadlock): o executor já está ocupado com aquele callback. O jeito suportado é tornar o callback `async`, usar `await` no future e rodar o nó num `MultiThreadedExecutor` com `ReentrantCallbackGroup` ([Sync vs Async calls](https://docs.ros.org/en/jazzy/How-To-Guides/Sync-Vs-Async.html)). O esboço abaixo segue esse padrão.
+:::
+
 ```python
-import rclpy
-from rclpy.node import Node
-from rclpy.action import ActionClient
-from enum import Enum
 import threading
+from enum import Enum
+
+import rclpy
+from action_msgs.msg import GoalStatus
+from moveit_msgs.action import MoveGroup
+from nav2_msgs.action import NavigateToPose
+from rclpy.action import ActionClient
+from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.executors import MultiThreadedExecutor
+from rclpy.node import Node
+# from humanoid_interfaces.srv import DetectObjects, PlanTask, ExecuteTask  (suas interfaces)
+# from humanoid_interfaces.msg import NavigationStatus, DetectedObjects, RobotStatus
 
 class RobotState(Enum):
     """Estados do robô."""
@@ -327,6 +382,10 @@ class MasterController(Node):
         self.state = RobotState.IDLE
         self.state_lock = threading.Lock()
 
+        # Um grupo reentrante deixa os callbacks async esperarem respostas
+        # enquanto o executor continua processando outras mensagens
+        self.cb_group = ReentrantCallbackGroup()
+
         # ====================================
         # CLIENTES DOS SUBSISTEMAS
         # ====================================
@@ -335,14 +394,17 @@ class MasterController(Node):
         self.nav_client = ActionClient(
             self,
             NavigateToPose,
-            'navigate_to_pose'
+            'navigate_to_pose',
+            callback_group=self.cb_group
         )
 
-        # Manipulação
+        # Manipulação (o MoveGroup do move_group atende em 'move_action';
+        # o goal é um MotionPlanRequest completo, por isso no módulo 7 usamos moveit_py)
         self.arm_client = ActionClient(
             self,
             MoveGroup,
-            'move_action'
+            'move_action',
+            callback_group=self.cb_group
         )
 
         # Visão (via service)
@@ -389,7 +451,8 @@ class MasterController(Node):
         self.task_service = self.create_service(
             ExecuteTask,
             'execute_task',
-            self.execute_task_callback
+            self.execute_task_callback,
+            callback_group=self.cb_group
         )
 
         # Estado interno
@@ -401,7 +464,7 @@ class MasterController(Node):
 
         self.get_logger().info('Master Controller iniciado')
 
-    def execute_task_callback(self, request, response):
+    async def execute_task_callback(self, request, response):
         """
         Executar tarefa de alto nível.
 
@@ -414,12 +477,12 @@ class MasterController(Node):
             # ========================================
             # PASSO 1: PLANEJAMENTO (LLM)
             # ========================================
-            plan = self.plan_task_with_llm(task_description)
+            plan = await self.plan_task_with_llm(task_description)
 
             # ========================================
             # PASSO 2: EXECUTAR PLANO
             # ========================================
-            success = self.execute_plan(plan)
+            success = await self.execute_plan(plan)
 
             response.success = success
             response.message = "Tarefa completada" if success else "Falha na execução"
@@ -431,7 +494,7 @@ class MasterController(Node):
 
         return response
 
-    def plan_task_with_llm(self, task_description):
+    async def plan_task_with_llm(self, task_description):
         """
         Usar LLM para decompor tarefa em ações primitivas.
         """
@@ -441,15 +504,13 @@ class MasterController(Node):
         req.task_description = task_description
         req.current_state = self.get_robot_state()
 
-        future = self.llm_planner_client.call_async(req)
-        rclpy.spin_until_future_complete(self, future)
-
-        plan = future.result().plan
+        result = await self.llm_planner_client.call_async(req)
+        plan = result.plan
         self.get_logger().info(f'Plano gerado: {len(plan.actions)} ações')
 
         return plan
 
-    def execute_plan(self, plan):
+    async def execute_plan(self, plan):
         """
         Executar sequência de ações do plano.
         """
@@ -458,7 +519,7 @@ class MasterController(Node):
                 f'Executando ação {i+1}/{len(plan.actions)}: {action.type}'
             )
 
-            success = self.execute_action(action)
+            success = await self.execute_action(action)
 
             if not success:
                 self.get_logger().error(f'Ação {i+1} falhou. Abortando plano.')
@@ -468,80 +529,66 @@ class MasterController(Node):
         self.set_state(RobotState.IDLE)
         return True
 
-    def execute_action(self, action):
+    async def execute_action(self, action):
         """
         Executar ação primitiva individual.
         """
         if action.type == "navigate":
-            return self.navigate_to(action.target_pose)
+            return await self.navigate_to(action.target_pose)
 
         elif action.type == "pick_object":
-            return self.pick_object(action.object_id)
+            return await self.pick_object(action.object_id)
 
         elif action.type == "place_object":
-            return self.place_object(action.target_pose)
+            return await self.place_object(action.target_pose)  # a implementar
 
         elif action.type == "detect_objects":
-            return self.detect_objects()
+            return await self.detect_objects()
 
         else:
             self.get_logger().error(f'Tipo de ação desconhecida: {action.type}')
             return False
 
-    def navigate_to(self, target_pose):
-        """Navegar até pose alvo."""
+    async def navigate_to(self, target_pose):
+        """Navegar até pose alvo (geometry_msgs/PoseStamped)."""
         self.set_state(RobotState.NAVIGATING)
 
         goal = NavigateToPose.Goal()
         goal.pose = target_pose
 
         self.nav_client.wait_for_server()
-        future = self.nav_client.send_goal_async(goal)
-
-        rclpy.spin_until_future_complete(self, future)
-        goal_handle = future.result()
+        goal_handle = await self.nav_client.send_goal_async(goal)
 
         if not goal_handle.accepted:
             self.get_logger().error('Navegação rejeitada')
             return False
 
-        result_future = goal_handle.get_result_async()
-        rclpy.spin_until_future_complete(self, result_future)
+        self.current_goal_handle = goal_handle  # para poder cancelar
+        result = await goal_handle.get_result_async()
+        return result.status == GoalStatus.STATUS_SUCCEEDED
 
-        result = result_future.result().result
-        return result.success
-
-    def pick_object(self, object_id):
-        """Pegar objeto."""
+    async def pick_object(self, object_id):
+        """Pegar objeto (esboço)."""
         self.set_state(RobotState.MANIPULATING)
 
-        # Localizar objeto via visão
+        # Localizar objeto via visão (find_object: a implementar)
         obj_pose = self.find_object(object_id)
 
         if obj_pose is None:
             self.get_logger().error(f'Objeto {object_id} não encontrado')
             return False
 
-        # Comandar braço para pegar
-        goal = MoveGroup.Goal()
-        goal.target_pose = obj_pose
-        goal.planning_group = "left_arm"
+        # Montar um MoveGroup.Goal à mão exige preencher goal.request
+        # (moveit_msgs/MotionPlanRequest: group_name, goal_constraints...).
+        # Na prática, delegue a um nó que use moveit_py (módulo 7) e chame-o
+        # por uma action ou serviço seu.
+        return await self.call_pick_service(obj_pose)  # a implementar
 
-        future = self.arm_client.send_goal_async(goal)
-        rclpy.spin_until_future_complete(self, future)
-
-        # Resultado
-        result = future.result().result
-        return result.success
-
-    def detect_objects(self):
+    async def detect_objects(self):
         """Detectar objetos no ambiente."""
         req = DetectObjects.Request()
-        future = self.detect_objects_client.call_async(req)
+        response = await self.detect_objects_client.call_async(req)
 
-        rclpy.spin_until_future_complete(self, future)
-
-        response = future.result()
         self.detected_objects = response.objects
 
         self.get_logger().info(f'{len(self.detected_objects)} objetos detectados')
@@ -574,7 +621,7 @@ class MasterController(Node):
 def main():
     rclpy.init()
     controller = MasterController()
-    rclpy.spin(controller)
+    rclpy.spin(controller, executor=MultiThreadedExecutor())
     controller.destroy_node()
     rclpy.shutdown()
 
@@ -582,13 +629,21 @@ if __name__ == '__main__':
     main()
 ```
 
+Os clientes de serviço (`detect_objects_client`, `llm_planner_client`) também devem ser criados com `callback_group=self.cb_group`.
+
 ---
 
 ## 📊 Monitoring e Diagnostics
 
 ### System Monitor Node
 
+Esboço. `psutil` vem do apt (`sudo apt install python3-psutil`); `pynvml` vem do pacote pip `nvidia-ml-py`. O ROS 2 também tem o pacote [diagnostics](https://github.com/ros/diagnostics) (`diagnostic_updater`, `diagnostic_aggregator`) para isso, e `ros2 topic hz` mede taxas pela linha de comando.
+
 ```python
+import psutil
+from rclpy.node import Node
+from sensor_msgs.msg import Image, LaserScan
+
 class SystemMonitor(Node):
     """
     Monitorar saúde de todos os subsistemas.
@@ -624,9 +679,8 @@ class SystemMonitor(Node):
 
     def check_system_health(self):
         """Verificar recursos do sistema."""
-        import psutil
-
-        cpu_percent = psutil.cpu_percent(interval=1)
+        # interval=None não bloqueia o callback (compara com a chamada anterior)
+        cpu_percent = psutil.cpu_percent(interval=None)
         ram_percent = psutil.virtual_memory().percent
 
         if cpu_percent > 90:
@@ -645,8 +699,8 @@ class SystemMonitor(Node):
             if gpu_util > 95:
                 self.get_logger().warn(f'⚠️  GPU alta: {gpu_util}%')
 
-        except:
-            pass  # GPU não disponível
+        except Exception:
+            pass  # GPU NVIDIA ou pynvml não disponível
 
     def check_camera_rate(self, msg):
         """Verificar taxa de publicação da câmera."""
@@ -684,7 +738,18 @@ class SystemMonitor(Node):
 
 ## 🚨 Error Handling e Recovery
 
+Esboço: `nav_client`, `arm_client` e `cmd_vel_pub` seriam criados no `__init__` como nos exemplos anteriores.
+
+:::danger Parada de emergência é hardware
+Um botão de emergência de verdade corta a energia dos motores fisicamente, sem depender de software. O código abaixo é só uma parada "suave" por software. No G1, conheça o procedimento de parada e desligamento do manual da Unitree antes de rodar qualquer coisa.
+:::
+
 ```python
+import time
+
+from geometry_msgs.msg import Twist
+from rclpy.node import Node
+
 class ErrorRecovery(Node):
     """
     Sistema de recuperação de erros.
@@ -724,27 +789,19 @@ class ErrorRecovery(Node):
                     self.get_logger().error('Todas as tentativas falharam!')
                     raise
 
-    def emergency_stop(self):
+    def soft_stop(self):
         """
-        Parada de emergência total.
-
-        - Para navegação
-        - Para braços
-        - Desliga motores não-críticos
+        Parada por software: cancela goals ativos e zera a velocidade.
         """
-        self.get_logger().error('🚨 PARADA DE EMERGÊNCIA ATIVADA!')
+        self.get_logger().error('🚨 PARADA POR SOFTWARE ATIVADA!')
 
-        # Cancelar navegação
-        self.nav_client.cancel_all_goals()
+        # Cancelar os goals guardados quando foram aceitos
+        # (o ActionClient do rclpy não tem "cancel_all_goals")
+        for goal_handle in self.active_goal_handles:
+            goal_handle.cancel_goal_async()
 
-        # Parar braços
-        self.arm_client.cancel_all_goals()
-
-        # Publicar comando de parada
-        stop_cmd = Twist()
-        stop_cmd.linear.x = 0.0
-        stop_cmd.angular.z = 0.0
-        self.cmd_vel_pub.publish(stop_cmd)
+        # Publicar velocidade zero
+        self.cmd_vel_pub.publish(Twist())
 
     def return_to_safe_state(self):
         """
@@ -754,11 +811,9 @@ class ErrorRecovery(Node):
         """
         self.get_logger().info('Retornando para estado seguro...')
 
-        # Mover braços para home
-        self.arm_client.send_goal(name="home")
-
-        # Navegar para charging station
-        self.nav_client.send_goal(location="charging_station")
+        # Pseudocódigo: use as funções dos módulos 6 e 7
+        # move_arm_to_named_state('home')          # moveit_py: configuration_name='home'
+        # navigate_to(pose_da_estacao_de_recarga)  # BasicNavigator.goToPose
 ```
 
 ---
@@ -768,40 +823,44 @@ class ErrorRecovery(Node):
 ### Docker Container
 
 ```dockerfile
-# Dockerfile
-FROM ros:humble
+# Dockerfile (imagem oficial "ros" do Docker Hub)
+FROM ros:jazzy
 
 # Instalar dependências
 RUN apt-get update && apt-get install -y \
-    ros-humble-navigation2 \
-    ros-humble-nav2-bringup \
-    ros-humble-moveit \
+    ros-jazzy-navigation2 \
+    ros-jazzy-nav2-bringup \
+    ros-jazzy-moveit \
     python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
-# Instalar dependências Python
+# Dependências Python. A imagem é Ubuntu 24.04, que bloqueia pip no
+# Python do sistema (PEP 668); dentro de um container descartável é
+# aceitável forçar com --break-system-packages.
 COPY requirements.txt /tmp/
-RUN pip3 install -r /tmp/requirements.txt
+RUN pip3 install --break-system-packages -r /tmp/requirements.txt
 
 # Copiar código do robô
 WORKDIR /ros2_ws
 COPY src/ /ros2_ws/src/
 
-# Build
-RUN /bin/bash -c "source /opt/ros/humble/setup.bash && \
-    colcon build --symlink-install"
+# Dependências declaradas nos package.xml + build
+RUN apt-get update && rosdep update && \
+    rosdep install --from-paths src --ignore-src -y && \
+    rm -rf /var/lib/apt/lists/*
+RUN /bin/bash -c "source /opt/ros/jazzy/setup.bash && colcon build"
 
-# Setup entrypoint
-COPY docker/ros_entrypoint.sh /
-RUN chmod +x /ros_entrypoint.sh
-ENTRYPOINT ["/ros_entrypoint.sh"]
+# A imagem ros já traz /ros_entrypoint.sh (faz o source do ROS);
+# acrescente o source do workspace:
+RUN echo 'source /ros2_ws/install/setup.bash' >> /root/.bashrc
 
-CMD ["ros2", "launch", "humanoid_system", "full_system.launch.py"]
+CMD ["bash", "-c", "source /ros2_ws/install/setup.bash && ros2 launch humanoid_system humanoid_full_system.launch.py"]
 ```
 
 ```bash
 # Build e run
 docker build -t humanoid:latest .
+# --gpus all exige o NVIDIA Container Toolkit instalado no host
 docker run --gpus all --network host humanoid:latest
 ```
 
@@ -829,11 +888,11 @@ Antes de avançar, certifique-se de que você consegue:
 :::tip Próximo Módulo
 **[🏆 Projeto Final →](./projeto-final)**
 
-Aplicar tudo que aprendeu em um projeto completo: robô autônomo que navega, detecta e manipula objetos. Demonstre suas habilidades de ponta a ponta!
+Aplicar tudo num projeto completo: um robô (simulado) que navega, detecta e manipula objetos.
 :::
 
 **Recursos adicionais:**
-- [ROS2 Launch System](https://docs.ros.org/en/humble/Tutorials/Intermediate/Launch/Launch-Main.html)
-- [Docker for Robotics](https://www.docker.com/blog/tag/robotics/)
-- [System Monitoring](https://github.com/ros2/ros2_tracing)
-- [Multi-Robot Systems](https://navigation.ros.org/tutorials/docs/navigation2_with_multiple_robots.html)
+- [ROS 2 Launch](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Launch-Main.html)
+- [ROS 2 com Docker](https://docs.ros.org/en/jazzy/How-To-Guides/Run-2-nodes-in-single-or-separate-docker-containers.html)
+- [diagnostics (ROS 2)](https://github.com/ros/diagnostics)
+- [Tracing (ros2_tracing)](https://github.com/ros2/ros2_tracing)

@@ -9,6 +9,10 @@ import TabItem from '@theme/TabItem';
 
 # 🤖 ROS2 Fundamentos
 
+:::info Revisado em dezembro de 2026
+Código `rclpy`, comandos `ros2`, perfis de QoS e middleware conferidos em 22/12/2026 na documentação oficial do ROS 2 Jazzy (docs.ros.org). Saíram a lista de empresas "que usam ROS 2" sem fonte, ganhos de desempenho inventados e a atribuição de um exemplo ao Spot da Boston Dynamics.
+:::
+
 :::tip Objetivo do Módulo
 Dominar conceitos core do ROS2: nodes, topics, services e como organizar um sistema robótico.
 :::
@@ -39,45 +43,31 @@ Dominar conceitos core do ROS2: nodes, topics, services e como organizar um sist
 ### Por Que ROS2 em Vez de ROS1?
 
 <Tabs>
-<TabItem value="ros2" label="✅ ROS2 (2024+)">
+<TabItem value="ros2" label="✅ ROS 2">
 
 **Vantagens:**
-- ✅ Real-time support (DDS middleware)
+- ✅ Middleware DDS, com QoS configurável por tópico
+- ✅ Projetado para permitir sistemas de tempo real (com SO e código adequados)
 - ✅ Multi-plataforma (Linux, Windows, macOS)
-- ✅ Segurança (criptografia, autenticação)
-- ✅ Suporte comercial (Industrial, automotive)
-- ✅ Python 3 + C++17
+- ✅ Segurança opcional (SROS2: criptografia e autenticação)
+- ✅ Distribuições LTS com 5 anos de suporte
 
 **Desvantagens:**
-- ❌ Comunidade menor (crescendo)
-- ❌ Menos pacotes legacy
-
-**Usado por:**
-- Tesla (Optimus)
-- BMW (Factory automation)
-- Bosch (Industrial robots)
+- ❌ Alguns pacotes antigos do ROS 1 nunca foram portados
+- ❌ Configuração de rede (DDS) pode confundir no começo
 
 </TabItem>
-<TabItem value="ros1" label="⚠️ ROS1 (Legacy)">
+<TabItem value="ros1" label="⚠️ ROS 1 (encerrado)">
 
-**Vantagens:**
-- ✅ Comunidade enorme
-- ✅ Milhares de pacotes
-- ✅ Documentação extensa
+- A última versão, **ROS 1 Noetic**, teve suporte de maio de 2020 a **maio de 2025** ([REP 3](https://www.ros.org/reps/rep-0003.html), acesso em 22/12/2026).
+- Não recebe mais correções de segurança.
 
-**Desvantagens:**
-- ❌ Sem suporte real-time
-- ❌ Apenas Linux
-- ❌ Sem segurança nativa
-- ❌ Python 2 (deprecated)
-- ❌ EOL em 2025
-
-**Não use para projetos novos!**
+**Não use para projetos novos.**
 
 </TabItem>
 </Tabs>
 
-**Recomendação:** Sempre use ROS2 para projetos novos (2024+)
+**Recomendação:** use ROS 2 em projetos novos.
 
 ---
 
@@ -100,20 +90,26 @@ Dominar conceitos core do ROS2: nodes, topics, services e como organizar um sist
 └─────────────────────────────────────────┘
 ```
 
-**Principais DDS:**
-- **CycloneDDS** (Recomendado): Leve, rápido, open-source
-- **FastDDS** (Default no Humble): Completo, mais features
-- **RTI Connext**: Comercial, ultra-confiável
+**Principais implementações (RMW):**
+- **Fast DDS** (`rmw_fastrtps_cpp`): padrão no Jazzy, open-source
+- **Cyclone DDS** (`rmw_cyclonedds_cpp`): open-source; recomendado pela documentação do MoveIt
+- **RTI Connext DDS** (`rmw_connextdds`): comercial
+
+Veja [Different ROS 2 middleware vendors](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Different-Middleware-Vendors.html).
 
 **Configurar DDS:**
 ```bash
-# Usar CycloneDDS (recomendado para humanoides)
+# Usar Cyclone DDS (precisa do pacote ros-jazzy-rmw-cyclonedds-cpp)
 echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
 source ~/.bashrc
 
-# Verificar DDS ativo
+# Verificar o RMW pedido (vazio = padrão da distro, Fast DDS no Jazzy)
 echo $RMW_IMPLEMENTATION
 ```
+
+:::caution
+Todos os nós que conversam entre si devem usar o mesmo RMW. Misturar fornecedores não é garantido pela documentação oficial.
+:::
 
 ---
 
@@ -170,8 +166,8 @@ def main():
 ```
 
 **Parâmetros importantes:**
-- `'/chatter'`: Nome do topic (sempre começa com `/`)
-- `10`: QoS queue size (buffer de mensagens)
+- `'/chatter'`: nome do topic. Com `/` é absoluto; sem `/` (ex.: `'chatter'`) é relativo ao namespace do nó
+- `10`: profundidade da fila (QoS depth, com histórico KEEP_LAST)
 
 ---
 
@@ -252,10 +248,10 @@ publisher = node.create_publisher(
 )
 ```
 
-**Configuração automática:**
+**Configuração do preset** (definida no `rmw/qos_profiles.h`):
 - Best effort
 - Volatile (não guarda histórico)
-- Depth 10
+- Keep last, depth 5
 
 </TabItem>
 </Tabs>
@@ -419,61 +415,47 @@ print(f"Result: {result}")  # 8
 
 ---
 
-### Client (Assíncrono com Async/Await)
+### Client (Assíncrono com callback)
+
+Em vez de bloquear esperando a resposta, registre um callback no `Future` que `call_async` devolve. O executor chama o callback quando a resposta chega.
 
 ```python
-import asyncio
-from rclpy.executors import MultiThreadedExecutor
+import rclpy
+from rclpy.node import Node
+from example_interfaces.srv import AddTwoInts
 
 class AsyncAddClient(Node):
     def __init__(self):
         super().__init__('async_add_client')
         self.client = self.create_client(AddTwoInts, '/add_two_ints')
-
-    async def send_request_async(self, a: int, b: int) -> int:
-        # Esperar serviço
         while not self.client.wait_for_service(timeout_sec=1.0):
             self.get_logger().info('Waiting for service...')
 
-        request = AddTwoInts.Request()
-        request.a = a
-        request.b = b
+        # Três pedidos sem esperar um terminar para mandar o próximo
+        for a, b in [(1, 2), (3, 4), (5, 6)]:
+            request = AddTwoInts.Request()
+            request.a = a
+            request.b = b
+            future = self.client.call_async(request)
+            future.add_done_callback(self.on_response)
 
-        # Chamar de forma assíncrona
-        future = self.client.call_async(request)
+    def on_response(self, future):
+        self.get_logger().info(f'Resultado: {future.result().sum}')
 
-        # Esperar resultado sem bloquear
-        while not future.done():
-            await asyncio.sleep(0.01)
-
-        return future.result().sum
-
-# Uso com asyncio
-async def main():
+def main():
     rclpy.init()
     node = AsyncAddClient()
-
-    executor = MultiThreadedExecutor()
-    executor.add_node(node)
-
-    # Rodar executor em background
-    executor_thread = threading.Thread(target=executor.spin, daemon=True)
-    executor_thread.start()
-
-    # Fazer múltiplas chamadas em paralelo
-    results = await asyncio.gather(
-        node.send_request_async(1, 2),
-        node.send_request_async(3, 4),
-        node.send_request_async(5, 6),
-    )
-
-    print(f"Results: {results}")  # [3, 7, 11]
-
-    executor.shutdown()
+    rclpy.spin(node)  # Ctrl+C para sair
+    node.destroy_node()
     rclpy.shutdown()
 
-asyncio.run(main())
+if __name__ == '__main__':
+    main()
 ```
+
+:::warning Não chame spin dentro de um callback
+O guia oficial [Sync vs Async calls](https://docs.ros.org/en/jazzy/How-To-Guides/Sync-Vs-Async.html) explica: um `spin_until_future_complete` ou uma chamada síncrona dentro de um callback pode travar o nó (deadlock).
+:::
 
 ---
 
@@ -681,8 +663,10 @@ ros2 node info /robot_controller
 #     /joy/cmd_vel: geometry_msgs/msg/Twist
 #   Publishers:
 #     /cmd_vel: geometry_msgs/msg/Twist
-#   Services:
+#   Service Servers:
 #     /robot/enable: std_srvs/srv/SetBool
+#   (a saída real também lista os serviços de parâmetros do nó,
+#    Service Clients, Action Servers e Action Clients)
 ```
 
 </TabItem>
@@ -764,8 +748,7 @@ ros2 interface show sensor_msgs/msg/Imu
 ### RQT: Interface Gráfica
 
 ```bash
-# Instalar RQT tools
-sudo apt install ros-humble-rqt-*
+# O rqt já vem no ros-jazzy-desktop
 
 # Graph: Visualizar nodes e topics
 rqt_graph
@@ -776,8 +759,8 @@ rqt_console
 # Plot: Graficar dados em tempo real
 rqt_plot /imu/data/angular_velocity/z
 
-# Reconfigure: Mudar parâmetros dinamicamente
-rqt_reconfigure
+# Reconfigure: mudar parâmetros dinamicamente
+ros2 run rqt_reconfigure rqt_reconfigure
 ```
 
 ---
@@ -814,6 +797,7 @@ cd ~/humanoid_ws/src
 # Criar pacote
 ros2 pkg create my_robot_controller \
   --build-type ament_python \
+  --license Apache-2.0 \
   --dependencies rclpy geometry_msgs sensor_msgs
 
 cd my_robot_controller
@@ -822,14 +806,15 @@ cd my_robot_controller
 ### Editar `setup.py`
 
 ```python
-from setuptools import setup
+# O ros2 pkg create já gera este arquivo; só falta acrescentar os entry_points
+from setuptools import find_packages, setup
 
 package_name = 'my_robot_controller'
 
 setup(
     name=package_name,
     version='0.1.0',
-    packages=[package_name],
+    packages=find_packages(exclude=['test']),
     data_files=[
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
@@ -841,7 +826,6 @@ setup(
     maintainer_email='you@email.com',
     description='Robot controller package',
     license='Apache License 2.0',
-    tests_require=['pytest'],
     entry_points={
         'console_scripts': [
             'robot_controller = my_robot_controller.robot_controller:main',
@@ -868,12 +852,13 @@ ros2 run my_robot_controller robot_controller
 
 ---
 
-## 🚀 Exemplo do Mundo Real: Boston Dynamics Spot
+## 🚀 Exemplo Ilustrativo: Quadrúpede de 12 Juntas
+
+O nó abaixo é **didático**: mostra uma máquina de estados (sentar, ficar de pé, andar) num robô de 4 pernas com 3 juntas cada. Não é o controle de nenhum robô comercial; nomes de juntas e ângulos são inventados para o exemplo.
 
 ```python
 """
-Arquitetura simplificada inspirada no Spot (Boston Dynamics)
-Fonte: Spot SDK documentation
+Exemplo didático: máquina de estados de um quadrúpede
 """
 
 import rclpy
@@ -883,9 +868,9 @@ from sensor_msgs.msg import JointState, Imu
 from std_srvs.srv import Trigger
 import numpy as np
 
-class SpotController(Node):
+class QuadrupedController(Node):
     """
-    Controlador simplificado similar ao Spot
+    Controlador simplificado (exemplo)
 
     Arquitetura:
     - 12 motores (3 por perna: hip, shoulder, knee)
@@ -895,7 +880,7 @@ class SpotController(Node):
     """
 
     def __init__(self):
-        super().__init__('spot_controller')
+        super().__init__('quadruped_controller')
 
         # Publishers
         self.joint_pub = self.create_publisher(
@@ -913,11 +898,11 @@ class SpotController(Node):
 
         # Services
         self.stand_srv = self.create_service(
-            Trigger, '/spot/stand', self.stand_callback
+            Trigger, '/quadruped/stand', self.stand_callback
         )
 
         self.sit_srv = self.create_service(
-            Trigger, '/spot/sit', self.sit_callback
+            Trigger, '/quadruped/sit', self.sit_callback
         )
 
         # Estado
@@ -929,7 +914,7 @@ class SpotController(Node):
         # Control loop @ 100 Hz
         self.control_timer = self.create_timer(0.01, self.control_loop)
 
-        self.get_logger().info("Spot Controller initialized")
+        self.get_logger().info("Quadruped Controller initialized")
 
     def cmd_vel_callback(self, msg):
         """Receber comando de velocidade"""
@@ -978,8 +963,8 @@ class SpotController(Node):
         if self.imu_data is None:
             return
 
-        # Simplified balance control
-        # Em Spot real: usa MPC (Model Predictive Control)
+        # Controle de equilíbrio simplificado (robôs reais usam
+        # técnicas como MPC ou políticas aprendidas)
         roll = 0.0  # Extract from IMU quaternion
         pitch = 0.0
 
@@ -1033,7 +1018,7 @@ class SpotController(Node):
 
 def main():
     rclpy.init()
-    node = SpotController()
+    node = QuadrupedController()
     rclpy.spin(node)
     node.destroy_node()
     rclpy.shutdown()
@@ -1064,21 +1049,21 @@ ros2 topic echo /cmd_vel
 ```bash
 # Verificar se há publisher
 ros2 topic info /cmd_vel
-# Publisher count: 0  ← Problema!
+# Publisher count: 0  ← ninguém está publicando
 
-# Verificar DDS
+# Conferir se todos os terminais usam o mesmo domínio e o mesmo RMW
+echo $ROS_DOMAIN_ID
 echo $RMW_IMPLEMENTATION
-# (vazio) ← Problema!
+
+# Diagnóstico geral da instalação e da rede
+ros2 doctor --report
 ```
 
-**Solução:**
-```bash
-# Configurar DDS
-export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-
-# Ou adicionar permanentemente
-echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
-```
+**Causas comuns:**
+- Terminal sem `source /opt/ros/jazzy/setup.bash`
+- `ROS_DOMAIN_ID` diferente entre os nós
+- RMW diferente entre os nós
+- Firewall ou rede bloqueando multicast (veja [Troubleshooting](https://docs.ros.org/en/jazzy/How-To-Guides/Installation-Troubleshooting.html))
 
 ---
 
@@ -1089,7 +1074,7 @@ echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> ~/.bashrc
 [WARN] New subscription discovered on topic '/camera/image', requesting incompatible QoS.
 ```
 
-**Causa:** Publisher usa RELIABLE, Subscriber usa BEST_EFFORT (ou vice-versa)
+**Causa:** o subscriber pede RELIABLE e o publisher oferece só BEST_EFFORT. (O contrário funciona: um publisher RELIABLE atende um subscriber BEST_EFFORT.) Veja [QoS compatibility](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html).
 
 **Solução:**
 ```python
@@ -1108,32 +1093,29 @@ sub = node.create_subscription(Image, '/camera/image', callback, qos_profile_sen
 **Sintoma:** Delay de 1-2 segundos entre publicação e recepção
 
 **Causas comuns:**
-1. QoS depth muito pequeno
-2. Callback lento bloqueando
+1. Fila RELIABLE grande acumulando mensagens velhas
+2. Callback lento bloqueando o executor
 3. CPU sobrecarregada
 
 **Soluções:**
 ```python
-# 1. Aumentar queue size
-pub = node.create_publisher(Image, '/camera', 100)  # Era 10
+# 1. Para sensores, prefira o preset sensor_data (best effort, depth 5):
+#    a mensagem velha é descartada em vez de esperar na fila
+from rclpy.qos import qos_profile_sensor_data
+sub = node.create_subscription(Image, '/camera', callback, qos_profile_sensor_data)
 
-# 2. Usar MultiThreadedExecutor
+# 2. Usar MultiThreadedExecutor + callback group reentrante
+#    para que um callback lento não trave os outros
 from rclpy.executors import MultiThreadedExecutor
+from rclpy.callback_groups import ReentrantCallbackGroup
+
+group = ReentrantCallbackGroup()
+sub = node.create_subscription(Image, '/camera', callback,
+                               qos_profile_sensor_data, callback_group=group)
 
 executor = MultiThreadedExecutor()
 executor.add_node(node)
 executor.spin()
-
-# 3. Mover processamento pesado para thread separada
-import threading
-
-def heavy_processing(data):
-    # Processar em thread separada
-    pass
-
-def callback(msg):
-    # Callback rápido, apenas dispara thread
-    threading.Thread(target=heavy_processing, args=(msg,)).start()
 ```
 
 ---
@@ -1142,20 +1124,14 @@ def callback(msg):
 
 ### Otimizar Throughput
 
-| Técnica | Ganho | Quando Usar |
-|---------|-------|-------------|
-| **Usar Best Effort QoS** | 2-5x | Câmera, LIDAR |
-| **Aumentar queue size** | 1.5x | Burst traffic |
-| **Shared memory** | 10x | Mesma máquina |
-| **Compression** | 3-5x | Rede limitada |
-| **MultiThreadedExecutor** | 2-3x | Múltiplos callbacks |
+| Técnica | Quando usar |
+|---------|-------------|
+| **QoS Best Effort** | Câmera, LIDAR, IMU (perder um quadro não faz mal) |
+| **Transporte comprimido** (`image_transport` com `compressed`) | Imagens pela rede |
+| **Mesma máquina / mesmo processo** | Fast DDS já usa memória compartilhada entre processos do mesmo host; nós no mesmo processo podem usar comunicação intra-processo |
+| **MultiThreadedExecutor** | Muitos callbacks independentes |
 
-**Exemplo: Shared Memory Transport**
-```bash
-# Ativar shared memory (apenas mesmo host)
-export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-export CYCLONEDDS_URI='<CycloneDDS><Domain><General><Transport><SharedMemory>true</SharedMemory></Transport></General></Domain></CycloneDDS>'
-```
+O ganho de cada técnica depende do sistema: meça com `ros2 topic hz` e `ros2 topic bw` antes e depois. Referência: [Intra-process communication](https://docs.ros.org/en/jazzy/Tutorials/Demos/Intra-Process-Communication.html).
 
 ---
 
@@ -1177,7 +1153,7 @@ export CYCLONEDDS_URI='<CycloneDDS><Domain><General><Transport><SharedMemory>tru
 :::tip Próximo Módulo
 **[🚀 ROS2 Avançado →](./ros2-avancado)**
 
-Actions, lifecycle nodes, parameters e TF2.
+Actions, parameters e TF2.
 :::
 
 ---

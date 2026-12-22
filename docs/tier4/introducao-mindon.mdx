@@ -1,27 +1,63 @@
 ---
 sidebar_position: 1
-title: 1. Introdução ao MindOn
-description: Plataforma de IA autônoma para humanoides
+title: 1. MindOn e o "cérebro" do robô
+description: A plataforma MindOn instalável descrita antes não foi encontrada. O que existe de verdade em dez/2026 para dar autonomia a um humanoide
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# 🧠 Introdução ao MindOn
+# 🧠 MindOn e o "cérebro" do robô
+
+:::info Revisado em dezembro de 2026
+Conferimos a "plataforma MindOn" contra o site da empresa (mindon.tech), o PyPI, o npm, o GitHub e o endereço do instalador citado antes. Também conferimos a alternativa citada aqui contra os repositórios oficiais da Unitree e da NVIDIA (acesso em 22/12/2026).
+:::
+
+:::danger Aviso importante: a plataforma descrita antes não foi encontrada
+As versões anteriores deste tier ensinavam um "MindOn OS" que se instala no G1, com `mindon_sdk`, `mindon-cli`, instalador em `downloads.mindon.ai`, loja de skills, planos de preço e roadmap. **Nada disso foi encontrado em 22/12/2026:**
+
+- o pacote `mindon_sdk` (e `mindon-sdk`) não existe no PyPI;
+- o pacote `mindon-cli` não existe no npm;
+- o endereço `downloads.mindon.ai` não existe (o domínio não resolve);
+- o site oficial da empresa não fala em SDK, download, instalação nem preço.
+
+Por isso todo o código, os comandos, os preços e os números das versões antigas foram retirados. Este tier agora explica **o objetivo** de cada tema (voz, skills, casa, vários robôs, privacidade, aprendizado) e mostra **o que existe de verdade** para ele, com fontes.
+:::
 
 :::tip Objetivo
-Compreender o MindOn OS: a plataforma de IA que torna robôs humanoides verdadeiramente autônomos.
+Saber o que a MindOn é de fato, separar demonstração de produto, e conhecer as ferramentas reais que existem hoje para dar "cérebro" a um humanoide.
 :::
 
 ---
 
-## 🎥 Vídeo Introdutório
+## 🏢 O que a MindOn é de verdade
+
+A **MindOn** existe, mas como **empresa**, não como software que você baixa.
+
+- Site oficial: [mindon.tech](https://www.mindon.tech) (acesso em 22/12/2026).
+- Segundo o site, foi fundada em **maio de 2025**, tem sede em **Singapura** e equipe em **Munique**, na Alemanha.
+- A proposta é um "cérebro" para robôs que aprende com dados de pessoas e funciona em robôs de formatos diferentes ("One Model. Multiple Robots.").
+- O site mostra vídeos do modelo **Mind-1** em manipulação rápida, logística com vários robôs e tarefas domésticas com humanoides.
+- O contato é comercial (contact@mindon.tech). Não há SDK, documentação pública, download nem preço no site.
+
+**E a relação com o Unitree G1?** O site oficial não cita a Unitree. A ligação aparece na imprensa:
+
+- A RoboStore descreveu um vídeo da MindOn com um G1 fazendo tarefas de casa e lembrou que muitos vídeos de humanoides são teleoperados; segundo a empresa, este não era ([RoboStore, 17/11/2025](https://robostore.com/blogs/news/mindon-s-demo-shows-what-s-possible-with-the-unitree-g1-humanoid)).
+- Mike Kalil relatou um vídeo de logística em que um G1 pega itens de caixas e alimenta braços robóticos. A MindOn diz que tudo foi autônomo e numa só tomada, e chama o modelo de **Mind0**, treinado com vídeo de câmera na cabeça, garras de mão e roupas de captura de movimento ([Mike Kalil, 18/06/2026](https://mikekalil.com/blog/mindon-shared-ai-robot-brain-logistics/)). Esse texto diz que a empresa é de Shenzhen; o site oficial diz Singapura.
+
+:::warning Leia como demonstração
+São **alegações da empresa** sobre vídeos editados por ela. Não achamos teste independente. Um vídeo não é um produto que você pode comprar e instalar no seu G1.
+:::
+
+### 🎥 Vídeo
+
+Vídeo de um canal de terceiros (Anstronaut) sobre a demonstração da MindOn com um humanoide da Unitree. Título original: "MindOn's Unitree Humanoid Tries Housework — Helpful, but Still Rough Around the Edges" (útil, mas ainda com arestas).
 
 <div style={{position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', maxWidth: '100%', marginBottom: '2rem'}}>
   <iframe
     style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}}
     src="https://www.youtube.com/embed/hawE2Qb62BQ"
-    title="Introdução ao MindOn"
+    title="MindOn's Unitree Humanoid Tries Housework (canal Anstronaut)"
     frameBorder="0"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
     allowFullScreen>
@@ -30,223 +66,56 @@ Compreender o MindOn OS: a plataforma de IA que torna robôs humanoides verdadei
 
 ---
 
-## 🎯 O Que é MindOn?
+## 🎯 A ideia por trás: do código ao "cérebro"
 
-**MindOn** é um sistema operacional de IA que transforma robôs humanoides de máquinas programáveis em agentes autônomos inteligentes.
-
-### Diferença Fundamental
+O que o texto antigo tentava ensinar continua valendo como conceito:
 
 ```
-ROBÓTICA TRADICIONAL (2024):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Humano: "Pegue o copo na mesa"
-    ↓
-Programador escreve código:
-    1. detect_table()
-    2. find_object("cup")
-    3. plan_trajectory()
-    4. execute_grasp()
-    ↓
-Robô: Executa passos programados
+ROBÓTICA CLÁSSICA
+Pessoa: "pegue o copo"
+  → um programador escreve cada passo (achar mesa, achar copo, planejar, pegar)
 
-
-MINDON (2025+):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Humano: "Pegue o copo na mesa"
-    ↓
-MindOn AI:
-    • Entende linguagem natural
-    • Observa ambiente (câmeras)
-    • Planeja ações automaticamente
-    • Executa + auto-corrige
-    ↓
-Robô: Age autonomamente
-
-ZERO CÓDIGO NECESSÁRIO! 🎉
+ROBÓTICA COM MODELOS DE IA
+Pessoa: "pegue o copo"
+  → um modelo vê as câmeras, entende o pedido e decide os movimentos
 ```
+
+Hoje há dois jeitos reais de fazer isso:
+
+1. **Agente + skills**: um modelo de linguagem (como Claude ou GPT) lê instruções escritas e chama ferramentas que movem o robô. Não precisa treinar nada.
+2. **Modelo VLA** (visão-linguagem-ação): um modelo recebe imagem e instrução e devolve os movimentos. Precisa de dados e treino.
 
 ---
 
-## 🏗️ Arquitetura MindOn
+## 🧰 O que existe de verdade (dez/2026)
 
-### Stack Tecnológico
+| Objetivo | O que existe | Fonte |
+|---|---|---|
+| Ligar um robô Unitree a um agente de IA | **Unitree RobotSkills**: 14 skills oficiais para G1-D, R1-D e R1-7a | [GitHub](https://github.com/unitreerobotics/unitree_robotskills) |
+| Programar o G1 | **unitree_sdk2** (C++) e **unitree_sdk2_python**, só no G1 EDU | [sdk2](https://github.com/unitreerobotics/unitree_sdk2), [python](https://github.com/unitreerobotics/unitree_sdk2_python) |
+| Modelo de fundação da Unitree | **UnifoLM-WLA-1.0**, 6 bilhões de parâmetros, modelos e dados no Hugging Face | [GitHub](https://github.com/unitreerobotics/unifolm-wla) |
+| Modelo aberto da NVIDIA | **Isaac GR00T N1.7**, VLA aberto para robôs generalistas | [GitHub](https://github.com/NVIDIA/Isaac-GR00T) |
+| Integração com robótica em geral | **ROS 2** e o pacote **unitree_ros2** | [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) |
 
-```
-┌─────────────────────────────────────────────┐
-│  Layer 5: Interface                         │
-│  • Voice (multilingual)                     │
-│  • Text (chat interface)                    │
-│  • Gestures (pointing, showing)             │
-└────────────────┬────────────────────────────┘
-                 ↓
-┌─────────────────────────────────────────────┐
-│  Layer 4: Reasoning (LLM)                   │
-│  • Llama 3.1 70B (cloud) or                 │
-│  • Llama 3.1 8B (on-device)                 │
-│  • Task decomposition                       │
-│  • Planning + re-planning                   │
-└────────────────┬────────────────────────────┘
-                 ↓
-┌─────────────────────────────────────────────┐
-│  Layer 3: Perception (VLM)                  │
-│  • GPT-4V-like vision model                 │
-│  • Scene understanding                      │
-│  • Object detection + attributes            │
-│  • Spatial relationships                    │
-└────────────────┬────────────────────────────┘
-                 ↓
-┌─────────────────────────────────────────────┐
-│  Layer 2: Skills Library                    │
-│  • Navigation (Nav2)                        │
-│  • Manipulation (MoveIt)                    │
-│  • Grasping policies (RL)                   │
-│  • 500+ learned behaviors                   │
-└────────────────┬────────────────────────────┘
-                 ↓
-┌─────────────────────────────────────────────┐
-│  Layer 1: Robot Control                     │
-│  • ROS2 Humble                              │
-│  • Motor controllers                        │
-│  • Safety monitors                          │
-└─────────────────────────────────────────────┘
-```
+:::warning G1 básico não programa
+O G1 básico não permite programar. O SDK é do **G1 EDU** ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026). E o RobotSkills lista o **G1-D** (versão com base fixa ou rodas), não o G1 bípede.
+:::
 
 ---
 
-## 🌟 Capacidades Principais
+## 🗺️ Como este tier está organizado agora
 
-### 1. Compreensão de Linguagem Natural
-
-```python
-# Exemplos de comandos que MindOn entende:
-
-"Traga minha mochila"
-→ Localiza mochila, navega, pega, retorna
-
-"Organize a sala de estar"
-→ Identifica objetos fora do lugar, categoriza, reposiciona
-
-"Prepare café"
-→ Navega cozinha, opera cafeteira, traz xícara
-
-"Encontre meu celular"
-→ Busca em cômodos, detecta visualmente, reporta localização
-
-"Me siga"
-→ Rastreia pessoa, mantém distância segura, evita obstáculos
-```
-
-### 2. Aprendizado Contínuo
-
-**MindOn aprende com experiência:**
-
-```
-Dia 1: "Onde está o copo vermelho?"
-       → Busca 5 minutos, encontra na cozinha
-
-Dia 30: "Onde está o copo vermelho?"
-        → Vai direto à cozinha (lembra localização comum)
-
-Dia 100: "Traga o copo"
-         → "Qual? Vermelho ou azul?"
-         → (aprendeu que existem múltiplos copos)
-```
-
----
-
-## 📅 Roadmap de Lançamento
-
-### Timeline
-
-```
-2024 Q4 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-┃ MindOn Alpha (Beta fechado)
-┃ • 50 early adopters
-┃ • Cloud-only (sem on-device)
-┃ • Comandos básicos
-┃ • Inglês apenas
-
-2025 Q2 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-┃ MindOn Beta (Público limitado)
-┃ • 500 usuários
-┃ • Hybrid (cloud + edge)
-┃ • Comandos avançados
-┃ • EN/CN/ES
-
-2025 Q4 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-┃ MindOn 1.0 (Release)
-┃ • Todos G1 owners
-┃ • On-device LLM (8B)
-┃ • 10 idiomas
-┃ • App store de skills
-
-2026+ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-┃ MindOn 2.0+
-┃ • Emotionally aware
-┃ • Proactive assistance
-┃ • Multi-robot coordination
-```
-
----
-
-## 💰 Modelos de Pricing
-
-### Opções
-
-<Tabs>
-<TabItem value="free" label="Free Tier">
-
-**MindOn Basic (Grátis)**
-
-```
-Incluído:
-✅ On-device LLM (8B)
-✅ Comandos básicos
-✅ 50 skills pré-instaladas
-✅ Offline operation
-
-Limitações:
-❌ Sem aprendizado contínuo
-❌ Sem cloud reasoning
-❌ Sem multi-robot
-```
-
-</TabItem>
-
-<TabItem value="pro" label="Pro">
-
-**MindOn Pro ($29/mês)**
-
-```
-Tudo do Free +
-✅ Cloud LLM (70B) hybrid
-✅ Aprendizado contínuo
-✅ 500+ skills
-✅ Multi-robot (até 3)
-✅ Voice cloning
-✅ Custom personas
-```
-
-</TabItem>
-
-<TabItem value="enterprise" label="Enterprise">
-
-**MindOn Enterprise (Custom)**
-
-```
-Tudo do Pro +
-✅ On-premise deployment
-✅ Custom LLM fine-tuning
-✅ Fleet management (10+)
-✅ SLA 99.9%
-✅ Dedicated support
-✅ API access
-
-Preço: $500-5k/mês (depende escala)
-```
-
-</TabItem>
-</Tabs>
+| Módulo | Pergunta que responde |
+|---|---|
+| 2. Instalação | O que se instala de verdade para programar um G1 EDU? |
+| 3. Voz | O que o G1 já tem para ouvir e falar? |
+| 4. Skills | O que é uma "skill" e onde há skills reais? |
+| 5. Aprendizado | Como um robô aprende tarefas novas hoje? |
+| 6. Casa conectada | Dá para ligar o robô à automação da casa? |
+| 7. Vários robôs | Como coordenar mais de um robô? |
+| 8. Criar skills | Como é escrita uma skill no formato oficial? |
+| 9. Privacidade | Que cuidados um robô com câmeras e microfones exige? |
+| 10. Casos de uso | O que já foi demonstrado, e o que é só alegação? |
 
 ---
 
@@ -255,9 +124,9 @@ Preço: $500-5k/mês (depende escala)
 :::tip Próximo Módulo
 **[⚙️ Instalação e Setup →](./instalacao-setup)**
 
-Como instalar MindOn OS no seu G1 e configurar conta.
+O que se instala de verdade para programar um G1 EDU.
 :::
 
 ---
 
-**⏱️ Tempo:** 30 min | **📊 Nível:** Iniciante
+**⏱️ Tempo:** 20 min | **📊 Nível:** Iniciante

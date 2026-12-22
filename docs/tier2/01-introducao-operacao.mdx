@@ -9,51 +9,51 @@ import TabItem from '@theme/TabItem';
 
 # 🎮 Introdução à Operação de Humanoides
 
+:::info Revisado em dezembro de 2026
+Saíram as faixas salariais, a previsão de empregos atribuída à IFR e os exemplos de empresas sem fonte. Requisitos de computador, versões de ROS 2 e Gazebo e o que cada simulador exige foram conferidos em docs.ros.org, gazebosim.org e na documentação oficial do Isaac Sim, em 22/12/2026.
+:::
+
 :::tip Objetivo do Módulo
-Você vai aprender o que significa **operar** um robô humanoide na prática, as diferenças entre simulação e hardware real, e como preparar-se para trabalhar com esses sistemas.
+Entender o que significa **operar** um robô humanoide, a diferença entre simulação e robô real e o que você precisa para seguir o Tier 2.
 :::
 
 ---
 
 ## 🤔 O Que é "Operar" um Humanoide?
 
-Operar um robô humanoide vai além de simplesmente ligá-lo. Envolve um conjunto de habilidades práticas:
+Operar vai além de ligar o robô. Envolve três frentes:
 
 <Tabs>
 <TabItem value="controle" label="🎮 Controle Direto">
 
-**Teleoperação e Comando Manual**
+**Teleoperação e comando manual**
 
-- **Interface de controle** (joystick, tablet, realidade virtual)
-- **Comandos de movimento** (andar, agachar, pegar objetos)
-- **Monitoramento em tempo real** (câmeras, sensores, status do sistema)
-- **Intervenção de emergência** (botão de parada, modo manual)
+- **Interface de controle** (controle remoto, app, teclado, realidade virtual)
+- **Comandos de movimento** (ficar de pé, andar, sentar)
+- **Acompanhamento em tempo real** (câmeras, sensores, estado do sistema)
+- **Intervenção de emergência** (levar o robô a um estado seguro)
 
-**Exemplo:** Operador da Boston Dynamics controlando Atlas em missão de resgate
+**Exemplo:** no Unitree G1, o operador usa o controle remoto oficial para trocar de modo (amortecido, de pé, andando) e guiar o robô.
 
 </TabItem>
 <TabItem value="supervisao" label="👁️ Supervisão Autônoma">
 
-**Monitoramento de Sistemas Autônomos**
+**Acompanhar um robô que age sozinho**
 
-- **Definir tarefas de alto nível** ("vá até a área X e inspecione")
-- **Supervisionar execução** (acompanhar progresso, verificar desvios)
-- **Gerenciar exceções** (robot travou, obstáculo inesperado)
-- **Análise de telemetria** (temperatura, bateria, erros)
-
-**Exemplo:** Supervisor na Tesla acompanhando 20 Optimus em linha de produção
+- **Definir a tarefa** ("vá até a área X e inspecione")
+- **Acompanhar a execução** e os desvios
+- **Resolver exceções** (robô travou, obstáculo inesperado)
+- **Ler a telemetria** (temperatura, bateria, alarmes)
 
 </TabItem>
 <TabItem value="manutencao" label="🔧 Manutenção Operacional">
 
-**Cuidados Diários e Preventivos**
+**Cuidados antes e depois de usar**
 
-- **Calibração de sensores** (IMU, encoders, força)
-- **Inspeção física** (desgaste mecânico, vazamentos, cabos)
-- **Atualização de software** (firmware, parâmetros de controle)
-- **Gestão de bateria** (ciclos de carga, balanceamento)
-
-**Exemplo:** Técnico na BMW fazendo calibração matinal dos Figure 02
+- **Checagem antes de cada uso** (o manual do G1 pede isso)
+- **Atualização de firmware** pelo app do fabricante
+- **Cuidados com a bateria** (carga, armazenamento, transporte)
+- **Calibração**, quando o fabricante orientar
 
 </TabItem>
 </Tabs>
@@ -62,93 +62,71 @@ Operar um robô humanoide vai além de simplesmente ligá-lo. Envolve um conjunt
 
 ## 🎯 Por Que Aprender a Operar Humanoides?
 
-### 💼 Oportunidades de Carreira (2025-2030)
+Os humanoides ainda estão saindo dos laboratórios. Em 2025 e 2026, a maior parte dos robôs vendidos foi para pesquisa, educação, apresentações e coleta de dados (veja os números com fonte no Tier 1.1). Quem entende de operação e segurança ajuda equipes de pesquisa, escolas e empresas que estão começando.
 
-| Cargo | Faixa Salarial (EUA) | Empresas Contratando |
-|-------|---------------------|----------------------|
-| **Robot Operator** | $45k - $75k/ano | Tesla, BMW, Amazon, Hyundai |
-| **Simulation Engineer** | $70k - $110k/ano | NVIDIA, Boston Dynamics, Agility |
-| **Fleet Supervisor** | $80k - $130k/ano | Tesla, Figure, Apptronik |
-| **Maintenance Technician** | $50k - $85k/ano | Todos os fabricantes OEM |
+### Vantagens de dominar a operação
 
-:::info Mercado em Crescimento
-A **International Federation of Robotics (IFR)** prevê **50.000+ postos** de trabalho em operação de humanoides até 2028.
-:::
-
-### 🚀 Vantagens de Dominar a Operação
-
-1. **Entrada mais rápida no mercado** (não requer doutorado em robótica)
-2. **Experiência prática com hardware real** (diferencial no currículo)
-3. **Base para programação avançada** (Tier 3: entender o sistema antes de programá-lo)
-4. **Network com empresas pioneiras** (muitas contratam operadores primeiro)
+1. **Base para programar** (Tier 3): entender o sistema antes de escrever código para ele
+2. **Segurança:** saber levar o robô a um estado seguro evita acidentes
+3. **Prática acessível:** quase tudo deste tier dá para fazer em simuladores gratuitos
 
 ---
 
-## 🌍 Simulação vs. Hardware Real
-
-### Quando Usar Cada Ambiente?
+## 🌍 Simulação vs. Robô Real
 
 <Tabs>
-<TabItem value="simulacao" label="💻 Simulação (Gazebo, Isaac Sim)">
+<TabItem value="simulacao" label="💻 Simulação (Gazebo, Isaac Sim, MuJoCo)">
 
 **✅ Vantagens:**
-- **Segurança total** (sem risco de danos ao hardware)
-- **Custo zero** (não precisa comprar robô de $90k)
-- **Iteração rápida** (testar 1000 cenários em 1 hora)
-- **Controle total do ambiente** (gravidade, fricção, objetos)
+- **Segurança:** sem risco de quebrar nada
+- **Custo:** os simuladores deste curso são gratuitos
+- **Velocidade:** muitos testes em pouco tempo
+- **Controle do ambiente:** gravidade, atrito, objetos
 
 **❌ Limitações:**
-- **Sim-to-Real Gap** (comportamento difere do real)
-  - Fricção simulada ≠ fricção real
-  - Deformação de materiais não capturada
-  - Atrasos de comunicação não modelados
-- **Sensores idealizados** (sem ruído realista)
+- **Diferença simulação-realidade** (*sim-to-real gap*)
+  - atrito simulado é diferente do real
+  - deformação de materiais é pouco representada
+  - atrasos de comunicação nem sempre são simulados
+- **Sensores idealizados** (pouco ruído)
 - **Física aproximada** (colisões, contatos)
 
 **📌 Use para:**
-- Aprender conceitos básicos de operação
+- Aprender os conceitos
 - Testar algoritmos de controle
-- Treinar IA (reinforcement learning)
-- Validar segurança antes de hardware real
+- Treinar IA (aprendizado por reforço)
+- Validar segurança antes do robô real
 
 </TabItem>
-<TabItem value="hardware" label="🤖 Hardware Real">
+<TabItem value="hardware" label="🤖 Robô Real">
 
 **✅ Vantagens:**
-- **Realismo 100%** (todos os efeitos físicos reais)
-- **Validação definitiva** (o que funciona aqui, funciona em produção)
-- **Experiência com desafios reais** (vibrações, atrasos, falhas)
-- **Credibilidade profissional** (experiência prática valorizada)
+- Todos os efeitos físicos reais
+- Validação final do que foi feito em simulação
+- Experiência com vibração, atraso e falhas de verdade
 
 **❌ Desafios:**
-- **Custo altíssimo** ($20k - $150k+ por unidade)
-- **Risco de danos** (queda pode custar $10k+ em reparos)
-- **Iteração lenta** (testar 1 cenário pode levar 1 hora)
-- **Infraestrutura necessária** (espaço, segurança, manutenção)
+- **Custo:** o Unitree G1 parte de US$ 13,5 mil sem impostos e frete; o G1 EDU, que permite programar, tem preço sob consulta ([unitree.com/g1](https://www.unitree.com/g1), acesso 22/12/2026)
+- **Risco:** quedas danificam o robô e podem ferir pessoas
+- **Infraestrutura:** espaço livre, suporte para pendurar o robô, rotina de segurança
 
 **📌 Use para:**
-- Validação final de algoritmos
-- Treinamento de operadores profissionais
-- Coleta de dados reais para IA
-- Demonstrações comerciais
+- Validação final
+- Treinar operadores
+- Coletar dados reais para IA
 
 </TabItem>
 </Tabs>
 
-### 🎓 Estratégia de Aprendizado Progressivo
+### 🎓 Caminho de aprendizado
 
 ```mermaid
 graph LR
-    A[Simulação Básica<br/>Gazebo] --> B[Simulação Avançada<br/>Isaac Sim]
-    B --> C[Hardware Hobby<br/>Robô &lt;$5k]
-    C --> D[Hardware Profissional<br/>Unitree H1, Optimus]
+    A[Simulação básica<br/>Gazebo + ROS 2] --> B[Simulação avançada<br/>Isaac Sim / MuJoCo]
+    B --> C[Robô real<br/>sob supervisão]
 ```
 
-**Recomendação:**
-1. **Meses 1-3:** Simulação (Gazebo + ROS2) - Grátis
-2. **Meses 4-6:** Simulação avançada (Isaac Sim) - Grátis
-3. **Meses 7-9:** Hardware hobby (kit DIY $2k-5k) - Opcional
-4. **Meses 10+:** Estágio/emprego com acesso a hardware profissional
+Não há prazo certo para cada etapa. Avance quando conseguir fazer os exercícios da etapa anterior sozinho.
 
 ---
 
@@ -161,68 +139,51 @@ graph LR
 | **Fundamentos de Humanoides** | Completo | [Tier 1: Módulos 1-10](../tier1/introducao) |
 | **Linux básico** | Comandos essenciais (`cd`, `ls`, `sudo`) | Terminal Linux |
 | **Python básico** | Sintaxe, loops, funções | Curso Python gratuito |
-| **Conceitos de redes** | IP, SSH, firewall | Tutoriais básicos |
+| **Conceitos de redes** | IP, SSH | Tutoriais básicos |
 
 :::warning Importante
-Se você **não completou o Tier 1**, recomendamos fortemente revisar pelo menos os módulos:
+Se você **não completou o Tier 1**, revise pelo menos:
 - [Módulo 4: Sensores](../tier1/sensores)
 - [Módulo 5: Atuadores](../tier1/atuadores)
 - [Módulo 8: Software e IA](../tier1/software)
 :::
 
-### 💻 Equipamento Recomendado
+### 💻 Computador
 
 <Tabs>
-<TabItem value="minimo" label="⚡ Mínimo (Simulação Leve)">
+<TabItem value="minimo" label="⚡ Simulação Leve">
 
-**Especificações:**
-- **CPU:** Intel i5 / AMD Ryzen 5 (4 cores)
-- **RAM:** 8 GB
-- **GPU:** Integrada (Intel UHD / AMD Vega)
-- **SO:** Ubuntu 22.04 LTS (nativo ou WSL2)
+- **Sistema:** Ubuntu 24.04 (para ROS 2 Jazzy) ou 22.04 (para ROS 2 Humble)
+- **RAM:** 8 GB ou mais
+- **GPU:** integrada serve para começar
 
 **O que roda:**
-- ✅ Gazebo Classic (modelos simples)
-- ✅ RViz (visualização 3D)
-- ✅ ROS2 Humble
-- ❌ Isaac Sim (muito pesado)
+- ✅ ROS 2 e RViz
+- ✅ Gazebo com mundos simples
+- ✅ MuJoCo
+- ❌ Isaac Sim (exige GPU NVIDIA RTX)
 
 </TabItem>
-<TabItem value="recomendado" label="🚀 Recomendado (Simulação Completa)">
+<TabItem value="recomendado" label="🚀 Isaac Sim">
 
-**Especificações:**
-- **CPU:** Intel i7 / AMD Ryzen 7 (8 cores)
-- **RAM:** 16 GB
-- **GPU:** NVIDIA GTX 1660 / RTX 3060 (6+ GB VRAM)
-- **Armazenamento:** 512 GB SSD
-- **SO:** Ubuntu 22.04 LTS (dual boot)
+Mínimo oficial do Isaac Sim 6.3 ([requisitos](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html), acesso 22/12/2026):
 
-**O que roda:**
-- ✅ Gazebo Fortress (física avançada)
-- ✅ Isaac Sim (ray tracing realista)
-- ✅ ROS2 Humble + MoveIt
-- ✅ Machine learning (PyTorch)
+- **Sistema:** Ubuntu 24.04/26.04 ou Windows 11
+- **CPU:** 4 núcleos (i7 de 7ª geração ou Ryzen 5)
+- **RAM:** 32 GB
+- **GPU:** RTX 4080 ou equivalente, 16 GB de VRAM
+- **Disco:** 50 GB SSD
+
+Treinar com Isaac Lab pede mais RAM e VRAM.
 
 </TabItem>
-<TabItem value="profissional" label="💎 Profissional (Hardware Real)">
+<TabItem value="profissional" label="🤖 Robô Real">
 
-**Especificações:**
-- **Workstation:** Dell Precision / HP Z Series
-- **CPU:** Intel i9 / AMD Threadripper (16+ cores)
-- **RAM:** 64 GB
-- **GPU:** NVIDIA RTX 4080 / A6000 (16+ GB VRAM)
-- **Armazenamento:** 2 TB NVMe SSD
-- **SO:** Ubuntu 22.04 LTS (dual boot)
-
-**Extras:**
-- **Joystick profissional** (SpaceMouse, Xbox Elite)
-- **Rede dedicada** (Switch Gigabit, router isolado)
-- **UPS** (proteção contra quedas de energia)
-
-**Uso:**
-- ✅ Fleet de robôs (controlar múltiplos humanoides)
-- ✅ Simulação em paralelo (10+ cenários simultâneos)
-- ✅ Treinamento de IA (reinforcement learning pesado)
+Além do computador, a operação do G1 pede:
+- O **controle remoto** oficial e o app **Unitree Explore** (celular)
+- **Suporte ou corda** para pendurar o robô ao ligar e desligar (manual do usuário)
+- **Espaço livre**, com pelo menos 2 m de distância de obstáculos e pessoas (manual do usuário)
+- Para programar: **G1 EDU** e um PC com Ubuntu ligado à rede do robô
 
 </TabItem>
 </Tabs>
@@ -231,59 +192,34 @@ Se você **não completou o Tier 1**, recomendamos fortemente revisar pelo menos
 
 ## 🗺️ Estrutura do Tier 2
 
-### 📚 10 Módulos Progressivos
-
-| # | Módulo | Tempo | Foco |
-|---|--------|-------|------|
-| **1** | 🎮 **Introdução à Operação** | 12 min | Conceitos, carreira, pré-requisitos |
-| **2** | 🛡️ **Segurança Operacional** | 18 min | E-stop, zonas de risco, procedimentos |
-| **3** | 🕹️ **Interfaces de Controle** | 20 min | Joystick, VR, tablet, comandos de voz |
-| **4** | 📊 **Telemetria e Monitoramento** | 22 min | Dashboards, logs, alertas, diagnóstico |
-| **5** | ⚙️ **Calibração de Sistemas** | 20 min | IMU, encoders, sensores de força, câmeras |
-| **6** | 🔧 **Manutenção Preventiva** | 18 min | Inspeção, lubrificação, trocas, checklist |
-| **7** | 🌐 **Introdução a Simuladores** | 16 min | Comparação, escolha, setup inicial |
-| **8** | 🏗️ **Gazebo Fortress** | 24 min | Instalação, modelos, física, plugins |
-| **9** | 🎥 **NVIDIA Isaac Sim** | 26 min | Ray tracing, IA, robôs reais, domínio |
-| **10** | 🚀 **Operação Prática Completa** | 20 min | Projeto final: missão end-to-end |
-
-**Total:** ~3.5 horas de conteúdo prático
+| # | Módulo | Foco |
+|---|--------|------|
+| **1** | 🎮 **Introdução à Operação** | Conceitos e pré-requisitos |
+| **2** | 🛡️ **Segurança Operacional** | Parada de emergência, zonas, procedimentos |
+| **3** | 🕹️ **Interfaces de Controle** | Controle remoto, app, teclado, ROS 2 |
+| **4** | 📊 **Telemetria e Monitoramento** | Painéis, gravação de dados, alertas |
+| **5** | ⚙️ **Calibração de Sistemas** | O que é calibrar e o que o fabricante faz |
+| **6** | 🔧 **Manutenção Preventiva** | Checagem antes de cada uso, bateria |
+| **7** | 🌐 **Introdução a Simuladores** | Comparação e escolha |
+| **8** | 🏗️ **Gazebo** | Instalação, mundos, ponte com ROS 2 |
+| **9** | 🎥 **NVIDIA Isaac Sim** | Requisitos, instalação, exemplos do G1 |
+| **10** | 🚀 **Operação Prática Completa** | Projeto final em simulação |
 
 ---
 
 ## 🎯 O Que Você Vai Conseguir Fazer ao Final
 
-Ao completar o **Tier 2**, você será capaz de:
-
-### ✅ Habilidades Técnicas
-
-1. **Operar um humanoide simulado** (Gazebo ou Isaac Sim)
-   - Teleoperação com joystick/teclado
-   - Comandar movimentos complexos (andar, agachar, manipular)
-   - Monitorar telemetria em tempo real
-
-2. **Supervisionar sistemas autônomos**
-   - Definir tarefas de alto nível
-   - Detectar e resolver exceções
-   - Analisar logs e métricas de desempenho
-
-3. **Realizar manutenção operacional**
-   - Calibrar sensores (IMU, força, câmeras)
-   - Diagnosticar problemas comuns
-   - Aplicar procedimentos de segurança
-
-4. **Simular cenários realistas**
-   - Criar ambientes 3D (fábrica, armazém, escritório)
-   - Modelar física realista (fricção, gravidade, colisões)
-   - Integrar sensores virtuais (LIDAR, câmeras depth)
-
-### 💼 Pronto Para o Mercado
-
-| Cargo | Você Estará Qualificado? |
-|-------|--------------------------|
-| **Robot Operator (Júnior)** | ✅ Sim (com portfólio de simulação) |
-| **Simulation Technician** | ✅ Sim (Gazebo + Isaac Sim) |
-| **Maintenance Assistant** | 🟡 Parcialmente (precisa estágio) |
-| **Fleet Supervisor** | ❌ Não (precisa Tier 3 + experiência) |
+1. **Montar e operar uma simulação** com ROS 2 e Gazebo
+   - Mandar comandos de velocidade
+   - Ler câmera e odometria
+   - Acompanhar a telemetria em tempo real
+2. **Conhecer a operação do G1** segundo os manuais oficiais
+   - Modos e combinações do controle remoto
+   - Ligar, desligar e parar em emergência
+3. **Cuidar do robô**
+   - Checagem antes de cada uso
+   - Bateria: carga, armazenamento e transporte
+4. **Escolher o simulador certo** para cada tarefa
 
 ---
 
@@ -291,16 +227,14 @@ Ao completar o **Tier 2**, você será capaz de:
 
 :::tip Pronto para Começar?
 Vá para o próximo módulo: **[Segurança Operacional](./seguranca)**
-
-Você vai aprender os protocolos de segurança essenciais para trabalhar com humanoides sem acidentes.
 :::
 
 ### 📖 Recursos Extras
 
-- **[Documentação ROS2 Humble](https://docs.ros.org/en/humble/)** - Referência oficial
-- **[Gazebo Tutorials](https://gazebosim.org/docs)** - Guias passo a passo
-- **[NVIDIA Isaac Sim](https://developer.nvidia.com/isaac-sim)** - Download e docs
-- **[r/ROS Community](https://reddit.com/r/ROS)** - Fórum de dúvidas
+- **[Documentação do ROS 2](https://docs.ros.org/)** - referência oficial
+- **[Tutoriais do Gazebo](https://gazebosim.org/docs)** - guias passo a passo
+- **[NVIDIA Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)** - documentação oficial
+- **[Robotics Stack Exchange](https://robotics.stackexchange.com/)** - perguntas e respostas sobre ROS e Gazebo
 
 ---
 
@@ -308,42 +242,28 @@ Você vai aprender os protocolos de segurança essenciais para trabalhar com hum
 
 ### 1. Preciso comprar um robô para aprender?
 
-**Não!** Todo o Tier 2 pode ser completado usando **apenas simuladores gratuitos** (Gazebo, Isaac Sim). Você só precisaria de hardware real se quiser:
-- Trabalhar profissionalmente como operador
-- Fazer pesquisa acadêmica com dados reais
-- Montar um portfólio com vídeos de robôs físicos
+**Não.** O Tier 2 pode ser feito com simuladores gratuitos (Gazebo, MuJoCo e, se você tiver uma GPU NVIDIA RTX, Isaac Sim). As partes sobre o G1 real explicam o que dizem os manuais oficiais.
 
-### 2. Quanto tempo leva para completar o Tier 2?
+### 2. Posso pular direto para o Tier 3 (Programação)?
 
-**Estimativa:** 4-8 semanas (dedicando 5-10 horas/semana)
-- **Ritmo acelerado:** 4 semanas (10h/semana)
-- **Ritmo moderado:** 6 semanas (7h/semana)
-- **Ritmo relaxado:** 8 semanas (5h/semana)
+**Não recomendamos.** O Tier 2 dá:
+- **Intuição sobre o hardware** (limites físicos)
+- **Prática com ferramentas** (RViz, Gazebo, gravação de dados)
+- **Segurança** (evitar acidentes ao programar)
 
-### 3. Posso pular direto para o Tier 3 (Programação)?
+Quem pula a operação costuma escrever código que:
+- ❌ manda comandos acima dos limites do robô
+- ❌ não verifica os sensores
+- ❌ não foi testado em simulação antes
 
-**Não recomendamos.** O Tier 2 te dá:
-- **Intuição sobre o hardware** (entender limitações físicas)
-- **Experiência com ferramentas** (RViz, Gazebo, logs)
-- **Segurança operacional** (evitar danos ao programar)
+### 3. Qual simulador devo usar?
 
-Programadores que **pulam** a operação frequentemente escrevem código que:
-- ❌ Quebra o hardware (comandos acima dos limites)
-- ❌ Ignora segurança (sem validação de sensores)
-- ❌ Não funciona no mundo real (não testa em simulação primeiro)
+| Aspecto | Gazebo | Isaac Sim | MuJoCo |
+|---------|--------|-----------|--------|
+| **Melhor para** | Aprender ROS 2, testes rápidos | IA, imagem realista | Física rápida, exemplos oficiais da Unitree |
+| **Exige GPU NVIDIA RTX** | Não | Sim | Não |
 
-### 4. Qual simulador devo usar: Gazebo ou Isaac Sim?
-
-**Use AMBOS!**
-
-| Aspecto | Gazebo Fortress | Isaac Sim |
-|---------|----------------|-----------|
-| **Melhor para** | Aprender ROS2, testes rápidos | IA, ray tracing, realismo |
-| **Curva de aprendizado** | Moderada | Íngreme |
-| **Requisitos de hardware** | Baixos (GPU integrada ok) | Altos (NVIDIA RTX obrigatório) |
-| **Comunidade** | Enorme (10+ anos) | Crescendo rápido |
-
-**Recomendação:** Comece com Gazebo (Módulo 8), depois migre para Isaac Sim (Módulo 9).
+**Recomendação:** comece pelo Gazebo (Módulo 8) e depois vá para Isaac Sim ou MuJoCo (Módulos 7 e 9).
 
 ---
 
@@ -351,4 +271,4 @@ Programadores que **pulam** a operação frequentemente escrevem código que:
 
 **[🛡️ Segurança Operacional →](./seguranca)**
 
-Aprenda os protocolos de segurança essenciais para trabalhar com robôs humanoides sem acidentes.
+Aprenda os procedimentos de segurança essenciais para trabalhar com humanoides.

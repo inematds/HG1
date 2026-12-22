@@ -9,1088 +9,286 @@ import TabItem from '@theme/TabItem';
 
 # 🤖 Introdução ao SDK do Unitree G1
 
+:::info Revisado em dezembro de 2026
+Nomes de pacotes, classes, tópicos DDS, comandos de instalação e endereços de rede foram conferidos contra os repositórios oficiais [unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2), [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python) e [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) (acesso em 22/12/2026). Os números do robô vêm do [site oficial](https://www.unitree.com/g1). A versão anterior desta página tinha especificações, preços e uma API inventados; tudo isso saiu.
+:::
+
 :::warning Só no G1 EDU
 O SDK oficial da Unitree, o [unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2) (C++) e o [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python) (Python), só funciona no **G1 EDU**. O G1 básico não permite desenvolvimento secundário, ou seja, não dá para programar. Fonte: [site oficial da Unitree](https://www.unitree.com/g1) (acesso em 22/12/2026).
 :::
 
 :::tip Objetivo do Módulo
-Compreender a arquitetura de software do Unitree G1, configurar o ambiente de desenvolvimento, dominar as APIs disponíveis (Python e C++), e criar seu primeiro programa de controle do robô.
+Entender como o software do G1 se organiza, instalar o SDK oficial, ligar o computador ao robô e rodar um primeiro programa que só **lê** dados, sem mexer em nada.
 :::
 
 ---
 
-## 🎯 Visão Geral do Unitree G1
+## 🎯 O que é o "SDK do G1"
 
-### Especificações Técnicas Completas
+Não existe um pacote chamado "SDK do G1". Existem três repositórios oficiais da Unitree, que servem para vários robôs da marca:
 
-| Categoria | Especificação | Detalhes |
-|-----------|---------------|----------|
-| **Dimensões** | Altura: 1.32m | Ajustável via postura (1.15m - 1.45m) |
-| | Peso: 55kg | Distribuição: 35kg pernas, 20kg torso+braços |
-| | Largura ombros: 48cm | Permite passagem em portas padrão |
-| **DOF (Graus de Liberdade)** | Standard: 23 DOF | 12 pernas + 7 braços + 4 torso |
-| | Dexterous Hands: +20 DOF | 10 DOF por mão (dedos articulados) |
-| | Total máximo: 43 DOF | Configuração completa |
-| **Computação Onboard** | Jetson Orin NX 16GB | 100 TOPS AI performance |
-| | CPU: 8-core ARM | Cortex-A78AE @ 2.0GHz |
-| | GPU: Ampere (1024 CUDA cores) | FP16 tensor cores |
-| | Storage: 256GB NVMe SSD | Expansível via USB 3.2 |
-| **Sensores** | Intel RealSense D435i (x2) | Stereo depth + RGB + IMU |
-| | IMU 6-axis (torso) | 1000 Hz sampling rate |
-| | Force/Torque (pés) | 4-axis, ±500N range |
-| | Joint encoders (todos) | Magnetic, 14-bit resolution |
-| **Atuadores** | Unitree brushless motors | Torque máximo: 45 Nm (quadril) |
-| | Reduction ratio: 6:1 - 9:1 | Depende da junta |
-| | Peak power: 3.5 kW total | Continuous: 1.2 kW |
-| **Bateria** | Capacity: 15000 mAh | Voltage: 48V (4S LiPo) |
-| | Runtime: ~2 horas | Carga completa: 1.5h |
-| | Hot-swap: Sim | Troca sem desligar |
-| **Conectividade** | WiFi 6 (802.11ax) | 2.4GHz + 5GHz dual-band |
-| | Ethernet: Gigabit (RJ45) | Porta na parte traseira |
-| | Bluetooth 5.2 | Para periféricos |
-| **Sistema Operacional** | Ubuntu 22.04 LTS | Kernel 5.15 RT-PREEMPT |
-| | ROS2 Humble | Pré-instalado e configurado |
+| Repositório | Linguagem | Para quê |
+|---|---|---|
+| [unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2) | C++ (CMake) | Biblioteca principal. Exemplos do G1 em `example/g1/` |
+| [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python) | Python (pacote `unitree_sdk2py`) | Mesma interface, em Python. Exemplos em `example/g1/` |
+| [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) | ROS 2 | Mensagens `unitree_hg` e `unitree_go` para falar com o robô direto do ROS 2 |
 
-### Configurações Disponíveis
+Os três usam **DDS** (o mesmo protocolo do ROS 2) sobre a rede Ethernet do robô, com a implementação **Cyclone DDS 0.10.x**. O README do unitree_sdk2_python pede exatamente `cyclonedds == 0.10.2`.
 
-<Tabs>
-<TabItem value="standard" label="🦾 Standard (23 DOF)">
-
-**Composição:**
-- 12 DOF pernas (6 por perna)
-  - 3 DOF quadril (pitch, roll, yaw)
-  - 1 DOF joelho
-  - 2 DOF tornozelo (pitch, roll)
-- 7 DOF braços (3.5 por braço)
-  - 2 DOF ombro (pitch, roll)
-  - 1 DOF cotovelo
-  - 1 DOF pulso (gripper simples)
-- 4 DOF torso
-  - 2 DOF cintura (pitch, yaw)
-  - 2 DOF pescoço (pitch, yaw)
-
-**Custo:** Base (~$16,000 USD)
-**Uso:** Pesquisa, locomoção, manipulação básica
-
-</TabItem>
-<TabItem value="dexterous" label="✋ Dexterous Hands (+20 DOF)">
-
-**Adicionais:**
-- 10 DOF por mão (20 total)
-  - Polegar: 4 DOF (oposição completa)
-  - Indicador: 3 DOF
-  - Médio: 3 DOF
-  - Anelar: 3 DOF (acoplado com mínimo)
-  - Mínimo: 3 DOF (acoplado com anelar)
-  - Pulso: 2 DOF (pitch, yaw)
-
-**Total sistema:** 43 DOF
-
-**Custo:** +$8,000 USD
-**Uso:** Manipulação fina, grasping complexo, interação social
-
-</TabItem>
-<TabItem value="custom" label="⚙️ Custom Configuration">
-
-**Opções modulares:**
-- Force/torque sensors (braços): +$2,000
-- LiDAR (Livox Mid-360): +$1,500
-- Stereo camera extra (frontal): +$400
-- Extended battery pack (2x): +$1,200
-
-**Integração de terceiros:**
-- Franka Emika gripper (compatível)
-- Robotic hands (Shadow, Allegro)
-- Custom end-effectors via adaptador
-
-</TabItem>
-</Tabs>
+:::note Dois grupos de mensagens
+O README dos exemplos Python diz: `unitree_go` é para Go2, B2, H1 e afins; **`unitree_hg` é para G1 e H1-2**. Quando você ler um tutorial que usa `unitree_go.LowCmd` para o G1, desconfie.
+:::
 
 ---
 
-## 🏗️ Arquitetura de Software do G1
+## 🧾 O G1 em números (só o que a Unitree publica)
 
-### Stack Completa
+| Item | G1 | G1 EDU |
+|---|---|---|
+| Altura em pé | 1,32 m (1320 x 450 x 200 mm) | igual |
+| Peso | cerca de 35 kg | 35 kg ou mais |
+| Graus de liberdade | 23 | 23 a 43, conforme a configuração |
+| Bateria | 9.000 mAh, cerca de 2 h | igual |
+| Programar (SDK) | **não** | sim |
+| Computador de alto desempenho | não | opcional (ex.: NVIDIA Jetson Orin) |
+| Mão Dex3-1 (3 dedos) | não | opcional |
+| Sensores | câmera de profundidade + LiDAR 3D | igual |
 
-```
-┌────────────────────────────────────────────────────────┐
-│  User Applications (Python/C++)                        │  ← Seu código aqui
-├────────────────────────────────────────────────────────┤
-│  Unitree SDK (unitree_sdk2_python / unitree_sdk2)     │  ← APIs oficiais
-├────────────────────────────────────────────────────────┤
-│  DDS Middleware (Cyclone DDS)                          │  ← Comunicação
-├────────────────────────────────────────────────────────┤
-│  Robot State Manager (RSM)                             │  ← Estimação de estados
-├────────────────────────────────────────────────────────┤
-│  Motion Controllers                                     │  ← Locomoção, balanço
-│  - Whole-Body Controller (WBC)                         │
-│  - Gait Generator                                       │
-│  - Balance Controller                                   │
-├────────────────────────────────────────────────────────┤
-│  Low-Level Control (LLC)                               │  ← Controle de motores
-│  - PID Controllers (23-43 joints)                      │
-│  - Torque/Position modes                               │
-│  - Safety limits                                        │
-├────────────────────────────────────────────────────────┤
-│  Hardware Abstraction Layer (HAL)                      │  ← Drivers
-│  - Motor drivers (CAN bus)                             │
-│  - Sensor drivers (I2C, SPI)                           │
-│  - Camera interface (USB 3.0)                          │
-└────────────────────────────────────────────────────────┘
-```
+Fonte: [unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026. Preço do EDU: sob consulta. Outros números (torque por junta, modelo exato de cada sensor) mudam entre lotes: confira no manual que vem com o seu robô.
 
-### Unitree SDK vs ROS2: Quando Usar Cada Um?
-
-<Tabs>
-<TabItem value="unitree-sdk" label="🔷 Unitree SDK (Recomendado)">
-
-**Vantagens:**
-- ✅ **Performance:** Latência &lt; 1ms (DDS direto)
-- ✅ **Simplicidade:** APIs específicas do G1
-- ✅ **Documentação:** Exemplos oficiais Unitree
-- ✅ **Suporte:** Garantido pela Unitree
-- ✅ **Updates:** Novos recursos liberados primeiro aqui
-
-**Desvantagens:**
-- ❌ Ecossistema menor (vs ROS2)
-- ❌ Ferramentas de debug limitadas
-- ❌ Integração com Nav2/MoveIt requer bridge
-
-**Quando usar:**
-- Controle de baixo nível (motores, sensores)
-- Locomoção customizada
-- Performance crítica (&lt; 5ms latency)
-- Prototipagem rápida com G1
-
-**Exemplo típico:**
-```python
-from unitree_sdk2_python import G1Robot
-
-robot = G1Robot()
-robot.set_joint_position("left_knee", 0.5)  # Direto
-```
-
-</TabItem>
-<TabItem value="ros2" label="🔶 ROS2 Bridge">
-
-**Vantagens:**
-- ✅ **Ecossistema:** Nav2, MoveIt, Gazebo, etc.
-- ✅ **Ferramentas:** RViz, rqt, rosbag
-- ✅ **Comunidade:** Milhares de packages
-- ✅ **Padrão:** Interoperabilidade com outros robôs
-- ✅ **Debugging:** Tópicos visualizáveis em tempo real
-
-**Desvantagens:**
-- ❌ Latência maior (~5-10ms overhead)
-- ❌ Complexidade adicional (bridge)
-- ❌ Não é oficial Unitree (community-driven)
-
-**Quando usar:**
-- Navegação autônoma (Nav2)
-- Manipulação complexa (MoveIt2)
-- Integração com sistemas ROS existentes
-- Simulação (Gazebo/Isaac Sim)
-
-**Exemplo típico:**
-```python
-import rclpy
-from sensor_msgs.msg import JointState
-
-# Publica via ROS2, bridge converte para Unitree SDK
-pub.publish(JointState(...))
-```
-
-</TabItem>
-<TabItem value="hybrid" label="🔀 Híbrido (Best of Both)">
-
-**Arquitetura recomendada:**
-
-```python
-# Low-level control: Unitree SDK (performance)
-from unitree_sdk2_python import G1Robot
-robot = G1Robot()
-
-# High-level planning: ROS2 (ecosystem)
-import rclpy
-from nav2_simple_commander import BasicNavigator
-
-# Bridge manual quando necessário
-def ros_to_unitree(joint_state_msg):
-    for name, pos in zip(joint_state_msg.name, joint_state_msg.position):
-        robot.set_joint_position(name, pos)
-```
-
-**Benefícios:**
-- ⚡ Performance de Unitree SDK
-- 🛠️ Ferramentas de ROS2
-- 🎯 Melhor de ambos mundos
-
-**Trade-off:** Complexidade de manter dois sistemas
-
-</TabItem>
-</Tabs>
-
-**Recomendação deste curso:** Começar com **Unitree SDK puro**, migrar para híbrido se necessário.
+Nos exemplos oficiais aparecem duas configurações de corpo: **23 DOF** e **29 DOF**. O código trata as duas com o mesmo vetor de 29 posições; no 23 DOF algumas juntas (punho pitch/yaw e parte da cintura) ficam marcadas como inválidas.
 
 ---
 
-## 📦 Instalação do Unitree SDK
+## 🏗️ Como o software se organiza
 
-### Pré-Requisitos
-
-```bash
-# Sistema: Ubuntu 22.04
-# Python: 3.10+
-# Espaço em disco: 5GB
-
-# Verificar versão Python
-python3 --version  # Deve ser >= 3.10
-
-# Instalar dependências do sistema
-sudo apt update
-sudo apt install -y \
-  build-essential \
-  cmake \
-  git \
-  python3-pip \
-  python3-dev \
-  libboost-all-dev \
-  libeigen3-dev \
-  libssl-dev
+```
+Seu programa (Python ou C++)  ──  roda no seu PC ou no computador de desenvolvimento do EDU
+        │
+        │  DDS (Cyclone DDS) pela Ethernet 192.168.123.x
+        ▼
+Serviços do robô
+  ├── alto nível: serviço "sport" (andar, parar, levantar), ações de braço, áudio
+  └── baixo nível: tópicos rt/lowstate (estado) e rt/lowcmd (comando dos motores)
+        │
+        ▼
+Controlador de locomoção da Unitree e motores
 ```
 
-### Instalação do SDK Python
+Existem dois jeitos de mandar no robô:
+
+1. **Alto nível.** Você pede "ande a 0,3 m/s" e o controlador da Unitree cuida do equilíbrio. Classe `LocoClient` (Python e C++). É o caminho seguro para começar.
+2. **Baixo nível.** Você manda posição, velocidade, torque e ganhos de cada motor pelo tópico `rt/lowcmd`. Para isso o controlador da Unitree precisa estar **desligado**. Sem ele, o robô **não se equilibra**. Ver o [módulo 3](./controle-baixo-nivel).
+
+---
+
+## 📦 Instalação
 
 <Tabs>
-<TabItem value="pip" label="🐍 Via pip (Recomendado)">
+<TabItem value="python" label="🐍 Python">
+
+Comandos do [README oficial](https://github.com/unitreerobotics/unitree_sdk2_python):
 
 ```bash
-# Instalar unitree_sdk2_python
-pip3 install unitree_sdk2_python
-
-# Verificar instalação
-python3 -c "import unitree_sdk2_python; print(unitree_sdk2_python.__version__)"
-# Output esperado: 1.2.3 (ou superior)
-
-# Instalar pacotes auxiliares
-pip3 install numpy scipy matplotlib
+cd ~
+sudo apt install python3-pip
+git clone https://github.com/unitreerobotics/unitree_sdk2_python.git
+cd unitree_sdk2_python
+pip3 install -e .
 ```
 
-**Vantagens:**
-- ✅ Instalação rápida (1 minuto)
-- ✅ Atualizações automáticas via pip
-- ✅ Gerenciamento de dependências
-
-**Limitações:**
-- ❌ Versão pode estar defasada (~1 mês)
-- ❌ Não permite modificar código-fonte
-
-</TabItem>
-<TabItem value="source" label="🔧 From Source (Avançado)">
+Se der o erro `Could not locate cyclonedds. Try to set CYCLONEDDS_HOME or CMAKE_PREFIX_PATH`, compile o Cyclone DDS antes (também do README oficial):
 
 ```bash
-# Clonar repositório oficial
-mkdir -p ~/unitree_sdk2
-cd ~/unitree_sdk2
+cd ~
+git clone https://github.com/eclipse-cyclonedds/cyclonedds -b releases/0.10.x
+cd cyclonedds && mkdir build install && cd build
+cmake .. -DCMAKE_INSTALL_PREFIX=../install
+cmake --build . --target install
+
+cd ~/unitree_sdk2_python
+export CYCLONEDDS_HOME=~/cyclonedds/install
+pip3 install -e .
+```
+
+Dependências listadas no README: Python 3.8 ou mais novo, `cyclonedds==0.10.2`, `numpy`, `opencv-python`.
+
+</TabItem>
+<TabItem value="cpp" label="⚙️ C++">
+
+Comandos do [README oficial](https://github.com/unitreerobotics/unitree_sdk2). O ambiente citado lá é Ubuntu 20.04 com GCC 9.4, em x86_64 ou aarch64.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y cmake g++ build-essential libyaml-cpp-dev libeigen3-dev libboost-all-dev libfmt-dev
+
 git clone https://github.com/unitreerobotics/unitree_sdk2.git
-
-# Build C++ core
 cd unitree_sdk2
 mkdir build && cd build
 cmake ..
-make -j$(nproc)
+make                 # compila os exemplos, inclusive os do G1
+```
+
+Para usar a biblioteca no seu próprio projeto CMake:
+
+```bash
+cmake .. -DCMAKE_INSTALL_PREFIX=/opt/unitree_robotics
 sudo make install
-
-# Build Python bindings
-cd ../python
-pip3 install -e .
-
-# Verificar
-python3 -c "import unitree_sdk2_python; print('OK')"
 ```
 
-**Vantagens:**
-- ✅ Versão mais recente (bleeding edge)
-- ✅ Pode modificar código-fonte
-- ✅ Acesso a features experimentais
-
-**Desvantagens:**
-- ❌ Build demorado (~10 min)
-- ❌ Requer conhecimento de CMake
-- ❌ Atualizações manuais (git pull)
-
-</TabItem>
-<TabItem value="docker" label="🐳 Docker (Isolado)">
-
-```dockerfile
-# Dockerfile para G1 development
-FROM ubuntu:22.04
-
-# Install dependencies
-RUN apt update && apt install -y \
-    python3-pip \
-    git \
-    build-essential \
-    cmake
-
-# Install Unitree SDK
-RUN pip3 install unitree_sdk2_python numpy scipy
-
-# Set working directory
-WORKDIR /workspace
-
-CMD ["/bin/bash"]
-```
-
-```bash
-# Build image
-docker build -t unitree-g1-dev .
-
-# Run container
-docker run -it --net=host \
-  -v $(pwd):/workspace \
-  unitree-g1-dev
-```
-
-**Vantagens:**
-- ✅ Ambiente isolado (não afeta sistema)
-- ✅ Reproduzível (mesmo ambiente sempre)
-- ✅ Fácil compartilhar com equipe
-
-**Desvantagens:**
-- ❌ Overhead de performance (~5%)
-- ❌ Network configuration complexa (DDS)
-- ❌ USB devices requerem --privileged
+Veja `example/cmake_sample` no repositório para o `find_package()`.
 
 </TabItem>
 </Tabs>
 
 ---
 
-## 🔌 Conectando ao G1
+## 🔌 Ligando o PC ao G1
 
-### Métodos de Conexão
+Passos do README do [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) e do guia de deploy do [unitree_rl_gym](https://github.com/unitreerobotics/unitree_rl_gym/blob/main/deploy/deploy_real/README.md):
 
-<Tabs>
-<TabItem value="wifi" label="📡 WiFi (Padrão)">
+1. Ligue o PC ao robô com um **cabo Ethernet**.
+2. Descubra o nome da interface de rede com `ip addr` (ou `ifconfig`). Exemplos: `enp3s0`, `eth0`.
+3. Configure essa interface com **IP fixo na rede 192.168.123.x**, máscara 255.255.255.0. O README do unitree_ros2 usa `192.168.123.99`.
+4. Passe o nome da interface para o seu programa. Em Python: `ChannelFactoryInitialize(0, "enp3s0")`.
 
-**Setup inicial:**
+No G1 EDU com computador de desenvolvimento, esse computador fica em **192.168.123.164** (é o endereço usado pelo [xr_teleoperate](https://github.com/unitreerobotics/xr_teleoperate), da Unitree). Usuário, senha e acesso ao computador de locomoção não estão documentados nos repositórios: use o manual do seu robô.
 
-```bash
-# 1. Ligar G1 e aguardar 30s (boot completo)
-# 2. Conectar ao WiFi "Unitree_G1_XXXX" (XXXX = serial)
-#    Senha padrão: unitree123
-
-# 3. Verificar conexão
-ping 192.168.123.10  # IP padrão do G1
-# Deve responder com latência < 5ms
-
-# 4. SSH para verificar sistema
-ssh unitree@192.168.123.10
-# Senha: unitree
-```
-
-**Configurar IP estático (seu PC):**
-
-```bash
-# Ubuntu: Editar conexão WiFi
-# Settings > WiFi > Unitree_G1_XXXX > IPv4
-# Method: Manual
-# Address: 192.168.123.100
-# Netmask: 255.255.255.0
-# Gateway: 192.168.123.1
-```
-
-**Vantagens:**
-- ✅ Mobilidade (sem cabos)
-- ✅ Setup rápido
-- ✅ Múltiplos clientes simultâneos
-
-**Desvantagens:**
-- ❌ Latência variável (2-10ms)
-- ❌ Possível interferência
-- ❌ Segurança (WiFi aberto por padrão)
-
-</TabItem>
-<TabItem value="ethernet" label="🔌 Ethernet (Performance)">
-
-**Setup:**
-
-```bash
-# 1. Conectar cabo Ethernet (porta traseira do G1)
-# 2. Configurar IP estático no PC
-
-# Ubuntu (via netplan):
-sudo nano /etc/netplan/01-ethernet.yaml
-```
-
-```yaml
-network:
-  version: 2
-  ethernets:
-    eth0:  # Ou enp0s31f6 (verifique com 'ip a')
-      addresses:
-        - 192.168.123.100/24
-      routes:
-        - to: 192.168.123.0/24
-          via: 192.168.123.1
-      nameservers:
-        addresses: [8.8.8.8]
-```
-
-```bash
-sudo netplan apply
-
-# Verificar conexão
-ping 192.168.123.10
-```
-
-**Vantagens:**
-- ✅ Latência consistente (&lt; 1ms)
-- ✅ Largura de banda total (1 Gbps)
-- ✅ Mais estável que WiFi
-- ✅ Seguro (conexão direta)
-
-**Desvantagens:**
-- ❌ Cabo limita mobilidade
-- ❌ Risco de tropeçar no cabo
-- ❌ Requer porta Ethernet no PC
-
-**Recomendado para:** Desenvolvimento, debugging, treinamento RL
-
-</TabItem>
-<TabItem value="remote" label="🌐 Remote (Cloud)">
-
-**Setup com Tailscale VPN:**
-
-```bash
-# No G1 (via SSH):
-ssh unitree@192.168.123.10
-curl -fsSL https://tailscale.com/install.sh | sh
-sudo tailscale up
-
-# No seu PC:
-curl -fsSL https://tailscale.com/install.sh | sh
-sudo tailscale up
-
-# Agora você tem IP persistente (ex: 100.64.0.1)
-ping 100.64.0.1  # Funciona de qualquer lugar!
-```
-
-**Vantagens:**
-- ✅ Acesso de qualquer lugar (internet)
-- ✅ Seguro (WireGuard encrypted)
-- ✅ IP fixo (não muda)
-- ✅ Múltiplos G1s facilmente
-
-**Desvantagens:**
-- ❌ Latência alta (50-200ms)
-- ❌ Requer internet no G1
-- ❌ ❌ **NÃO USAR PARA CONTROLE EM TEMPO REAL**
-
-**Uso:** Monitoramento, coleta de logs, atualizações OTA
-
-</TabItem>
-</Tabs>
+:::tip Sem robô? Use o simulador oficial
+O [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco) roda o G1 no MuJoCo e fala o mesmo DDS. O README recomenda **domain id 1** e interface **`lo`** no simulador, para não confundir com o robô real (que usa domain 0). No seu código: `ChannelFactoryInitialize(1, "lo")`.
+:::
 
 ---
 
-## 🚀 Primeira API Call: Hello G1
+## 🚀 Primeiro programa: só ler o estado
 
-### Exemplo Completo (Python)
+Este programa assina o tópico `rt/lowstate` e imprime a orientação (roll, pitch, yaw) e a posição do joelho esquerdo. Ele **não manda comando nenhum**. É uma versão reduzida do handler do exemplo oficial [g1_low_level_example.py](https://github.com/unitreerobotics/unitree_sdk2_python/blob/master/example/g1/low_level/g1_low_level_example.py).
 
 ```python
-#!/usr/bin/env python3
-"""
-hello_g1.py - Primeiro programa com Unitree G1
-Conecta ao robô e lê estados básicos
-"""
-
+import sys
 import time
-from unitree_sdk2_python import G1Robot, RobotState
 
-def main():
-    print("🤖 Conectando ao Unitree G1...")
+from unitree_sdk2py.core.channel import ChannelSubscriber, ChannelFactoryInitialize
+from unitree_sdk2py.idl.unitree_hg.msg.dds_ import LowState_
 
-    # Inicializar robô
-    # network_interface: "wlan0" para WiFi, "eth0" para Ethernet
-    robot = G1Robot(network_interface="wlan0")
+contador = 0
 
-    # Aguardar conexão (timeout 10s)
-    if not robot.wait_for_connection(timeout=10.0):
-        print("❌ Falha ao conectar. Verifique:")
-        print("  - G1 está ligado?")
-        print("  - Conectado na mesma rede?")
-        print("  - IP correto? (ping 192.168.123.10)")
-        return
-
-    print("✅ Conectado com sucesso!\n")
-
-    # Ler estado do robô
-    state = robot.get_state()
-
-    # Informações básicas
-    print("=" * 60)
-    print("INFORMAÇÕES DO ROBÔ")
-    print("=" * 60)
-    print(f"Modelo: {state.robot_model}")
-    print(f"Serial: {state.serial_number}")
-    print(f"Firmware: {state.firmware_version}")
-    print(f"Uptime: {state.uptime / 3600:.1f} horas")
-    print(f"Bateria: {state.battery_percentage}% ({state.battery_voltage:.1f}V)")
-    print(f"Temperatura CPU: {state.cpu_temperature}°C")
-    print(f"Modo atual: {state.control_mode}")
-    print()
-
-    # Estados das juntas
-    print("=" * 60)
-    print("ESTADOS DAS JUNTAS (primeiras 6)")
-    print("=" * 60)
-    print(f"{'Junta':<20} {'Posição (rad)':<15} {'Velocidade':<15} {'Torque (Nm)'}")
-    print("-" * 60)
-
-    for i, joint_name in enumerate(state.joint_names[:6]):
-        pos = state.joint_positions[i]
-        vel = state.joint_velocities[i]
-        tau = state.joint_torques[i]
-        print(f"{joint_name:<20} {pos:>13.3f}   {vel:>13.3f}   {tau:>13.2f}")
-
-    print()
-
-    # Orientação (IMU)
-    print("=" * 60)
-    print("ORIENTAÇÃO (IMU)")
-    print("=" * 60)
-    roll, pitch, yaw = state.imu_euler  # Roll, Pitch, Yaw em radianos
-    print(f"Roll:  {roll * 57.3:>6.1f}° (inclinação lateral)")
-    print(f"Pitch: {pitch * 57.3:>6.1f}° (inclinação frente/trás)")
-    print(f"Yaw:   {yaw * 57.3:>6.1f}° (rotação)")
-    print()
-
-    # Forças nos pés
-    print("=" * 60)
-    print("FORÇAS NOS PÉS")
-    print("=" * 60)
-    print(f"Pé esquerdo: {state.left_foot_force:>6.1f} N")
-    print(f"Pé direito:  {state.right_foot_force:>6.1f} N")
-    print(f"Total:       {state.left_foot_force + state.right_foot_force:>6.1f} N")
-    print(f"(Peso esperado: ~540 N para 55kg)")
-    print()
-
-    # Monitor contínuo (10 segundos)
-    print("=" * 60)
-    print("MONITORAMENTO EM TEMPO REAL (10s)")
-    print("=" * 60)
-    print("Pressione Ctrl+C para interromper")
-    print()
-
-    try:
-        for i in range(100):  # 100 iterações, 10 Hz
-            state = robot.get_state()
-
-            # Atualizar linha (sem criar nova)
-            print(f"\rBat: {state.battery_percentage:>3}% | "
-                  f"CPU: {state.cpu_temperature:>4.1f}°C | "
-                  f"IMU Pitch: {state.imu_euler[1] * 57.3:>5.1f}° | "
-                  f"Forças: L={state.left_foot_force:>5.1f}N R={state.right_foot_force:>5.1f}N",
-                  end='', flush=True)
-
-            time.sleep(0.1)  # 10 Hz
-
-    except KeyboardInterrupt:
-        print("\n\n⚠️  Interrompido pelo usuário")
-
-    print("\n")
-    print("=" * 60)
-    print("✅ Teste concluído com sucesso!")
-    print("=" * 60)
-
-    # Desconectar
-    robot.disconnect()
-    print("🔌 Desconectado do G1")
+def ao_receber(msg: LowState_):
+    global contador
+    contador += 1
+    if contador % 500 == 0:          # o exemplo oficial também imprime a cada 500 mensagens
+        rpy = msg.imu_state.rpy
+        joelho = msg.motor_state[3].q  # índice 3 = LeftKnee
+        print(f"roll={rpy[0]:.3f} pitch={rpy[1]:.3f} yaw={rpy[2]:.3f} | joelho esq. q={joelho:.3f} rad")
 
 if __name__ == "__main__":
-    main()
+    # uso: python3 ler_estado.py enp3s0   (no simulador: troque por ChannelFactoryInitialize(1, "lo"))
+    ChannelFactoryInitialize(0, sys.argv[1])
+    sub = ChannelSubscriber("rt/lowstate", LowState_)
+    sub.Init(ao_receber, 10)
+    while True:
+        time.sleep(1)
 ```
 
-**Executar:**
-
-```bash
-python3 hello_g1.py
-```
-
-**Output esperado:**
-
-```
-🤖 Conectando ao Unitree G1...
-✅ Conectado com sucesso!
-
-============================================================
-INFORMAÇÕES DO ROBÔ
-============================================================
-Modelo: Unitree G1
-Serial: G1-2024-A0123
-Firmware: 1.2.3
-Uptime: 2.3 horas
-Bateria: 87% (49.2V)
-Temperatura CPU: 45.3°C
-Modo atual: IDLE
-
-============================================================
-ESTADOS DAS JUNTAS (primeiras 6)
-============================================================
-Junta                Posição (rad)   Velocidade      Torque (Nm)
-------------------------------------------------------------
-left_hip_pitch               0.123         0.001          0.50
-left_hip_roll                0.045        -0.002          0.30
-left_hip_yaw                -0.002         0.000          0.10
-left_knee                    0.567         0.003          2.40
-left_ankle_pitch             0.234        -0.001          1.20
-left_ankle_roll              0.012         0.000          0.50
-
-============================================================
-ORIENTAÇÃO (IMU)
-============================================================
-Roll:     1.2° (inclinação lateral)
-Pitch:    0.8° (inclinação frente/trás)
-Yaw:    45.3° (rotação)
-
-============================================================
-FORÇAS NOS PÉS
-============================================================
-Pé esquerdo:  265.3 N
-Pé direito:   271.8 N
-Total:        537.1 N
-(Peso esperado: ~540 N para 55kg)
-
-============================================================
-MONITORAMENTO EM TEMPO REAL (10s)
-============================================================
-Pressione Ctrl+C para interromper
-
-Bat:  87% | CPU: 45.3°C | IMU Pitch:   0.8° | Forças: L=265.1N R=271.9N
-
-============================================================
-✅ Teste concluído com sucesso!
-============================================================
-🔌 Desconectado do G1
-```
+Se nada aparecer, veja a seção de problemas no fim da página.
 
 ---
 
-## 📚 Estrutura das APIs
+## 🚶 Segundo passo: um comando de alto nível
 
-### Classes Principais
-
-```python
-from unitree_sdk2_python import (
-    G1Robot,          # Classe principal do robô
-    RobotState,       # Estado completo do robô
-    JointCommand,     # Comando para juntas
-    MotionCommand,    # Comando de movimento
-    SensorData,       # Dados de sensores
-    ControlMode       # Modos de controle
-)
-```
-
-### G1Robot API Reference
+O exemplo oficial [g1_loco_client_example.py](https://github.com/unitreerobotics/unitree_sdk2_python/blob/master/example/g1/high_level/g1_loco_client_example.py) usa a classe `LocoClient`. O trecho essencial:
 
 ```python
-class G1Robot:
-    def __init__(self, network_interface="wlan0"):
-        """
-        Inicializa conexão com G1
+import sys
+import time
 
-        Args:
-            network_interface: "wlan0" (WiFi) ou "eth0" (Ethernet)
-        """
-        pass
+from unitree_sdk2py.core.channel import ChannelFactoryInitialize
+from unitree_sdk2py.g1.loco.g1_loco_client import LocoClient
 
-    def wait_for_connection(self, timeout=10.0) -> bool:
-        """Aguarda conexão (timeout em segundos)"""
-        pass
+ChannelFactoryInitialize(0, sys.argv[1])
 
-    def get_state(self) -> RobotState:
-        """Retorna estado atual completo"""
-        pass
+cliente = LocoClient()
+cliente.SetTimeout(10.0)
+cliente.Init()
 
-    def set_joint_position(self, joint_name: str, position: float):
-        """Define posição de junta (modo POSITION)"""
-        pass
-
-    def set_joint_velocity(self, joint_name: str, velocity: float):
-        """Define velocidade de junta (modo VELOCITY)"""
-        pass
-
-    def set_joint_torque(self, joint_name: str, torque: float):
-        """Define torque de junta (modo TORQUE)"""
-        pass
-
-    def set_control_mode(self, mode: ControlMode):
-        """Altera modo de controle global"""
-        pass
-
-    def emergency_stop(self):
-        """PARA TUDO IMEDIATAMENTE"""
-        pass
-
-    def disconnect(self):
-        """Desconecta gracefully"""
-        pass
+cliente.Move(0.3, 0, 0)   # vx = 0,3 m/s para frente, por um instante
+time.sleep(1)
+cliente.StopMove()        # velocidade zero
 ```
 
-### RobotState Attributes
-
-```python
-class RobotState:
-    # Identificação
-    robot_model: str           # "Unitree G1"
-    serial_number: str         # "G1-2024-A0123"
-    firmware_version: str      # "1.2.3"
-
-    # Sistema
-    uptime: float              # Segundos desde boot
-    cpu_temperature: float     # Celsius
-    battery_percentage: float  # 0-100%
-    battery_voltage: float     # Volts (nominal 48V)
-    battery_current: float     # Amperes
-
-    # Juntas (arrays de tamanho 23 ou 43)
-    joint_names: list[str]         # ["left_hip_pitch", ...]
-    joint_positions: list[float]   # Radianos
-    joint_velocities: list[float]  # Rad/s
-    joint_torques: list[float]     # Newton-metros
-    joint_temperatures: list[float] # Celsius
-
-    # IMU (Inertial Measurement Unit)
-    imu_quaternion: tuple[float, float, float, float]  # (w, x, y, z)
-    imu_euler: tuple[float, float, float]              # (roll, pitch, yaw) rad
-    imu_angular_velocity: tuple[float, float, float]   # (wx, wy, wz) rad/s
-    imu_linear_acceleration: tuple[float, float, float] # (ax, ay, az) m/s²
-
-    # Forças nos pés
-    left_foot_force: float     # Newtons (total vertical)
-    right_foot_force: float    # Newtons (total vertical)
-    left_foot_torque: tuple[float, float, float]  # (tx, ty, tz) Nm
-    right_foot_torque: tuple[float, float, float] # (tx, ty, tz) Nm
-
-    # Modo de controle
-    control_mode: str          # "IDLE", "POSITION", "VELOCITY", "TORQUE"
-
-    # Timestamp
-    timestamp: float           # Unix epoch (segundos)
-```
+:::danger Antes de rodar
+O exemplo oficial começa com o aviso "garanta que não há obstáculos em volta do robô". O robô precisa estar de pé e no modo de locomoção normal, com alguém segurando o controle remoto. Comece com velocidades baixas.
+:::
 
 ---
 
-## 🎮 Modos de Controle
+## 📚 Mapa das APIs oficiais do G1 (Python)
 
-<Tabs>
-<TabItem value="idle" label="⏸️ IDLE">
+| Módulo | Classe ou tipo | O que faz |
+|---|---|---|
+| `unitree_sdk2py.core.channel` | `ChannelFactoryInitialize`, `ChannelPublisher`, `ChannelSubscriber` | Inicia o DDS, publica e assina tópicos |
+| `unitree_sdk2py.idl.unitree_hg.msg.dds_` | `LowCmd_`, `LowState_`, `HandCmd_`, `HandState_`, `IMUState_` | Mensagens do G1 |
+| `unitree_sdk2py.idl.default` | `unitree_hg_msg_dds__LowCmd_()` | Cria uma mensagem `LowCmd_` com valores padrão |
+| `unitree_sdk2py.utils.crc` | `CRC` | Calcula o CRC exigido no `LowCmd_` |
+| `unitree_sdk2py.g1.loco.g1_loco_client` | `LocoClient` | Andar, parar, levantar, amortecer |
+| `unitree_sdk2py.g1.arm.g1_arm_action_client` | `G1ArmActionClient`, `action_map` | Gestos prontos dos braços |
+| `unitree_sdk2py.g1.audio.g1_audio_client` | `AudioClient` | Áudio |
+| `unitree_sdk2py.comm.motion_switcher.motion_switcher_client` | `MotionSwitcherClient` | Consulta e libera o modo de movimento ativo |
 
-**Descrição:** Motores desligados, juntas livres (gravity compensation ativa)
-
-**Quando usar:**
-- Após ligar o robô
-- Para mover juntas manualmente
-- Emergency stop recovery
-- Trocar bateria
-
-**Exemplo:**
-
-```python
-robot.set_control_mode(ControlMode.IDLE)
-# Agora você pode mover os braços manualmente
-print("Robô em modo IDLE - juntas livres")
-```
-
-**⚠️ Atenção:** G1 pode cair se não estiver apoiado!
-
-</TabItem>
-<TabItem value="position" label="📍 POSITION">
-
-**Descrição:** Controle de posição das juntas (PID interno)
-
-**Quando usar:**
-- Movimentos lentos e precisos
-- Poses estáticas
-- Manipulação de objetos
-- Iniciantes (modo mais seguro)
-
-**Exemplo:**
-
-```python
-robot.set_control_mode(ControlMode.POSITION)
-
-# Dobrar joelho esquerdo para 90 graus
-robot.set_joint_position("left_knee", 1.57)  # 1.57 rad = 90°
-
-# Mover braço para posição home
-robot.set_joint_position("left_shoulder_pitch", 0.0)
-robot.set_joint_position("left_elbow", 0.0)
-```
-
-**Limites:**
-- Velocidade máxima: 2 rad/s (configurável)
-- Aceleração: 5 rad/s² (configurável)
-- Erro máximo permitido: 0.1 rad
-
-</TabItem>
-<TabItem value="velocity" label="🚄 VELOCITY">
-
-**Descrição:** Controle de velocidade das juntas
-
-**Quando usar:**
-- Movimentos contínuos
-- Jogging manual
-- Tracking de trajetórias dinâmicas
-
-**Exemplo:**
-
-```python
-robot.set_control_mode(ControlMode.VELOCITY)
-
-# Rotacionar quadril continuamente
-robot.set_joint_velocity("left_hip_yaw", 0.5)  # 0.5 rad/s
-
-# Parar após 2 segundos
-time.sleep(2.0)
-robot.set_joint_velocity("left_hip_yaw", 0.0)
-```
-
-**Limites:**
-- Velocidade máxima: 5 rad/s (safety limit)
-- Aceleração: automática (suavizada)
-
-</TabItem>
-<TabItem value="torque" label="⚡ TORQUE">
-
-**Descrição:** Controle direto de torque (força)
-
-**Quando usar:**
-- Controle de impedância
-- Force feedback
-- Algoritmos de controle customizados
-- Aprendizado por reforço
-
-**Exemplo:**
-
-```python
-robot.set_control_mode(ControlMode.TORQUE)
-
-# Aplicar torque no joelho (gravity compensation)
-robot.set_joint_torque("left_knee", 5.0)  # 5 Nm
-
-# CUIDADO: Sem PID interno!
-# Você é responsável por estabilidade
-```
-
-**⚠️ PERIGOSO:** Pode causar movimentos bruscos ou queda se mal configurado!
-
-**Limites:**
-- Torque máximo: Depende da junta (5-45 Nm)
-- Sem proteção automática (você implementa)
-
-</TabItem>
-</Tabs>
+Em C++ os nomes equivalentes ficam em `unitree::robot` (por exemplo `unitree::robot::g1::LocoClient`, em `unitree/robot/g1/loco/g1_loco_client.hpp`).
 
 ---
 
-## 🔍 Joint Names Reference
+## 🔍 Índices das juntas
 
-### Pernas (12 DOF)
+O vetor `motor_state` / `motor_cmd` usa esta ordem (classe `G1JointIndex` dos exemplos oficiais):
 
-```python
-# Perna esquerda (6 DOF)
-LEFT_LEG_JOINTS = [
-    "left_hip_pitch",      # Quadril frente/trás: -0.8 a 1.6 rad
-    "left_hip_roll",       # Quadril lateral: -0.5 a 0.5 rad
-    "left_hip_yaw",        # Quadril rotação: -0.3 a 0.3 rad
-    "left_knee",           # Joelho: 0.0 a 2.3 rad (não dobra reverso)
-    "left_ankle_pitch",    # Tornozelo frente/trás: -0.7 a 0.7 rad
-    "left_ankle_roll"      # Tornozelo lateral: -0.3 a 0.3 rad
-]
+| Índice | Junta | Índice | Junta |
+|---|---|---|---|
+| 0 | LeftHipPitch | 15 | LeftShoulderPitch |
+| 1 | LeftHipRoll | 16 | LeftShoulderRoll |
+| 2 | LeftHipYaw | 17 | LeftShoulderYaw |
+| 3 | LeftKnee | 18 | LeftElbow |
+| 4 | LeftAnklePitch (ou B) | 19 | LeftWristRoll |
+| 5 | LeftAnkleRoll (ou A) | 20 | LeftWristPitch (inválida no 23 DOF) |
+| 6 | RightHipPitch | 21 | LeftWristYaw (inválida no 23 DOF) |
+| 7 | RightHipRoll | 22 | RightShoulderPitch |
+| 8 | RightHipYaw | 23 | RightShoulderRoll |
+| 9 | RightKnee | 24 | RightShoulderYaw |
+| 10 | RightAnklePitch (ou B) | 25 | RightElbow |
+| 11 | RightAnkleRoll (ou A) | 26 | RightWristRoll |
+| 12 | WaistYaw | 27 | RightWristPitch (inválida no 23 DOF) |
+| 13 | WaistRoll (ou A) | 28 | RightWristYaw (inválida no 23 DOF) |
+| 14 | WaistPitch (ou B) | | |
 
-# Perna direita (6 DOF) - simétrica
-RIGHT_LEG_JOINTS = [
-    "right_hip_pitch",
-    "right_hip_roll",
-    "right_hip_yaw",
-    "right_knee",
-    "right_ankle_pitch",
-    "right_ankle_roll"
-]
-```
-
-### Braços (7 DOF)
-
-```python
-# Braço esquerdo (3.5 DOF - gripper conta como 0.5)
-LEFT_ARM_JOINTS = [
-    "left_shoulder_pitch",  # Ombro frente/trás: -3.0 a 3.0 rad
-    "left_shoulder_roll",   # Ombro lateral: -1.5 a 1.5 rad
-    "left_elbow",           # Cotovelo: 0.0 a 2.6 rad
-    "left_wrist_yaw"        # Pulso rotação: -3.0 a 3.0 rad (continuous)
-]
-
-# Braço direito (3.5 DOF)
-RIGHT_ARM_JOINTS = [
-    "right_shoulder_pitch",
-    "right_shoulder_roll",
-    "right_elbow",
-    "right_wrist_yaw"
-]
-```
-
-### Torso (4 DOF)
-
-```python
-TORSO_JOINTS = [
-    "waist_pitch",    # Cintura frente/trás: -0.4 a 0.4 rad
-    "waist_yaw",      # Cintura rotação: -0.8 a 0.8 rad
-    "neck_pitch",     # Pescoço frente/trás: -0.6 a 0.6 rad
-    "neck_yaw"        # Pescoço rotação: -1.2 a 1.2 rad
-]
-```
-
-### Dexterous Hands (20 DOF adicionais)
-
-```python
-# Mão esquerda (10 DOF)
-LEFT_HAND_JOINTS = [
-    # Polegar (4 DOF - oposição completa)
-    "left_thumb_cmc_abduction",    # Base: abd/add
-    "left_thumb_cmc_flexion",      # Base: flex/ext
-    "left_thumb_mcp",              # Média
-    "left_thumb_ip",               # Ponta
-
-    # Indicador (3 DOF)
-    "left_index_mcp",
-    "left_index_pip",
-    "left_index_dip",
-
-    # Médio (3 DOF)
-    "left_middle_mcp",
-    "left_middle_pip",
-    "left_middle_dip"
-
-    # Ring e pinky são acoplados (omitido por brevidade)
-]
-
-# Mão direita (10 DOF) - simétrica
-```
+Os índices 13 e 14 são inválidos no 23 DOF e no 29 DOF com cintura travada. As unidades são radianos (posição), rad/s (velocidade) e N·m (torque).
 
 ---
 
-## 🛠️ Troubleshooting
+## 🛠️ Problemas comuns
 
-### Problema 1: Connection timeout
-
-**Erro:**
-```
-❌ Falha ao conectar. Timeout após 10s
-```
-
-**Checklist:**
-1. G1 está ligado? (LED verde na parte traseira)
-2. Conectado na mesma rede? (WiFi Unitree_G1_XXXX ou Ethernet)
-3. Ping funciona? `ping 192.168.123.10`
-4. Firewall bloqueando? `sudo ufw status`
-5. DDS configurado? Verificar `RMW_IMPLEMENTATION`
-
-**Solução:**
-
-```bash
-# Verificar conectividade
-ping -c 5 192.168.123.10
-
-# Se ping falha: problema de rede
-# Se ping funciona mas SDK falha: problema DDS
-
-# Configurar Cyclone DDS
-export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-export CYCLONEDDS_URI='<CycloneDDS><Domain><General><NetworkInterfaceAddress>auto</NetworkInterfaceAddress></General></Domain></CycloneDDS>'
-```
-
----
-
-### Problema 2: Permission denied (network interface)
-
-**Erro:**
-```
-PermissionError: [Errno 13] Permission denied: 'wlan0'
-```
-
-**Solução:**
-
-```bash
-# Adicionar usuário ao grupo netdev
-sudo usermod -a -G netdev $USER
-
-# Logout e login novamente, ou:
-newgrp netdev
-
-# Rodar com sudo (não recomendado para produção)
-sudo python3 hello_g1.py
-```
-
----
-
-### Problema 3: Joint limits exceeded
-
-**Erro:**
-```
-RuntimeError: Joint 'left_knee' position 3.0 exceeds limit [0.0, 2.3]
-```
-
-**Solução:**
-
-```python
-# Sempre verificar limites antes de comandar
-def safe_set_joint(robot, joint_name, target_pos):
-    limits = robot.get_joint_limits(joint_name)
-
-    # Clamp para limites
-    safe_pos = max(limits.min, min(limits.max, target_pos))
-
-    if safe_pos != target_pos:
-        print(f"⚠️  {joint_name}: {target_pos:.2f} clamped to {safe_pos:.2f}")
-
-    robot.set_joint_position(joint_name, safe_pos)
-
-# Uso:
-safe_set_joint(robot, "left_knee", 3.0)  # Será clamped para 2.3
-```
+| Sintoma | Causa provável | O que fazer |
+|---|---|---|
+| `Could not locate cyclonedds` no `pip3 install -e .` | Cyclone DDS não encontrado | Compile a versão 0.10.x e exporte `CYCLONEDDS_HOME` (seção de instalação) |
+| `channel factory init error.` | Nome de interface errado | Confira com `ip addr` e passe o nome certo |
+| O programa roda, mas nada chega | PC fora da rede 192.168.123.x ou cabo na porta errada | Configure o IP fixo e teste `ping 192.168.123.164` (EDU com computador de desenvolvimento) |
+| Funciona no simulador e não no robô | Domain id diferente | Robô real: domain 0. Simulador: o que estiver no `config` do unitree_mujoco |
+| Mistura com ROS 2 não conversa | Versões diferentes do Cyclone DDS | Siga o README do unitree_ros2, que compila o Cyclone DDS 0.10.x para o ROS 2 |
 
 ---
 
 ## ✅ Checklist de Conclusão
 
-- [ ] Unitree SDK instalado (`python3 -c "import unitree_sdk2_python"` funciona)
-- [ ] G1 conectado via WiFi ou Ethernet (ping bem-sucedido)
-- [ ] hello_g1.py executado com sucesso
-- [ ] Entendi os 4 modos de controle (IDLE, POSITION, VELOCITY, TORQUE)
-- [ ] Conheço todos os joint names (23 ou 43 DOF)
-- [ ] Testei ler estados em tempo real (bateria, IMU, forças)
-- [ ] Compreendi diferença entre Unitree SDK e ROS2
+- [ ] Sei que o SDK só funciona no G1 EDU
+- [ ] Instalei o `unitree_sdk2_python` (ou o `unitree_sdk2`)
+- [ ] Configurei IP fixo 192.168.123.x na interface ligada ao robô (ou usei o simulador com `lo`)
+- [ ] Rodei o programa que lê `rt/lowstate`
+- [ ] Sei a diferença entre alto nível (`LocoClient`) e baixo nível (`rt/lowcmd`)
 
 ---
 
 ## 🔗 Próximos Passos
 
-:::tip Próximo Módulo
 **[📡 Comunicação DDS com G1 →](./comunicacao-dds)**
 
-Aprofunde-se no Cyclone DDS: topics, QoS, network debugging e otimização de latência.
-:::
-
-**Recursos adicionais:**
-- [Unitree SDK Docs](https://support.unitree.com/home/en/developer/SDK)
-- [Cyclone DDS Guide](https://github.com/eclipse-cyclonedds/cyclonedds)
-- [G1 Hardware Manual (PDF)](https://www.unitree.com/download/g1_manual.pdf)
-
----
-
-**⏱️ Tempo estimado:** 50-70 min
-**🧠 Nível:** Intermediário
-**💻 Hands-on:** 80% prático, 20% teórico
+Fontes: repositórios oficiais citados acima e [unitree.com/g1](https://www.unitree.com/g1), todos acessados em 22/12/2026.

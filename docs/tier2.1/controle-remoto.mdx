@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: 2. Controle Remoto
-description: Dominar comandos RC do Unitree G1
+description: Botões, modos e combinações do controle remoto do Unitree G1, segundo o manual oficial
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,443 +9,199 @@ import TabItem from '@theme/TabItem';
 
 # 🎮 Controle Remoto
 
+:::info Revisado em dezembro de 2026
+A versão anterior trazia combinações de botões, menus, velocidades e LEDs inventados (e chamava de "parada de emergência" uma combinação que, no manual, liga o modo de depuração). Tudo foi refeito a partir do **G1 Remote Control User Manual** e do **G1 User Manual (V1.6)**, publicados pela Unitree em [unitree.com/app/g1](https://www.unitree.com/app/g1) (acesso em 22/12/2026).
+:::
+
+:::danger Confira o manual da sua versão de firmware
+As combinações abaixo são as do manual oficial disponível em dezembro de 2026. A Unitree muda o mapa de botões entre versões de firmware. Antes de operar, abra o manual do **seu** robô no app Unitree Explore ou em [unitree.com/app/g1](https://www.unitree.com/app/g1).
+:::
+
 :::tip Objetivo
-Dominar todos os comandos do controle RC para operar o G1: movimento, poses, emergências e configurações.
+Conhecer o controle do G1, os modos de operação e as combinações de botões oficiais, começando pela parada de emergência.
 :::
 
 ---
 
-## 🎯 Layout do Controle
+## 🚨 Primeiro: a parada de emergência
 
-```
-┌────────────────────────────────────────┐
-│  [L2]                      [R2]        │ ← Triggers
-│                                        │
-│  [Joystick L]          [Joystick R]   │
-│   (Move)               (Câmera/Torso) │
-│     ↕️ Frente/Trás        ↕️ Tilt     │
-│     ↔️ Esquerda/Dir       ↔️ Pan      │
-│                                        │
-│  [L1]  [SELECT] [START]  [R1]         │
-│                                        │
-│  [D-Pad]                   [A][B]     │
-│   ↑ ↓ ← →                  [X][Y]     │
-└────────────────────────────────────────┘
-```
+Segundo o manual do usuário do G1:
+
+- **Segure L2 + B por mais de 5 segundos.** O G1 entra no modo de **amortecimento** (*damping*) e desce devagar até o chão.
+- Por isso, sempre tenha espaço livre em volta e, de preferência, o robô preso a um suporte ou corda de proteção.
+
+:::warning L2 + R2 não é parada de emergência
+No manual oficial, **L2 + R2 entra no modo de depuração** (*Debug Mode*), usado para programar com o SDK. Não use essa combinação para parar o robô.
+:::
 
 ---
 
-## 🚶 Comandos de Locomoção
+## 🎯 Partes do controle
 
-### Stand-Up / Sit-Down
+O controle do G1 (chamado de R3 no manual) tem rádio próprio e Bluetooth. Ele é vinculado ao robô pelo app **Unitree Explore**.
 
-<Tabs>
-<TabItem value="standup" label="Levantar">
+| Parte | Função |
+|-------|--------|
+| Joystick esquerdo | Andar para frente e para trás (e para os lados) |
+| Joystick direito | Girar para a esquerda ou direita |
+| L1/L2 e R1/R2 | Botões de ombro, usados nas combinações |
+| Direcional (cima, baixo, esquerda, direita) | Usado nas combinações |
+| A, B, X, Y | Usados nas combinações |
+| SELECT e START | Funções de interação e de marcha |
+| F1 e F3 | Configuração do controle (som, vibração, calibração) |
+| Botão liga/desliga e entrada USB-C | Energia e carga |
+| LED **DL** (direita) | Aceso = controle conectado ao robô |
 
-**Comando:** `L1 + UP`
-
-```
-Sequência:
-1. Pressionar L1
-2. Manter pressionado
-3. Pressionar UP (D-Pad)
-4. Segurar ambos 1 segundo
-5. Soltar
-
-Resultado:
-• G1 levanta (5 segundos)
-• LED: Azul → Verde
-• Modo: Damping → Preparation
-```
-
-**Pré-requisitos:**
-- ✅ G1 sentado
-- ✅ Modo Damping (LED azul)
-- ✅ Bateria &gt;20%
-- ✅ Chão plano
-
-</TabItem>
-
-<TabItem value="sitdown" label="Sentar">
-
-**Comando:** `L1 + DOWN`
-
-```
-Sequência:
-1. L1 + DOWN (segurar 1s)
-2. G1 senta controladamente
-3. LED: Verde → Azul
-4. Modo: Preparation → Damping
-```
-
-**Quando usar:**
-- 🔋 Bateria baixa (&lt;15%)
-- ⏸️ Pausar operação
-- 🛡️ Armazenamento
-- 🔧 Manutenção
-
-</TabItem>
-</Tabs>
+**Especificações (manual do controle):** carga 5,0 V / 700 mA, bateria de 780 mAh, cerca de 5 h de uso e alcance acima de 100 m em ambiente aberto. Paredes e portas enfraquecem muito o sinal: opere em espaço aberto.
 
 ---
 
-### Caminhar
+## 🔌 Ligar, vincular e carregar
 
-**Joystick Esquerdo (Movement):**
+### Ligar e desligar o controle
 
-```
-        ↑ Frente
-        │
-   ← ───┼─── → Girar
-        │
-        ↓ Trás
+- **Ligar:** um toque curto no botão de energia e depois segure por mais de 2 segundos. Dois bipes = ligado.
+- **Desligar:** o mesmo gesto. Três bipes = desligado.
 
-Magnitude = Velocidade
-(quanto mais longe do centro, mais rápido)
-```
+### Vincular ao robô (primeira vez)
 
-**Exemplos Práticos:**
+1. No app Unitree Explore, abra **[Settings]**.
+2. Entre em **Remote Control Settings**.
+3. Ative o controle e digite o código do controle.
+4. Com o controle ligado e conectado, o LED **DL** acende.
 
-<Tabs>
-<TabItem value="forward" label="Frente">
+### Carregar
 
-```python
-# Joystick L empurrado para cima
-
-Magnitude  Velocidade  Uso
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-25%        0.3 m/s     Muito lento
-50%        0.7 m/s     Lento
-75%        1.2 m/s     Normal
-100%       1.8 m/s     Rápido
-```
-
-**Dica:** Começar com 25-50% até pegar prática
-
-</TabItem>
-
-<TabItem value="turn" label="Girar">
-
-```python
-# Joystick L empurrado para esquerda/direita
-
-Direção    Ação
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-←          Gira no próprio eixo (esquerda)
-→          Gira no próprio eixo (direita)
-
-Combinar com frente/trás:
-↖️         Anda em curva esquerda
-↗️         Anda em curva direita
-```
-
-**Raio de Giro:**
-- Mínimo: 0.5m (giro no lugar)
-- Máximo: 5m (curva suave)
-
-</TabItem>
-
-<TabItem value="backward" label="Trás">
-
-```python
-# Joystick L empurrado para baixo
-
-⚠️ CUIDADO:
-• Andar de ré é mais instável
-• Velocidade max: 0.5 m/s (25%)
-• Não usar em terreno irregular
-• Verificar atrás com câmera primeiro
-```
-
-**Quando usar:**
-- Pequenos ajustes de posição
-- Sair de cantos
-- Manobras curtas (&lt;1m)
-
-</TabItem>
-</Tabs>
+- Use carregador USB de 5 V / 2 A com certificação.
+- Desligue o controle antes de carregar.
+- Os LEDs piscam uma vez por segundo durante a carga. Os quatro acesos = carga completa.
 
 ---
 
-## 👋 Poses Pré-Programadas
+## 🔄 Modos de operação
 
-### Comandos de Pose
+O manual descreve estes modos:
 
-| Comando | Pose | Uso |
-|---------|------|-----|
-| `L1 + A` | Wave (Acenar) | Saudação, demonstração |
-| `L1 + B` | Arms Up | Alcançar alto, sinalizar |
-| `L1 + X` | Point Front | Indicar direção |
-| `L1 + Y` | Relax Pose | Posição neutra |
-| `R1 + A` | Handshake | Cumprimentar |
-| `R1 + B` | Dance 1 | Demonstração |
+| Modo | O que acontece |
+|------|----------------|
+| **Torque zero** | Motores soltos, sem resistência ao mexer nas juntas |
+| **Amortecimento** (*damping*) | Motores sem movimento ativo, mas com resistência clara. Daqui se vai para o modo pronto |
+| **Pronto / postura travada** (*Lock Stand*) | O robô assume a postura de preparação em cerca de 5 s |
+| **Agachar** e **Sentar** | O robô vai devagar para a posição, **sem controle de equilíbrio** |
+| **Movimento** | O controle remoto comanda o deslocamento |
+| **Em pé** | Com o joystick parado, o robô para de dar passos; se for empurrado ou o joystick mexer, ele volta a pisar |
+| **Pisar contínuo** | O robô fica sempre dando passos |
+| **Depuração** (*Debug*) | Para desenvolvimento com o SDK (só G1 EDU). O programa de movimento interno para de mandar comandos |
 
-**Exemplo - Wave:**
-```
-1. G1 em pé (Preparation mode)
-2. Pressionar L1 + A
-3. Braço direito levanta
-4. Mão acena 3x
-5. Braço volta posição relaxada
-Duração: ~4 segundos
-```
+Ao ligar, o G1 leva cerca de 1 minuto para iniciar e entra sozinho em **torque zero**.
 
 ---
 
-## 🦾 Controle de Braços
+## 🎛️ Combinações oficiais
 
-### Joystick Direito (Arm Control)
+Fonte: tabelas "Key Description" do *G1 Remote Control User Manual*. "Segurar L2 + clicar B" = mantenha L2 apertado e dê um clique em B.
 
-<Tabs>
-<TabItem value="manual" label="Controle Manual">
+### Troca de postura
 
-**Modo Arm Control:**
+| Ação | Botões |
+|------|--------|
+| Modo de depuração | Segurar L2 + clicar R2 (só a partir de torque zero ou amortecimento) |
+| Torque zero | Segurar L2 + clicar Y |
+| Amortecimento | Segurar L2 + clicar B |
+| Postura travada (pronto) | Segurar L2 + clicar ↑ |
+| Sentar | Segurar L2 + clicar ← |
+| Deitar e levantar | Segurar L2 + clicar X |
+| Agachar | Segurar L2 + clicar A |
 
-```
-Ativar: Segurar R1
+Com o robô em pé, algumas combinações precisam ficar apertadas por 2 segundos.
 
-Enquanto R1 pressionado:
-• Joystick R ↑↓ = Braço direito up/down
-• Joystick R ←→ = Braço direito left/right
-• L2 = Fechar garra direita
-• R2 = Abrir garra direita
-```
+### Controle de corrida (R2 + A)
 
-**Exemplo - Pegar Objeto:**
-```python
-1. Posicionar G1 próximo objeto
-2. Segurar R1
-3. Joystick R: Posicionar braço sobre objeto
-4. L2: Fechar garra (segurar 1s)
-5. Joystick R ↑: Levantar objeto
-6. Soltar R1
-```
+| Ação | Botões |
+|------|--------|
+| Corrida lenta | R2 + ↓ |
+| Corrida rápida | R2 + ↑ |
+| Inclinar para frente | Segurar START + segurar ↑ |
+| Inclinar para trás | Segurar START + segurar ↓ |
 
-</TabItem>
+### Controle principal (R1 + X)
 
-<TabItem value="precision" label="Modo Precisão">
+| Ação | Botões |
+|------|--------|
+| Parar em pé | Clicar START |
+| Pisar contínuo (não recomendado) | Duplo clique em START |
+| Velocidade baixa | Duplo clique em L2 |
+| Velocidade alta | Duplo clique em L1 |
+| Corrigir deriva | Segurar R1 + clicar uma seta |
 
-**Para movimentos precisos:**
+O manual traz também o modo **R1 + Y**, só para robôs com cintura de 3 graus de liberdade.
 
-```
-START + R1 = Precision Mode
+### Interação
 
-Neste modo:
-• Movimentos 50% mais lentos
-• Melhor para:
-  - Pegar objetos pequenos
-  - Manipulação delicada
-  - Tarefas de encaixe
+| Gesto | Botões |
+|-------|--------|
+| Acenar | Segurar SELECT + clicar Y |
+| Aperto de mão | Segurar SELECT + clicar A |
+| Virar e acenar | Segurar SELECT + clicar X |
 
-Desativar: START novamente
-```
+### Configurações do controle
 
-</TabItem>
-</Tabs>
-
----
-
-## 🚨 Emergency Stop
-
-### L2 + R2 (Simultâneo)
-
-```
-QUANDO USAR:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️ G1 perdendo equilíbrio
-⚠️ Obstáculo inesperado
-⚠️ Pessoa próxima demais
-⚠️ Qualquer situação insegura
-
-EFEITO:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Para todos movimentos IMEDIATAMENTE
-• Tenta sit-down controlado
-• Se não conseguir: Damping mode (desliga torque)
-• LED: Vermelho piscando
-• Beep contínuo
-
-RECOVERY:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Soltar L2+R2
-2. Verificar G1 (sem danos?)
-3. Press START para clear error
-4. L1+UP para levantar novamente
-```
+| Ação | Botões |
+|------|--------|
+| Alternar som ou vibração | F3 três vezes rápido |
+| Ligar ou desligar som/vibração | F1 três vezes rápido |
+| Salvar essa escolha | Segure F1 ao desligar o controle |
 
 ---
 
-## ⚙️ Configurações Avançadas
+## ▶️ Sequência normal de uso
 
-### Menu de Configuração
+O manual resume assim: ligar → ① **L2 + B** (amortecimento) → ② **L2 + ↑** (pronto) → ③ **R2 + A** (controle de movimento) → demonstração → ④ **L2 + ←** (sentar) → desligar.
 
-**Acesso:** `SELECT + START` (3 segundos)
+Os detalhes de como ligar com o robô sentado ou pendurado estão no módulo [Startup e Primeiros Passos](./startup-primeiros-passos).
 
-```
-Display LED mostra:
-┌─────────────────────┐
-│ CONFIG MENU         │
-├─────────────────────┤
-│ 1. Max Speed        │
-│ 2. Sensitivity      │
-│ 3. Gait Mode        │
-│ 4. RC Calibration   │
-│ 5. Exit             │
-└─────────────────────┘
-
-Navegar: D-Pad ↑↓
-Selecionar: A
-Voltar: B
-```
-
-<Tabs>
-<TabItem value="speed" label="Max Speed">
-
-**Limitar Velocidade Máxima:**
-
-```
-Opções:
-1. 25% (0.5 m/s) - Iniciante
-2. 50% (1.0 m/s) - Intermediário
-3. 75% (1.5 m/s) - Avançado
-4. 100% (2.0 m/s) - Expert
-
-Padrão: 75%
-
-Quando usar 25%:
-• Primeira vez operando
-• Espaços confinados
-• Demonstrações
-• Treinar outras pessoas
-```
-
-</TabItem>
-
-<TabItem value="sensitivity" label="Sensitivity">
-
-**Sensibilidade do Joystick:**
-
-```
-Low:    Menos sensível (mais estável)
-Medium: Padrão
-High:   Mais responsivo (experts)
-
-Recomendação:
-• Iniciantes: Low
-• Dia-a-dia: Medium
-• Demos rápidas: High
-```
-
-</TabItem>
-
-<TabItem value="gait" label="Gait Mode">
-
-**Modo de Caminhada:**
-
-```
-Trot:  Mais estável, mais lento
-       • Terreno irregular
-       • Primeira vez
-
-Walk:  Balanço natural, rápido
-       • Terreno plano (padrão)
-       • Eficiente energeticamente
-
-Run:   Corrida (apenas 100% speed)
-       • Apenas outdoor
-       • Terreno muito plano
-```
-
-</TabItem>
-</Tabs>
+:::warning Escadas
+O manual avisa: o modo de caminhada atual **não sobe escadas**. Não tente, para não danificar o robô.
+:::
 
 ---
 
-## 📊 Feedback Visual/Sonoro
+## 🕹️ Calibrar os joysticks do controle
 
-### LEDs do Controle
+Se o robô anda sozinho com o joystick solto:
 
-| LED | Significado |
-|-----|-------------|
-| 🟢 Verde sólido | Conectado OK |
-| 🔵 Azul piscando | Pareando |
-| 🔴 Vermelho | Bateria baixa |
-| ⚪ Apagado | Desligado |
-
-### Beeps do G1
-
-| Beep | Significado |
-|------|-------------|
-| 1x curto | Comando aceito |
-| 2x rápido | Modo mudou |
-| 3x longo | Erro |
-| Contínuo | Emergency stop |
+1. Segure o controle **sem tocar nos joysticks**.
+2. Aperte F1 e F3 juntos e solte juntos. O controle bipa uma vez por segundo.
+3. Gire os dois joysticks até o fim, em círculos, várias vezes, até o bipe parar.
+4. Aperte F3 uma vez para salvar.
 
 ---
 
-## 🎯 Exercícios Práticos
+## 🎯 Exercícios práticos
 
-### Exercício 1: Figura 8
+Faça em espaço aberto, com o robô preso a corda ou suporte de proteção e com uma segunda pessoa por perto.
 
-```
-Objetivo: Caminhar em "8" usando apenas joystick
+### Exercício 1: Ligar e desligar com segurança
 
-1. Stand-up
-2. Joystick L: ↖️ (frente+esquerda) por 3s
-3. Joystick L: ↗️ (frente+direita) por 6s
-4. Joystick L: ↖️ (frente+esquerda) por 6s
-5. Joystick L: ↗️ (frente+direita) por 3s
-6. Centro: Para
+Repita a sequência ① → ② → ③ → ④ cinco vezes, sem pular etapas.
 
-Meta: Completar sem usar emergency stop
-```
+### Exercício 2: Linha reta e giro
 
-### Exercício 2: Pegar e Colocar
+Ande 3 m em linha reta em velocidade baixa, pare com START, gire 180° com o joystick direito e volte.
 
-```
-Setup: Copo plástico em mesa (altura 70cm)
+### Exercício 3: Parada de emergência (treino a seco)
 
-1. Posicionar G1 frente mesa (30cm)
-2. R1 + Joystick R: Posicionar mão sobre copo
-3. L2: Fechar garra
-4. Joystick R ↑: Levantar
-5. Joystick L: Girar 180°
-6. R2: Soltar copo
-7. Joystick L: Retornar posição inicial
-
-Meta: Sem derrubar copo
-```
-
-### Exercício 3: Obstáculos
-
-```
-Setup: 3 cones em linha (1m distância)
-
-1. Stand-up
-2. Joystick L: Andar para cone 1
-3. Joystick L ←: Desviar esquerda
-4. Joystick L: Andar para cone 2
-5. Joystick L →: Desviar direita
-6. Repetir para cone 3
-
-Meta: Não tocar em nenhum cone
-Tempo: &lt;2 minutos
-```
+Com o robô **pendurado no suporte**, treine segurar L2 + B por mais de 5 s até virar reflexo.
 
 ---
 
-## ✅ Checklist de Maestria
+## ✅ Checklist
 
-Você dominou o controle RC quando conseguir:
-
-- [ ] Stand-up/sit-down consistente (5/5 vezes)
-- [ ] Caminhar em linha reta 5m sem desvios
-- [ ] Figura-8 completa sem parar
-- [ ] Girar 360° no próprio eixo (smooth)
-- [ ] Pegar objeto com garra (3/5 vezes)
-- [ ] Emergency stop &lt;0.5s (reflexo)
-- [ ] Configurar max speed apropriado
-- [ ] Alternar gaits conforme terreno
+- [ ] Sei onde fica e como segurar L2 + B (parada de emergência)
+- [ ] Sei que L2 + R2 é modo de depuração, não parada
+- [ ] Conheço a sequência normal ① → ④
+- [ ] Sei vincular e carregar o controle
+- [ ] Sei onde achar o manual da minha versão de firmware
 
 ---
 
@@ -454,11 +210,5 @@ Você dominou o controle RC quando conseguir:
 :::tip Próximo Módulo
 **[📱 App Móvel →](./app-movel)**
 
-Controle via smartphone: interface gráfica, câmera live, waypoint navigation.
+O app Unitree Explore: vincular o robô, ver estado e alarmes.
 :::
-
----
-
-**⏱️ Tempo de estudo:** 60-90 minutos
-**🎮 Hands-on:** Essencial - praticar 2-3 horas
-**📊 Nível:** Iniciante-Intermediário

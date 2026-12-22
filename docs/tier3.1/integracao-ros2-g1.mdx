@@ -1,710 +1,237 @@
 ---
 sidebar_position: 7
 title: 7. Integração ROS2 com G1
-description: ROS2 bridge, tf2, MoveIt e Nav2 para o G1
+description: unitree_ros2, tópicos do G1 no ROS 2, URDF oficial, TF e o que existe (ou não) para MoveIt 2 e Nav2
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# 🤝 Integração ROS2 com Unitree G1
+# 🤝 Integração ROS 2 com o G1
+
+:::info Revisado em dezembro de 2026
+Instalação, tópicos, mensagens e exemplos foram conferidos contra o README e os exemplos do [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2); distribuições e datas de suporte, contra a [lista oficial do ROS 2](https://docs.ros.org/en/rolling/Releases.html) (acesso em 22/12/2026). A versão anterior criava uma "ponte" com uma classe `G1Robot` inexistente e prometia configurações de MoveIt 2 e Nav2 para o G1 que a Unitree não publica; isso saiu.
+:::
 
 :::tip Objetivo do Módulo
-Criar bridge completo entre Unitree SDK e ROS2, configurar transformações (tf2), setup MoveIt2 para manipulação, e Nav2 para navegação autônoma do G1.
+Ver os dados do G1 no ROS 2 sem ponte nenhuma, publicar o modelo do robô no TF com o URDF oficial e saber o que falta para usar MoveIt 2 e Nav2.
 :::
 
 ---
 
-## 🌉 Unitree SDK ↔️ ROS2 Bridge
+## 🌉 Não precisa de ponte
 
-### Por Que Fazer Bridge?
+O G1 já fala DDS. O ROS 2 também. Com as mensagens certas instaladas e o mesmo Cyclone DDS, os tópicos do robô aparecem direto no ROS 2:
 
-**Vantagens do ROS2:**
-- 🛠️ Ferramentas: RViz, rqt, rosbag
-- 📦 Ecossistema: Nav2, MoveIt2, milhares de packages
-- 🎓 Comunidade: Mais desenvolvedores conhecem ROS2
-- 🔄 Interoperabilidade: Fácil integrar com outros robôs/sensores
+| DDS (SDK) | ROS 2 | Tipo ROS 2 |
+|---|---|---|
+| `rt/lowstate` | `/lowstate` | `unitree_hg/msg/LowState` |
+| `rt/lowcmd` | `/lowcmd` | `unitree_hg/msg/LowCmd` |
+| `rt/arm_sdk` | `/arm_sdk` | `unitree_hg/msg/LowCmd` |
+| serviço `sport` | `/api/sport/request`, `/api/sport/response` | `unitree_api/msg/Request`, `Response` |
 
-**Arquitetura:**
+O README do unitree_ros2 diz isso com outras palavras: "as mensagens ROS 2 podem ser usadas direto para comunicar e controlar o robô, sem embrulhar a interface do SDK".
 
+---
+
+## 📦 Instalação (do README oficial)
+
+### Qual ROS 2?
+
+| Distribuição | Lançamento | Fim do suporte | Status no unitree_ros2 |
+|---|---|---|---|
+| Humble (Ubuntu 22.04) | mai/2022 | mai/2027 | **testada, recomendada** no README |
+| Foxy (Ubuntu 20.04) | 2020 | já encerrada | testada no README |
+| Jazzy (Ubuntu 24.04) | mai/2024 | mai/2029 | não listada no README |
+| Lyrical Luth | 22/05/2026 | mai/2031 | não listada no README |
+
+Fonte das datas: [docs.ros.org](https://docs.ros.org/en/rolling/Releases.html), acesso em 22/12/2026. Em dezembro de 2026 a LTS mais nova é a **Lyrical Luth**, mas a Unitree só lista Foxy e Humble como testadas. Se usar Jazzy ou Lyrical, você é o testador: troque o nome da distribuição nos comandos e confira a compilação.
+
+### Passos
+
+O README pede para **não** carregar o ROS 2 no terminal na hora de compilar o Cyclone DDS. Exemplo com Humble:
+
+```bash
+sudo apt install ros-humble-rmw-cyclonedds-cpp
+sudo apt install ros-humble-rosidl-generator-dds-idl
+
+cd ~
+git clone https://github.com/unitreerobotics/unitree_ros2
+cd ~/unitree_ros2/cyclonedds_ws/src
+git clone https://github.com/ros2/rmw_cyclonedds -b humble
+git clone https://github.com/eclipse-cyclonedds/cyclonedds -b releases/0.10.x
+cd ..
+colcon build --packages-select cyclonedds     # terminal SEM o ROS 2 carregado
+
+source /opt/ros/humble/setup.bash
+colcon build                                  # compila as mensagens unitree_go, unitree_hg, unitree_api
 ```
-Unitree G1                      ROS2 Bridge                    ROS2 Nodes
-┌──────────────┐               ┌──────────────┐               ┌──────────────┐
-│              │  DDS Topics   │              │  ROS2 Topics  │              │
-│  Unitree SDK │<─────────────>│  Bridge Node │<─────────────>│  Nav2/MoveIt │
-│  (nativo)    │               │  (tradução)  │               │  etc.        │
-│              │               │              │               │              │
-└──────────────┘               └──────────────┘               └──────────────┘
+
+O README usa `foxy` como exemplo e diz para trocar pelo nome da sua distribuição; acima já está trocado para `humble`. Depois, edite `~/unitree_ros2/setup.sh` (troque `foxy` e o nome da interface, como no [módulo 2](./comunicacao-dds)) e:
+
+```bash
+source ~/unitree_ros2/setup.sh
+ros2 topic list
+ros2 topic echo /lowstate --once
+```
+
+Sem robô: `source ~/unitree_ros2/setup_local.sh` (usa a interface `lo`, para simulação).
+
+---
+
+## 🧪 Exemplos oficiais do G1 no unitree_ros2
+
+Em `example/src/src/`:
+
+| Exemplo | O que faz |
+|---|---|
+| `read_low_state_hg` | Lê o `lowstate` de G1 / H1 / H1-2 |
+| `g1/lowlevel/g1_low_level_example` | Controle de baixo nível |
+| `g1/lowlevel/g1_ankle_swing_example`, `g1_dual_arm_example` | Tornozelo e dois braços |
+| `g1/high_level/loco_client_example` | `LocoClient` por ROS 2 |
+| `g1/high_level/g1_arm_sdk_dds_example`, `g1_arm_action_example` | Braços |
+| `g1/dex3/g1_dex3_example` | Mão Dex3-1 |
+| `record_bag` | Gravar bag |
+
+```bash
+source ~/unitree_ros2/setup.sh
+cd ~/unitree_ros2/example
+colcon build
+./install/unitree_ros2_example/bin/read_low_state_hg
 ```
 
 ---
 
-## 🔧 Implementando o Bridge
+## 🐍 Um nó Python que lê o G1
 
-### Estrutura do Package
-
-```bash
-# Criar workspace ROS2
-mkdir -p ~/g1_ros2_ws/src
-cd ~/g1_ros2_ws/src
-
-# Criar package
-ros2 pkg create --build-type ament_python g1_ros2_bridge \
-  --dependencies rclpy std_msgs sensor_msgs geometry_msgs nav_msgs
-
-cd g1_ros2_bridge
-```
-
-### Bridge Node Principal
+Depois de compilar o `cyclonedds_ws`, o pacote `unitree_hg` também gera as mensagens para Python.
 
 ```python
-#!/usr/bin/env python3
-"""
-g1_bridge.py - Bridge entre Unitree SDK e ROS2
-"""
-
 import rclpy
 from rclpy.node import Node
-from unitree_sdk2_python import G1Robot, RobotState as UnitreeState
+from unitree_hg.msg import LowState
 
-# ROS2 messages
-from sensor_msgs.msg import JointState, Imu, Image
-from geometry_msgs.msg import WrenchStamped, PoseStamped
-from nav_msgs.msg import Odometry
-from std_msgs.msg import Header
-
-import numpy as np
-from cv_bridge import CvBridge
-import cv2
-
-class G1BridgeNode(Node):
+class LeitorG1(Node):
     def __init__(self):
-        super().__init__('g1_bridge')
+        super().__init__("leitor_g1")
+        self.create_subscription(LowState, "lowstate", self.ao_receber, 10)
 
-        # Conectar ao G1
-        self.robot = G1Robot()
-        if not self.robot.wait_for_connection(timeout=10.0):
-            self.get_logger().error('Falha ao conectar ao G1!')
-            raise RuntimeError('G1 connection failed')
-
-        self.get_logger().info('✅ Conectado ao Unitree G1')
-
-        # Publishers ROS2
-        self.joint_state_pub = self.create_publisher(
-            JointState, '/joint_states', 10
-        )
-        self.imu_pub = self.create_publisher(
-            Imu, '/imu/data', 10
-        )
-        self.odom_pub = self.create_publisher(
-            Odometry, '/odom', 10
-        )
-        self.left_foot_wrench_pub = self.create_publisher(
-            WrenchStamped, '/left_foot/wrench', 10
-        )
-        self.right_foot_wrench_pub = self.create_publisher(
-            WrenchStamped, '/right_foot/wrench', 10
+    def ao_receber(self, msg: LowState):
+        self.get_logger().info(
+            f"rpy={[round(a, 3) for a in msg.imu_state.rpy]} joelho_esq={msg.motor_state[3].q:.3f}",
+            throttle_duration_sec=1.0,
         )
 
-        # Subscribers ROS2 (para comandos)
-        self.joint_cmd_sub = self.create_subscription(
-            JointState, '/joint_commands', self.joint_cmd_callback, 10
-        )
+def main():
+    rclpy.init()
+    rclpy.spin(LeitorG1())
 
-        # Timer para publicação (100 Hz)
-        self.create_timer(0.01, self.publish_robot_state)
-
-        # CV Bridge para imagens
-        self.bridge = CvBridge()
-
-        self.get_logger().info('🚀 G1 Bridge ativo')
-
-    def publish_robot_state(self):
-        """Publica estado do G1 para ROS2"""
-        state = self.robot.get_state()
-
-        # 1. Joint States
-        self._publish_joint_states(state)
-
-        # 2. IMU
-        self._publish_imu(state)
-
-        # 3. Odometry (estimativa)
-        self._publish_odometry(state)
-
-        # 4. Foot wrenches
-        self._publish_foot_wrenches(state)
-
-    def _publish_joint_states(self, state: UnitreeState):
-        """Publica estados das juntas"""
-        msg = JointState()
-        msg.header = Header()
-        msg.header.stamp = self.get_clock().now().to_msg()
-        msg.header.frame_id = 'base_link'
-
-        msg.name = list(state.joint_names)
-        msg.position = list(state.joint_positions)
-        msg.velocity = list(state.joint_velocities)
-        msg.effort = list(state.joint_torques)
-
-        self.joint_state_pub.publish(msg)
-
-    def _publish_imu(self, state: UnitreeState):
-        """Publica dados do IMU"""
-        msg = Imu()
-        msg.header = Header()
-        msg.header.stamp = self.get_clock().now().to_msg()
-        msg.header.frame_id = 'imu_link'
-
-        # Orientação (quaternion)
-        msg.orientation.w = state.imu_quaternion[0]
-        msg.orientation.x = state.imu_quaternion[1]
-        msg.orientation.y = state.imu_quaternion[2]
-        msg.orientation.z = state.imu_quaternion[3]
-
-        # Velocidade angular
-        msg.angular_velocity.x = state.imu_angular_velocity[0]
-        msg.angular_velocity.y = state.imu_angular_velocity[1]
-        msg.angular_velocity.z = state.imu_angular_velocity[2]
-
-        # Aceleração linear
-        msg.linear_acceleration.x = state.imu_linear_acceleration[0]
-        msg.linear_acceleration.y = state.imu_linear_acceleration[1]
-        msg.linear_acceleration.z = state.imu_linear_acceleration[2]
-
-        self.imu_pub.publish(msg)
-
-    def _publish_odometry(self, state: UnitreeState):
-        """Publica odometria (estimativa simplificada)"""
-        msg = Odometry()
-        msg.header = Header()
-        msg.header.stamp = self.get_clock().now().to_msg()
-        msg.header.frame_id = 'odom'
-        msg.child_frame_id = 'base_link'
-
-        # Posição (placeholder - requer integração de velocidade)
-        msg.pose.pose.position.x = 0.0
-        msg.pose.pose.position.y = 0.0
-        msg.pose.pose.position.z = 0.4  # Altura do corpo
-
-        # Orientação (do IMU)
-        msg.pose.pose.orientation.w = state.imu_quaternion[0]
-        msg.pose.pose.orientation.x = state.imu_quaternion[1]
-        msg.pose.pose.orientation.y = state.imu_quaternion[2]
-        msg.pose.pose.orientation.z = state.imu_quaternion[3]
-
-        # Velocidade (placeholder)
-        msg.twist.twist.linear.x = 0.0
-        msg.twist.twist.linear.y = 0.0
-        msg.twist.twist.angular.z = state.imu_angular_velocity[2]
-
-        self.odom_pub.publish(msg)
-
-    def _publish_foot_wrenches(self, state: UnitreeState):
-        """Publica forças nos pés"""
-        # Pé esquerdo
-        left_msg = WrenchStamped()
-        left_msg.header = Header()
-        left_msg.header.stamp = self.get_clock().now().to_msg()
-        left_msg.header.frame_id = 'left_foot_link'
-
-        left_msg.wrench.force.z = state.left_foot_force
-        left_msg.wrench.torque.x = state.left_foot_torque[0]
-        left_msg.wrench.torque.y = state.left_foot_torque[1]
-        left_msg.wrench.torque.z = state.left_foot_torque[2]
-
-        self.left_foot_wrench_pub.publish(left_msg)
-
-        # Pé direito
-        right_msg = WrenchStamped()
-        right_msg.header = Header()
-        right_msg.header.stamp = self.get_clock().now().to_msg()
-        right_msg.header.frame_id = 'right_foot_link'
-
-        right_msg.wrench.force.z = state.right_foot_force
-        right_msg.wrench.torque.x = state.right_foot_torque[0]
-        right_msg.wrench.torque.y = state.right_foot_torque[1]
-        right_msg.wrench.torque.z = state.right_foot_torque[2]
-
-        self.right_foot_wrench_pub.publish(right_msg)
-
-    def joint_cmd_callback(self, msg: JointState):
-        """Recebe comandos de juntas via ROS2"""
-        from unitree_sdk2_python import JointCommand
-
-        for name, position in zip(msg.name, msg.position):
-            cmd = JointCommand()
-            cmd.joint_name = name
-            cmd.control_mode = "POSITION"
-            cmd.target_position = position
-            cmd.max_velocity = 2.0
-
-            self.robot.send_command(cmd)
-
-def main(args=None):
-    rclpy.init(args=args)
-    node = G1BridgeNode()
-
-    try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        node.robot.disconnect()
-        node.destroy_node()
-        rclpy.shutdown()
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
 ```
 
-**Compilar e rodar:**
-
-```bash
-cd ~/g1_ros2_ws
-colcon build --packages-select g1_ros2_bridge
-source install/setup.bash
-
-ros2 run g1_ros2_bridge g1_bridge
-```
-
-**Verificar topics:**
-
-```bash
-ros2 topic list
-# Output:
-# /joint_states
-# /imu/data
-# /odom
-# /left_foot/wrench
-# /right_foot/wrench
-```
+O exemplo C++ oficial `g1_low_level_example.cpp` assina `lf/lowstate` (versão de baixa frequência) ou `lowstate`, conforme uma opção. Use o que aparecer no seu `ros2 topic list`.
 
 ---
 
-## 🗺️ TF2 Transforms
+## 🗺️ Modelo do robô e TF
 
-### URDF do G1
+A Unitree publica o URDF do G1 em [unitree_ros/robots/g1_description](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description) (vários arquivos: 23 DOF, 29 DOF, com mão, revisões). Os nomes das juntas do `g1_29dof.urdf` estão no [módulo 6](./manipulacao-bracos), na mesma ordem dos índices DDS.
 
-```xml
-<!-- g1.urdf - Descrição cinemática do G1 -->
-<?xml version="1.0"?>
-<robot name="unitree_g1">
-  <!-- Base Link -->
-  <link name="base_link">
-    <visual>
-      <geometry>
-        <box size="0.3 0.2 0.4"/>
-      </geometry>
-    </visual>
-    <inertial>
-      <mass value="20.0"/>
-      <inertia ixx="0.5" iyy="0.5" izz="0.5"
-               ixy="0.0" ixz="0.0" iyz="0.0"/>
-    </inertial>
-  </link>
+Para ver o robô no RViz com as juntas reais, é preciso:
 
-  <!-- IMU Link -->
-  <link name="imu_link"/>
-  <joint name="imu_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="imu_link"/>
-    <origin xyz="0.0 0.0 0.1" rpy="0 0 0"/>
-  </joint>
+1. **`robot_state_publisher`** com o URDF (pacote padrão do ROS 2).
+2. Um nó que converta `/lowstate` em `sensor_msgs/JointState` no tópico `/joint_states`.
 
-  <!-- Left Leg -->
-  <link name="left_hip_link"/>
-  <joint name="left_hip_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="left_hip_link"/>
-    <origin xyz="0.0 0.15 -0.1" rpy="0 0 0"/>
-  </joint>
-
-  <link name="left_thigh_link">
-    <visual>
-      <geometry>
-        <cylinder radius="0.05" length="0.35"/>
-      </geometry>
-    </visual>
-  </link>
-  <joint name="left_hip_pitch" type="revolute">
-    <parent link="left_hip_link"/>
-    <child link="left_thigh_link"/>
-    <origin xyz="0 0 0" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="-0.8" upper="1.6" effort="45" velocity="5"/>
-  </joint>
-
-  <link name="left_calf_link">
-    <visual>
-      <geometry>
-        <cylinder radius="0.04" length="0.35"/>
-      </geometry>
-    </visual>
-  </link>
-  <joint name="left_knee" type="revolute">
-    <parent link="left_thigh_link"/>
-    <child link="left_calf_link"/>
-    <origin xyz="0 0 -0.35" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="0.0" upper="2.3" effort="45" velocity="5"/>
-  </joint>
-
-  <link name="left_foot_link">
-    <visual>
-      <geometry>
-        <box size="0.2 0.1 0.05"/>
-      </geometry>
-    </visual>
-  </link>
-  <joint name="left_ankle_pitch" type="revolute">
-    <parent link="left_calf_link"/>
-    <child link="left_foot_link"/>
-    <origin xyz="0 0 -0.35" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="-0.7" upper="0.7" effort="30" velocity="5"/>
-  </joint>
-
-  <!-- Right Leg (simétrico) -->
-  <!-- ... (similar ao left) -->
-
-  <!-- Left Arm -->
-  <link name="left_shoulder_link"/>
-  <joint name="left_shoulder_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="left_shoulder_link"/>
-    <origin xyz="0.0 0.24 0.3" rpy="0 0 0"/>
-  </joint>
-
-  <link name="left_upper_arm_link">
-    <visual>
-      <geometry>
-        <cylinder radius="0.04" length="0.30"/>
-      </geometry>
-    </visual>
-  </link>
-  <joint name="left_shoulder_pitch" type="revolute">
-    <parent link="left_shoulder_link"/>
-    <child link="left_upper_arm_link"/>
-    <origin xyz="0 0 0" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="-3.0" upper="3.0" effort="25" velocity="8"/>
-  </joint>
-
-  <link name="left_forearm_link">
-    <visual>
-      <geometry>
-        <cylinder radius="0.03" length="0.30"/>
-      </geometry>
-    </visual>
-  </link>
-  <joint name="left_elbow" type="revolute">
-    <parent link="left_upper_arm_link"/>
-    <child link="left_forearm_link"/>
-    <origin xyz="0 0 -0.30" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="0.0" upper="2.6" effort="20" velocity="10"/>
-  </joint>
-
-  <!-- Right Arm (simétrico) -->
-  <!-- ... -->
-
-</robot>
-```
-
-**Salvar:** `~/g1_ros2_ws/src/g1_description/urdf/g1.urdf`
-
-### Robot State Publisher
+O nó conversor é código seu:
 
 ```python
-#!/usr/bin/env python3
-"""
-g1_state_publisher.py - Publica TF transforms do G1
-"""
-
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
-from tf2_ros import TransformBroadcaster
-from geometry_msgs.msg import TransformStamped
-import numpy as np
+from unitree_hg.msg import LowState
 
-class G1StatePublisher(Node):
+NOMES_DDS = [
+    "left_hip_pitch_joint", "left_hip_roll_joint", "left_hip_yaw_joint", "left_knee_joint",
+    "left_ankle_pitch_joint", "left_ankle_roll_joint",
+    "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint", "right_knee_joint",
+    "right_ankle_pitch_joint", "right_ankle_roll_joint",
+    "waist_yaw_joint", "waist_roll_joint", "waist_pitch_joint",
+    "left_shoulder_pitch_joint", "left_shoulder_roll_joint", "left_shoulder_yaw_joint", "left_elbow_joint",
+    "left_wrist_roll_joint", "left_wrist_pitch_joint", "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint",
+    "right_wrist_roll_joint", "right_wrist_pitch_joint", "right_wrist_yaw_joint",
+]
+
+class LowStateParaJointState(Node):
     def __init__(self):
-        super().__init__('g1_state_publisher')
+        super().__init__("lowstate_para_jointstate")
+        self.pub = self.create_publisher(JointState, "joint_states", 10)
+        self.create_subscription(LowState, "lowstate", self.ao_receber, 10)
 
-        # TF broadcaster
-        self.tf_broadcaster = TransformBroadcaster(self)
-
-        # Subscriber para joint states
-        self.joint_sub = self.create_subscription(
-            JointState, '/joint_states', self.joint_callback, 10
-        )
-
-        # Timer para publicar odom -> base_link
-        self.create_timer(0.01, self.publish_odom_transform)
-
-        self.get_logger().info('G1 State Publisher ativo')
-
-    def publish_odom_transform(self):
-        """Publica transform odom -> base_link"""
-        t = TransformStamped()
-        t.header.stamp = self.get_clock().now().to_msg()
-        t.header.frame_id = 'odom'
-        t.child_frame_id = 'base_link'
-
-        # Posição (placeholder - integrar odometria real)
-        t.transform.translation.x = 0.0
-        t.transform.translation.y = 0.0
-        t.transform.translation.z = 0.4
-
-        # Orientação (do IMU - simplificado aqui)
-        t.transform.rotation.w = 1.0
-        t.transform.rotation.x = 0.0
-        t.transform.rotation.y = 0.0
-        t.transform.rotation.z = 0.0
-
-        self.tf_broadcaster.sendTransform(t)
-
-    def joint_callback(self, msg: JointState):
-        """Processa joint states e publica transforms"""
-        # robot_state_publisher já faz isso automaticamente
-        # Este callback é placeholder para lógica adicional
-        pass
+    def ao_receber(self, msg: LowState):
+        js = JointState()
+        js.header.stamp = self.get_clock().now().to_msg()
+        js.name = NOMES_DDS
+        js.position = [float(msg.motor_state[i].q) for i in range(len(NOMES_DDS))]
+        js.velocity = [float(msg.motor_state[i].dq) for i in range(len(NOMES_DDS))]
+        self.pub.publish(js)
 
 def main():
     rclpy.init()
-    node = G1StatePublisher()
-    rclpy.spin(node)
-    node.destroy_node()
-    rclpy.shutdown()
-```
+    rclpy.spin(LowStateParaJointState())
 
-**Launch file:**
-
-```xml
-<!-- g1_state_publisher.launch.py -->
-<launch>
-  <node pkg="robot_state_publisher" exec="robot_state_publisher" name="robot_state_publisher">
-    <param name="robot_description" command="cat $(find g1_description)/urdf/g1.urdf"/>
-  </node>
-
-  <node pkg="g1_ros2_bridge" exec="g1_state_publisher" name="g1_state_publisher"/>
-
-  <node pkg="g1_ros2_bridge" exec="g1_bridge" name="g1_bridge"/>
-</launch>
-```
-
----
-
-## 🦾 MoveIt2 Configuration
-
-### Setup MoveIt2
-
-```bash
-# Instalar MoveIt2
-sudo apt install ros-humble-moveit
-
-# Gerar configuração
-cd ~/g1_ros2_ws/src
-ros2 run moveit_setup_assistant moveit_setup_assistant
-
-# Na GUI:
-# 1. Load URDF: Selecionar g1.urdf
-# 2. Self-Collisions: Generate Collision Matrix
-# 3. Planning Groups:
-#    - Adicionar "left_arm": left_shoulder_pitch, left_shoulder_roll,
-#                            left_elbow, left_wrist_yaw
-#    - Adicionar "right_arm": (simétrico)
-#    - Adicionar "legs": todas juntas das pernas
-# 4. Robot Poses:
-#    - "home": Todas juntas = 0
-#    - "arms_up": Braços para cima
-# 5. End Effectors:
-#    - "left_gripper" (parent: left_forearm_link)
-#    - "right_gripper" (parent: right_forearm_link)
-# 6. Generate Package: g1_moveit_config
-```
-
-### Usando MoveIt2
-
-```python
-#!/usr/bin/env python3
-"""
-moveit_pick_place.py - Pick and place com MoveIt2
-"""
-
-import rclpy
-from rclpy.node import Node
-from moveit_py import MoveGroupInterface
-from geometry_msgs.msg import Pose, PoseStamped
-import numpy as np
-
-class MoveItPickPlace(Node):
-    def __init__(self):
-        super().__init__('moveit_pick_place')
-
-        # MoveGroup para braço esquerdo
-        self.move_group = MoveGroupInterface(
-            node=self,
-            group_name="left_arm",
-            robot_description="robot_description"
-        )
-
-        self.move_group.set_planning_time(5.0)
-        self.move_group.set_max_velocity_scaling_factor(0.5)
-        self.move_group.set_max_acceleration_scaling_factor(0.5)
-
-        self.get_logger().info('MoveIt Pick Place ready')
-
-    def move_to_pose(self, target_pose: Pose):
-        """Move end-effector para pose alvo"""
-        self.move_group.set_pose_target(target_pose)
-
-        # Planejar
-        plan = self.move_group.plan()
-
-        if not plan:
-            self.get_logger().error('Planning failed!')
-            return False
-
-        # Executar
-        success = self.move_group.execute(plan)
-
-        if success:
-            self.get_logger().info('✅ Movement executed')
-        else:
-            self.get_logger().error('❌ Execution failed')
-
-        return success
-
-    def pick_object(self, object_pose: Pose):
-        """Pick object usando MoveIt"""
-        # 1. Approach (acima do objeto)
-        approach_pose = Pose()
-        approach_pose.position.x = object_pose.position.x
-        approach_pose.position.y = object_pose.position.y
-        approach_pose.position.z = object_pose.position.z + 0.15
-        approach_pose.orientation.w = 1.0
-
-        self.get_logger().info('Approaching object...')
-        if not self.move_to_pose(approach_pose):
-            return False
-
-        # 2. Descer
-        self.get_logger().info('Lowering...')
-        if not self.move_to_pose(object_pose):
-            return False
-
-        # 3. Gripper close (via action ou service)
-        # self.close_gripper()
-
-        # 4. Levantar
-        self.get_logger().info('Lifting...')
-        if not self.move_to_pose(approach_pose):
-            return False
-
-        return True
-
-def main():
-    rclpy.init()
-    node = MoveItPickPlace()
-
-    # Exemplo: pegar objeto em (0.4, 0.2, 0.3)
-    object_pose = Pose()
-    object_pose.position.x = 0.4
-    object_pose.position.y = 0.2
-    object_pose.position.z = 0.3
-    object_pose.orientation.w = 1.0
-
-    node.pick_object(object_pose)
-
-    rclpy.shutdown()
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
 ```
 
----
-
-## 🗺️ Nav2 Configuration
-
-### Setup Nav2 para G1
-
-```yaml
-# g1_nav2_params.yaml
-bt_navigator:
-  ros__parameters:
-    use_sim_time: False
-    global_frame: map
-    robot_base_frame: base_link
-    odom_topic: /odom
-    bt_loop_duration: 10
-    default_server_timeout: 20
-
-controller_server:
-  ros__parameters:
-    use_sim_time: False
-    controller_frequency: 20.0
-    min_x_velocity_threshold: 0.001
-    min_y_velocity_threshold: 0.001
-    min_theta_velocity_threshold: 0.001
-
-    FollowPath:
-      plugin: "dwb_core::DWBLocalPlanner"
-      min_vel_x: 0.0
-      min_vel_y: 0.0
-      max_vel_x: 0.8  # G1 max speed
-      max_vel_y: 0.3
-      max_vel_theta: 1.0
-      min_speed_xy: 0.0
-      max_speed_xy: 0.8
-      min_speed_theta: 0.0
-      acc_lim_x: 1.0
-      acc_lim_y: 0.5
-      acc_lim_theta: 2.0
-      decel_lim_x: -1.0
-      decel_lim_y: -0.5
-      decel_lim_theta: -2.0
-
-planner_server:
-  ros__parameters:
-    use_sim_time: False
-    GridBased:
-      plugin: "nav2_navfn_planner/NavfnPlanner"
-```
-
-**Launch Nav2:**
+E o `robot_state_publisher`, passando o URDF como parâmetro:
 
 ```bash
-ros2 launch nav2_bringup navigation_launch.py \
-  params_file:=g1_nav2_params.yaml
+ros2 run robot_state_publisher robot_state_publisher \
+  --ros-args -p robot_description:="$(cat g1_29dof.urdf)"
 ```
+
+O URDF aponta as malhas como `meshes/...STL`, caminho relativo. Para o RViz achar as malhas, rode a partir da pasta `g1_description` ou ajuste os caminhos. Se o seu G1 é de 23 DOF, use o URDF e a lista de nomes correspondentes.
+
+Esse TF vai da pelve para os membros. Saber onde a pelve está no mundo (odometria) é outro problema: o `LowState` não traz posição no mundo.
+
+---
+
+## 🦾 MoveIt 2
+
+A Unitree **não publica** um pacote de configuração MoveIt 2 para o G1 nos repositórios citados. Se quiser MoveIt 2:
+
+- gere a configuração a partir do URDF oficial com o MoveIt Setup Assistant (documentação em [moveit.picknik.ai](https://moveit.picknik.ai/));
+- escreva o "driver": pegar a trajetória planejada e mandar pelo `/arm_sdk` com rampa (módulo 6).
+
+Para os braços, o caminho que a própria Unitree usa no [xr_teleoperate](https://github.com/unitreerobotics/xr_teleoperate) é IK com Pinocchio, sem MoveIt.
+
+---
+
+## 🧭 Nav2
+
+Também **não há** configuração oficial de Nav2 para o G1. O que você teria de montar:
+
+1. **Localização e mapa:** a partir do LiDAR e da câmera (módulo 8).
+2. **Comando de velocidade:** o Nav2 publica `geometry_msgs/Twist` em `/cmd_vel`. Algo precisa transformar isso em chamadas do `LocoClient`.
+
+Esboço da peça 2, **para entender a ideia** (não testado): um nó C++ que assina `/cmd_vel` e usa a classe `LocoClient` do arquivo `example/src/include/g1/g1_loco_client.hpp` do unitree_ros2, chamando `Move(vx, vy, vyaw)` com os valores recebidos. Repare que o exemplo oficial `loco_client_example.cpp` chama o cliente em uma thread separada: as chamadas esperam resposta do robô, então não faça isso dentro do callback de um executor de uma thread só. Limite as velocidades e pare o robô (`StopMove()`) se o `/cmd_vel` parar de chegar.
 
 ---
 
 ## ✅ Checklist de Conclusão
 
-- [ ] Implementei G1 Bridge (Unitree SDK → ROS2)
-- [ ] Testei publicação de /joint_states, /imu/data, /odom
-- [ ] Criei URDF do G1
-- [ ] Configurei robot_state_publisher (TF2)
-- [ ] Setup MoveIt2 para braços
-- [ ] Testei planejamento de trajetória com MoveIt2
-- [ ] Configurei Nav2 para navegação
+- [ ] Compilei o `cyclonedds_ws` do unitree_ros2 na minha distribuição
+- [ ] Vi `/lowstate` com `ros2 topic echo`
+- [ ] Rodei um nó Python que assina `lowstate`
+- [ ] Publiquei `/joint_states` e vi o G1 no RViz com o URDF oficial
+- [ ] Sei que MoveIt 2 e Nav2 para o G1 são trabalho meu, não pacotes prontos
 
 ---
 
 ## 🔗 Próximos Passos
 
-:::tip Próximo Módulo
 **[👁️ Visão e Percepção no G1 →](./visao-percepcao-g1)**
 
-Integre câmeras RealSense, depth processing, SLAM e object detection.
-:::
-
----
-
-**⏱️ Tempo estimado:** 70-90 min
-**🧠 Nível:** Avançado
-**💻 Hands-on:** 70% prático, 30% teórico
+Fontes (acesso em 22/12/2026): [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2), [unitree_ros](https://github.com/unitreerobotics/unitree_ros), [ROS 2 Releases](https://docs.ros.org/en/rolling/Releases.html), [xr_teleoperate](https://github.com/unitreerobotics/xr_teleoperate), [MoveIt 2](https://moveit.picknik.ai/).

@@ -207,7 +207,7 @@ sudo netplan apply
 ```
 Layout do Controle:
 ┌────────────────────────┐
-│  [L2]         [R2]     │ ← Triggers (emergency stop)
+│  [L2]         [R2]     │ ← Gatilhos
 │                        │
 │ [Joystick L]  [Joystick R] │
 │  (move)      (camera)  │
@@ -221,7 +221,8 @@ Comandos:
 • L1 + DOWN: Sentar (sit down)
 • L stick: Mover (X=frente/trás, Y=esquerda/direita)
 • R stick: Olhar (controla cabeça)
-• L2 + R2: Emergency stop
+• L2 + B (segure mais de 5 s): parada de emergência (amortecimento)
+• L2 + R2: modo de depuração para o SDK, NÃO é parada de emergência
 ```
 
 **Alcance**: 100m (2.4GHz), 300m (433MHz upgrade)

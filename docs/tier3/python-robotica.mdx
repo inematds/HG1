@@ -9,6 +9,10 @@ import TabItem from '@theme/TabItem';
 
 # 🐍 Python para Robótica
 
+:::info Revisado em dezembro de 2026
+Todos os blocos de código Python foram conferidos por análise de sintaxe (`ast`) e revisão dos imports; faltavam `import time` e `import numpy` em dois exemplos e um teste chamava um método inexistente. Saíram números de desempenho sem fonte e um exemplo que atribuía ao Tesla Optimus uma arquitetura não publicada.
+:::
+
 :::tip Objetivo do Módulo
 Dominar Python avançado para programação de robôs: NumPy, classes, async/await e padrões de projeto.
 :::
@@ -22,7 +26,7 @@ Dominar Python avançado para programação de robôs: NumPy, classes, async/awa
 Robôs trabalham com **vetores** e **matrizes**:
 - Posição: `[x, y, z]`
 - Rotação: matriz 3x3
-- Juntas: array de 12-20 ângulos
+- Juntas: um array com um ângulo por junta (dezenas, num humanoide)
 
 ```python
 import numpy as np
@@ -186,10 +190,7 @@ print(f"Python: {python_time:.4f}s")
 print(f"NumPy:  {numpy_time:.4f}s")
 print(f"Speedup: {python_time / numpy_time:.1f}x mais rápido")
 
-# Saída típica:
-# Python: 0.0234s
-# NumPy:  0.0012s
-# Speedup: 19.5x mais rápido
+# O ganho exato depende da máquina; rode e veja o seu.
 ```
 
 **Por que NumPy é mais rápido?**
@@ -275,6 +276,7 @@ print(robot.get_status())
 ### Hierarquia de Classes para Sensores
 
 ```python
+import time
 from abc import ABC, abstractmethod
 from typing import Any
 import numpy as np
@@ -474,6 +476,8 @@ import asyncio
 import time
 from dataclasses import dataclass
 from typing import Optional
+
+import numpy as np
 
 @dataclass
 class SensorData:
@@ -682,9 +686,13 @@ def process_example():
 </Tabs>
 
 **Recomendação para robótica:**
-- **Asyncio:** Controle, sensores, comunicação ROS2
-- **Threading:** Callbacks de drivers C++
-- **Multiprocessing:** Visão computacional, ML inference
+- **Asyncio:** scripts Python fora do ROS (rede, arquivos, sensores simples)
+- **Threading:** bibliotecas que bloqueiam
+- **Multiprocessing:** visão computacional pesada, inferência de ML
+
+:::note Dentro do ROS 2
+No `rclpy`, a concorrência é feita por **executors** e **callback groups** (`SingleThreadedExecutor`, `MultiThreadedExecutor`), não por `asyncio`. Veja [Executors](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Executors.html) na documentação oficial. O módulo 3 mostra isso na prática.
+:::
 
 ---
 
@@ -800,20 +808,13 @@ robot.walk(5.0)
 import unittest
 import numpy as np
 
-class TestKinematics(unittest.TestCase):
-    """Testes para funções de cinemática"""
+# Usa a classe HumanoidRobot definida acima (salve as duas no mesmo arquivo)
+class TestHumanoidRobot(unittest.TestCase):
+    """Testes para a classe HumanoidRobot"""
 
     def setUp(self):
         """Executado antes de cada teste"""
         self.robot = HumanoidRobot("Test")
-
-    def test_forward_kinematics_zero_angles(self):
-        """Com ângulos zero, mão deve estar na posição inicial"""
-        angles = np.zeros(6)
-        position = self.robot.forward_kinematics(angles)
-
-        expected = np.array([0.5, 0.0, 1.0])  # Posição conhecida
-        np.testing.assert_array_almost_equal(position, expected, decimal=3)
 
     def test_walk_updates_position(self):
         """Andar deve atualizar posição corretamente"""
@@ -843,19 +844,24 @@ if __name__ == '__main__':
 
 **Rodar testes:**
 ```bash
-python3 -m pytest test_kinematics.py -v
+# Com o unittest da biblioteca padrão
+python3 -m unittest test_robot.py -v
+
+# Ou com pytest (no Ubuntu 24.04: sudo apt install python3-pytest)
+python3 -m pytest test_robot.py -v
 ```
 
 ---
 
 ## 🚀 Exemplos do Mundo Real
 
-### Tesla Optimus: Control Stack
+### Controle Hierárquico (exemplo ilustrativo)
+
+Muitos humanoides separam o controle em camadas que rodam em frequências diferentes. O código abaixo é **ilustrativo**: as frequências e o número de juntas são exemplos didáticos, não a arquitetura de nenhum robô comercial.
 
 ```python
 """
-Inspirado na arquitetura do Tesla Bot (Optimus)
-Fonte: Tesla AI Day 2022
+Exemplo didático de controle em 3 camadas
 """
 
 import asyncio
@@ -864,13 +870,13 @@ from dataclasses import dataclass
 from typing import Dict
 
 @dataclass
-class OptimusState:
-    """Estado do robô Optimus"""
+class HumanoidState:
+    """Estado do robô (exemplo)"""
     # Posição e orientação
     base_position: np.ndarray  # [x, y, z]
     base_orientation: np.ndarray  # quaternion
 
-    # 28 graus de liberdade
+    # Número de juntas do exemplo: 28
     joint_positions: np.ndarray  # (28,)
     joint_velocities: np.ndarray  # (28,)
     joint_torques: np.ndarray  # (28,)
@@ -880,9 +886,9 @@ class OptimusState:
     force_torque: Dict[str, np.ndarray]  # Cada pé e mão
     vision_data: Dict[str, np.ndarray]
 
-class OptimusController:
+class HierarchicalController:
     """
-    Controlador hierárquico similar ao usado no Optimus
+    Controlador hierárquico (exemplo didático)
 
     Hierarquia:
     1. High-level planner (NN-based, 10 Hz)
@@ -898,9 +904,9 @@ class OptimusController:
             'low': 1000    # Hz
         }
 
-    def _initialize_state(self) -> OptimusState:
+    def _initialize_state(self) -> HumanoidState:
         """Inicializar estado do robô"""
-        return OptimusState(
+        return HumanoidState(
             base_position=np.zeros(3),
             base_orientation=np.array([0, 0, 0, 1]),
             joint_positions=np.zeros(28),
@@ -953,7 +959,7 @@ class OptimusController:
             await asyncio.sleep(1 / self.control_frequency['low'])
 
     def _decide_behavior(self) -> str:
-        """Simplificado - em Optimus usa NN"""
+        """Simplificado - poderia ser uma rede neural"""
         return "walking"
 
     def _solve_mpc(self) -> np.ndarray:
@@ -973,8 +979,8 @@ class OptimusController:
         pass
 
 # Sistema completo
-async def run_optimus():
-    controller = OptimusController()
+async def run_controller():
+    controller = HierarchicalController()
 
     await asyncio.gather(
         controller.high_level_planner(),
@@ -1010,7 +1016,7 @@ result = np.array(result)
 result = points * 2
 ```
 
-**Speedup:** 50-100x mais rápido
+**Resultado:** a versão vetorizada costuma ser muito mais rápida; meça no seu caso com `timeit`.
 
 ---
 
@@ -1056,7 +1062,7 @@ class Counter:
         self.count = temp + 1
 ```
 
-✅ **Código thread-safe:**
+✅ **Código seguro entre tasks (asyncio.Lock):**
 ```python
 import asyncio
 
@@ -1078,7 +1084,7 @@ class Counter:
 
 | Aspecto | Python 🐍 | C++ ⚙️ |
 |---------|-----------|--------|
-| **Velocidade** | 10-100x mais lento | Muito rápido |
+| **Velocidade** | Mais lento em laços puros | Muito rápido |
 | **Desenvolvimento** | Rápido (horas) | Lento (dias) |
 | **Debugging** | Fácil | Difícil |
 | **Bibliotecas ML** | Excelente (PyTorch, TF) | Limitado |
@@ -1101,10 +1107,7 @@ class Counter:
 - Sistemas embarcados
 - Firmware
 
-**Tendência atual (2025):**
-- **Alto nível:** Python (80%)
-- **Baixo nível:** C++ (20%)
-- **Híbrido:** Python para lógica + C++ para performance crítica
+**Na prática:** é comum o modelo híbrido, com Python para lógica e prototipagem e C++ para o que tem tempo crítico. O próprio ROS 2 tem as duas bibliotecas oficiais: `rclpy` e `rclcpp`.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: 6. Manutenção Preventiva
-description: Inspeção, lubrificação e troca de componentes
+description: Checagem antes de cada uso, limpeza e cuidados com a bateria, segundo o manual do G1
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,223 +9,117 @@ import TabItem from '@theme/TabItem';
 
 # 🔧 Manutenção Preventiva
 
+:::info Revisado em dezembro de 2026
+A versão anterior tinha intervalos de lubrificação, tabelas de torque, vida útil e preços de peças sem fonte, além de mandar abrir o robô. Tudo isso saiu. O módulo agora segue o manual do usuário do G1 (V1.6) e o manual da bateria e do carregador (V1.0), ambos ligados na página oficial do app (unitree.com/app/g1), conferidos em 22/12/2026.
+:::
+
 :::tip Objetivo do Módulo
-Aprender a fazer inspeção, lubrificação e manutenção para aumentar vida útil do robô.
+Saber fazer a checagem que o fabricante pede, limpar e guardar o robô direito, e cuidar da bateria.
+:::
+
+:::warning Regra de ouro
+Faça só o que o manual do seu robô manda. O manual do G1 **não** traz rotina de lubrificação nem de troca de peças pelo usuário. Desmontar, abrir compartimentos ou modificar o robô pode causar acidente. Em caso de dúvida, fale com o suporte oficial (o manual indica **support@unitree.cc**).
 :::
 
 ---
 
-## 📋 Checklist de Inspeção Diária
+## 📋 Checagem antes de cada uso
 
-### Antes de Ligar o Robô
+O manual do G1 recomenda esta inspeção **antes de cada uso**.
+
+### Com o robô desligado
 
 ```markdown
-□ VISUAL EXTERNA
-  □ Arranhões ou amassados na estrutura?
-  □ Parafusos soltos ou faltando?
-  □ Cabos expostos ou danificados?
-  □ Vazamento de fluidos?
-
-□ ARTICULAÇÕES
-  □ Amplitude de movimento livre? (mover manualmente)
-  □ Ruídos anormais ao mover?
-  □ Resistência excessiva?
+□ CORPO
+  □ Limpo e sem danos?
+  □ Lente da câmera e LiDAR sem sujeira nem obstrução?
+  □ Sem trincas na estrutura?
+  □ Parafusos firmes, principalmente os das juntas e as travas da bateria?
+  □ Entrada e saída de ar do ventilador livres?
+  □ Solas dos pés inteiras? (trocar se estiverem danificadas)
 
 □ BATERIA
-  □ Conectores firmes?
-  □ Inchaço da bateria? (sinal de perigo!)
-  □ Temperatura normal (&lt; 30°C em repouso)?
+  □ Conector e carcaça sem danos?
+  □ Bem encaixada e travada?
 
-□ SENSORES
-  □ Câmeras limpas (sem poeira/impressões digitais)?
-  □ LIDAR girando livremente?
-  □ LEDs de status acesos?
+□ CONTROLE REMOTO
+  □ Sticks voltam para o centro?
+  □ Botões sem travar?
 ```
+
+### Com o robô ligado
+
+```markdown
+□ Controle remoto funcionando?
+□ Bateria do robô e do controle carregadas?
+□ Ventilador funcionando sem barulho de raspagem?
+```
+
+Se algo falhar, **não opere**. Veja o módulo de troubleshooting do Tier 2.1 e o suporte oficial.
 
 ---
 
-## 🛢️ Lubrificação
+## 🧹 Limpeza e armazenamento
 
-### Quando Lubrificar?
+Segundo o manual do usuário:
 
-| Componente | Frequência | Tipo de Lubrificante |
-|------------|-----------|---------------------|
-| **Engrenagens** | A cada 200h operação | Graxa sintética (NLGI 2) |
-| **Rolamentos** | A cada 500h | Óleo 10W-40 |
-| **Juntas esféricas** | A cada 100h | Graxa de lítio |
-| **Guias lineares** | A cada 50h | Óleo fino (ISO VG 32) |
-
-### Procedimento de Lubrificação
-
-```markdown
-1. DESLIGAR robô completamente
-2. LIMPAR área ao redor da junta
-3. APLICAR 2-3 gotas de lubrificante
-4. MOVER junta manualmente 10x (distribuir)
-5. REMOVER excesso com pano limpo
-```
-
-:::warning Cuidado
-❌ NUNCA lubrificar em excesso (atrai poeira)
-❌ NÃO misturar tipos de lubrificante
-❌ NÃO lubrificar motores selados
-:::
+- Limpe **com o robô desligado**, usando um pano **seco, limpo e macio**. Capriche na câmera e no LiDAR.
+- Limpe os contatos da bateria com pincel, palito ou pano secos e limpos.
+- Não use álcool no carregador.
+- Guarde o robô em local **seco e fresco**, longe de sol e chuva.
+- O G1 **não é à prova d'água nem de poeira**. Evite chão com cascalho e ambientes empoeirados.
 
 ---
 
-## 🔩 Aperto de Parafusos
+## 🔋 Cuidados com a bateria
 
-### Torque Recomendado
+Dados do manual da bateria e do carregador do G1 (V1.0):
 
-| Parafuso | Localização | Torque (Nm) |
-|----------|-------------|-------------|
-| **M3** | Eletrônica | 0.5 |
-| **M4** | Estrutura leve | 1.2 |
-| **M5** | Fixação motores | 2.5 |
-| **M6** | Estrutura principal | 5.0 |
-| **M8** | Pernas/carga | 10.0 |
+| Item | Valor oficial |
+|------|---------------|
+| Tensão nominal | 46,8 V (carga até 54,6 V) |
+| Capacidade | 9.000 mAh, 421,2 Wh |
+| Autonomia do robô | cerca de 2 h (manual do usuário) |
+| Tempo de carga | cerca de 1,5 h |
+| Carregador | entrada 100–240 V; saída 54,6 V, 5,5 A |
 
-**Ferramenta:** Torquímetro calibrado
+### Para carregar
 
-```bash
-# Verificar parafusos semanalmente
-# Reapertar se necessário (não forçar além do especificado)
-```
+1. Desligue a bateria e **tire-a do robô**.
+2. Espere a bateria esfriar até a temperatura ambiente.
+3. Ligue o carregador na tomada primeiro e depois na bateria.
+4. Use **só o carregador oficial**.
+5. Carregue sobre piso de cimento, longe de material inflamável, e fique de olho.
+6. Os LEDs piscam durante a carga. Todos apagados = carga completa.
 
----
+Faixa de temperatura para carregar: de 0 °C a 55 °C (ideal entre 5 °C e 40 °C).
 
-## 🔋 Manutenção de Bateria
+### Para guardar e transportar
 
-### Ciclo de Vida
+- Guarde entre 0 °C e 40 °C (ideal entre 22 °C e 28 °C). **Nunca acima de 40 °C.**
+- Se a carga estiver abaixo de 30%, carregue até cerca de 70% antes de guardar.
+- Guardada acima de 65% por 10 dias, a bateria se descarrega sozinha até 65%. Ela pode ficar morna nesse processo: é normal.
+- Para transporte, deixe em cerca de 65%.
+- Se o robô ficar muito tempo parado, tire a bateria.
 
-Bateria Li-Ion típica: **1000-2000 ciclos** (carga completa)
+### Sinais de perigo
 
-### Prolongar Vida Útil
-
-```markdown
-✅ Manter carga entre 20-80% (não deixar descarregar totalmente)
-✅ Armazenar em 50% de carga se não usar por &gt; 1 mês
-✅ Evitar temperaturas extremas (&lt; 0°C ou &gt; 45°C)
-✅ Calibrar BMS a cada 3 meses (ciclo 100% → 0% → 100%)
-
-❌ Não carregar imediatamente após uso intenso (esperar esfriar)
-❌ Não armazenar com 100% de carga por semanas
-```
-
-### Quando Substituir?
-
-Trocar bateria se:
-- Capacidade &lt; 80% da original
-- Inchaço visível
-- Temperatura &gt; 60°C em uso normal
-- Mais de 2000 ciclos
-
-**Custo:** $500-2000 dependendo do modelo
+- LEDs vermelhos piscando indicam falha (temperatura, tensão ou corrente). Pare e consulte o manual da bateria.
+- Bateria que sofreu impacto forte deve ir para a Unitree avaliar.
+- Nunca desmonte, fure ou use bateria e carregador que não sejam oficiais.
+- Em caso de fogo, o manual indica areia, manta antichamas, extintor de pó químico ou de CO2.
 
 ---
 
-## ⚙️ Troca de Componentes
+## 📊 Registro de manutenção
 
-### Componentes de Desgaste
+Anotar cada uso ajuda a perceber problemas cedo. Um modelo simples:
 
-<Tabs>
-<TabItem value="correias" label="🔗 Correias">
+| Data | Tempo de uso | O que foi verificado ou feito | Quem fez | Observações |
+|------|--------------|-------------------------------|----------|-------------|
+| | | | | |
 
-**Vida útil:** 500-1000 horas
-
-**Sinais de desgaste:**
-- Rachaduras visíveis
-- Dentes quebrados
-- Alongamento (&gt;2%)
-
-**Substituição:**
-
-```markdown
-1. Afrouxar tensor
-2. Remover correia antiga
-3. Instalar nova correia
-4. Ajustar tensão (deve ceder 5mm com pressão de dedo)
-5. Testar movimento
-```
-
-</TabItem>
-<TabItem value="rolamentos" label="⚫ Rolamentos">
-
-**Vida útil:** 2000-5000 horas
-
-**Sinais:**
-- Ruído ao girar
-- Jogo excessivo (folga)
-- Travamento
-
-**Substituição:**
-
-```markdown
-1. Desmontar junta
-2. Remover rolamento (saca-rolamento ou prensa)
-3. Limpar alojamento
-4. Instalar novo (pressão uniforme)
-5. Lubrificar
-```
-
-**Custo:** $5-50 por rolamento
-
-</TabItem>
-<TabItem value="encoders" label="📐 Encoders">
-
-**Vida útil:** 10.000+ horas (raramente falham)
-
-**Substituição apenas se:**
-- Leituras erráticas
-- Perda de sinal
-- Dano físico
-
-**Custo:** $50-300
-
-</TabItem>
-</Tabs>
-
----
-
-## 🧹 Limpeza
-
-### Limpeza Externa
-
-```markdown
-SEMANAL:
-- Passar pano seco em estrutura
-- Limpar câmeras com pano de microfibra
-- Aspirar poeira de ventilação
-
-MENSAL:
-- Ar comprimido em juntas (baixa pressão!)
-- Limpar LIDAR com álcool isopropílico
-- Verificar filtros de ar (trocar se sujo)
-```
-
-### Limpeza Interna
-
-```markdown
-TRIMESTRAL:
-- Abrir compartimentos (com ESD protection)
-- Ar comprimido em placas eletrônicas
-- Verificar acúmulo de poeira em coolers
-- Limpar dissipadores de calor
-```
-
----
-
-## 📊 Registro de Manutenção
-
-### Planilha de Controle
-
-| Data | Horas Total | Atividade | Responsável | Próxima Manutenção |
-|------|-------------|-----------|-------------|--------------------|
-| 2024-01-15 | 50h | Lubrificação juntas | João | 150h |
-| 2024-01-22 | 75h | Aperto parafusos | Maria | 175h |
-| 2024-02-10 | 200h | Troca de correia | João | 700h |
-
-**Importante:** Manter registro para garantia e análise de falhas
+Para garantia e serviços de manutenção, valem os termos do vendedor e da Unitree no seu país. O manual informa que não há atendimento no local e que a manutenção depois do primeiro ano é um serviço opcional.
 
 ---
 
@@ -234,5 +128,5 @@ TRIMESTRAL:
 :::tip Próximo Módulo
 **[🌐 Introdução a Simuladores →](./simuladores)**
 
-Comparação entre Gazebo, Isaac Sim e Webots.
+Comparação entre Gazebo, Isaac Sim, MuJoCo e Webots.
 :::

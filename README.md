@@ -286,7 +286,7 @@ Este projeto está licenciado sob a **Licença MIT** - veja o arquivo [LICENSE](
 
 ## 🗺️ Roadmap
 
-- **2024–2025:** Tiers 1 a 4 escritos (fundamentos, operação, programação ROS 2, MindOn).
+- **2024–2025:** Tiers 1 a 4 escritos (fundamentos, operação, programação ROS 2, e um Tier 4 que ensinava uma "plataforma MindOn" que não existe como produto; reescrito em dez/2026).
 - **Dezembro de 2026:** módulos de mercado, modelos, aplicações, futuro e compra do G1 reescritos com fontes datadas.
 - O curso é gratuito e aberto e não emite certificado.
 
