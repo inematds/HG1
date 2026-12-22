@@ -181,11 +181,11 @@ export default function Home(): JSX.Element {
             Atualização · dezembro de 2026
           </p>
           <h2 className="text-3xl font-bold mb-3 text-neutral-900 dark:text-white">
-            O curso foi revisado inteiro em dezembro de 2026
+            O curso inteiro passou por revisão em dezembro de 2026
           </h2>
           <p className="text-lg mb-6 text-neutral-700 dark:text-neutral-300">
-            Modelos e mercado foram reescritos com referências datadas, e os tutoriais foram conferidos contra os
-            manuais e os repositórios oficiais da Unitree, do ROS 2 e da NVIDIA. Programar o G1 exige a versão EDU. Para treinar e operar
+            Modelos e mercado foram reescritos com referências datadas, e os tutoriais passaram por revisão documental contra os
+            manuais e os repositórios oficiais da Unitree, do ROS 2 e da NVIDIA; os exemplos não foram validados num G1 físico. Programar o G1 exige a versão EDU. Para treinar e operar
             humanoides com as ferramentas dos cursos de 2026, siga estas trilhas do INEMA.
             Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
           </p>

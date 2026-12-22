@@ -34,7 +34,7 @@ Organizar um comportamento autônomo simples (missão, falha, recuperação) em 
 
 ## 🔀 Máquina de estados em Python puro
 
-Uma missão de patrulha: andar, parar, olhar, voltar. A máquina de estados é **sua**; as chamadas ao robô são as reais do `LocoClient`. Teste primeiro no [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco).
+Uma missão de patrulha: andar, parar, olhar, voltar. A máquina de estados é **sua**; as chamadas ao robô são as reais do `LocoClient`. O [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco) só simula o controle de baixo nível (motores e estado): os comandos de caminhada do `LocoClient` não funcionam nele, segundo o README oficial. Para este exemplo, use o G1 EDU preso ao suporte, com uma pessoa no controle pronta para L2 + B.
 
 ```python
 import sys
@@ -129,8 +129,8 @@ if __name__ == "__main__":
 
 Por que assim:
 
-- **Um laço curto (0,1 s)** reavalia tudo sempre. Nada de `sleep(4)` no meio de um estado: durante esse tempo ninguém vigiaria a segurança.
-- **Comando repetido.** `Move()` sem `continous_move` vale por cerca de 1 s (está no código do `LocoClient`). Se o seu programa travar, o robô para sozinho.
+- **Um laço curto (0,1 s)**, sem `sleep(4)` no meio de um estado. Atenção: as chamadas do `LocoClient` são RPC síncronas e podem esperar até o timeout (aqui 10 s) se a comunicação falhar; nesse tempo a checagem não roda, e `Move()`/`StopMove()` em Python não devolvem o código de erro. Por isso este exemplo é para estudo: num projeto real, a vigilância roda numa thread separada, as falhas de comunicação são tratadas, e uma pessoa fica sempre com o controle na mão (L2 + B).
+- **Comando repetido.** `Move()` sem `continous_move` vale por cerca de 1 s (está no código do `LocoClient`). Se o seu programa travar, o comando expira; isso não garante que o robô pare nesse prazo.
 - **Falha leva a um estado parado e a um humano.** O código não tenta "se recuperar" sozinho de uma queda.
 
 ---

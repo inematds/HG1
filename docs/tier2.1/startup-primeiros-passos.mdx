@@ -137,7 +137,7 @@ sport_client.SetTimeout(10.0)
 sport_client.Init()
 ```
 
-O exemplo oferece opções como `damp`, `Squat2StandUp`, `StandUp2Squat`, `move forward`, `low stand`, `high stand` e `zero torque`. Rode como `python3 g1_loco_client_example.py <placa de rede>`, com o robô preso ao suporte e sem obstáculos (o próprio exemplo pede isso antes de começar). Prefira testar primeiro no simulador [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco).
+O exemplo oferece opções como `damp`, `Squat2StandUp`, `StandUp2Squat`, `move forward`, `low stand`, `high stand` e `zero torque`. Rode como `python3 g1_loco_client_example.py <placa de rede>`, com o robô preso ao suporte e sem obstáculos (o próprio exemplo pede isso antes de começar). O [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco) só simula o controle de baixo nível (motores e estado): os comandos de caminhada do `LocoClient` não funcionam nele, segundo o README oficial. Para este exemplo, use o G1 EDU preso ao suporte, com uma pessoa no controle pronta para L2 + B.
 
 ---
 

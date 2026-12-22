@@ -50,7 +50,7 @@ Não existe, no SDK, uma função para "subir escada", "trocar de gait" ou "adap
 | `WaveHand(turn_flag=False)`, `ShakeHand()` | Acenar, apertar a mão |
 | `GetFsmId()`, `SetFsmId(id)` | Lê ou força o estado da máquina de estados |
 
-Detalhe importante do código: `Move()` sem `continous_move` manda a velocidade com duração de **1 segundo**. Com `continous_move=True`, a duração vira 864.000 s, ou seja, o robô segue andando até receber outro comando. Prefira chamar `Move()` repetidamente, ou `SetVelocity()` com uma duração curta: se o seu programa travar, o robô para sozinho.
+Detalhe importante do código: `Move()` sem `continous_move` manda a velocidade com duração de **1 segundo**. Com `continous_move=True`, a duração vira 864.000 s, ou seja, o robô segue andando até receber outro comando. Prefira chamar `Move()` repetidamente, ou `SetVelocity()` com uma duração curta: se o seu programa travar, o comando expira em cerca de 1 s. Isso é a duração nominal do comando, não a garantia de que o robô estará parado nesse prazo; a parada de verdade continua sendo uma pessoa no controle com L2 + B.
 
 ### Exemplo: um quadrado lento
 
@@ -65,7 +65,7 @@ from unitree_sdk2py.core.channel import ChannelFactoryInitialize
 from unitree_sdk2py.g1.loco.g1_loco_client import LocoClient
 
 def andar(cliente, vx, vy, vyaw, segundos):
-    """Repete o comando a cada 0,2 s; se o programa morrer, o robô para em até 1 s."""
+    """Repete o comando a cada 0,2 s; se o programa morrer, o comando expira em ~1 s (duração nominal, não garantia de parada)."""
     fim = time.time() + segundos
     while time.time() < fim:
         cliente.Move(vx, vy, vyaw)
@@ -180,7 +180,7 @@ O que **não** existe: uma chamada pronta no SDK que detecte a escada e suba.
 ## ✅ Checklist de Conclusão
 
 - [ ] Sei os métodos do `LocoClient` e o que `Move()` faz com a duração
-- [ ] Rodei o quadrado lento no simulador ou no robô, com área livre
+- [ ] Rodei o quadrado lento no G1 EDU preso ao suporte, com área livre e uma pessoa no controle (o unitree_mujoco não roda o `LocoClient`)
 - [ ] Entendo o fluxo Treinar → Play → Sim2Sim → Sim2Real
 - [ ] Sei que não há API de escada ou de troca de marcha no SDK
 

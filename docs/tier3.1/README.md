@@ -1,6 +1,6 @@
 # Tier 3.1 - Programando Unitree G1
 
-> **Revisado em dezembro de 2026.** Todo o código deste tier foi conferido contra os repositórios oficiais [unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2), [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python) e [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) (acesso em 22/12/2026). A versão de novembro de 2025 usava uma API inventada (`G1Robot`, `JointCommand`, `MotionCommand`), especificações e preços sem fonte; foi reescrita.
+> **Revisão documental em dezembro de 2026.** Todo o código deste tier foi conferido (nomes, assinaturas e tópicos, sem rodar num G1 físico) contra os repositórios oficiais [unitree_sdk2](https://github.com/unitreerobotics/unitree_sdk2), [unitree_sdk2_python](https://github.com/unitreerobotics/unitree_sdk2_python) e [unitree_ros2](https://github.com/unitreerobotics/unitree_ros2) (acesso em 22/12/2026). A versão de novembro de 2025 usava uma API inventada (`G1Robot`, `JointCommand`, `MotionCommand`), especificações e preços sem fonte; foi reescrita.
 
 ## Visão Geral
 

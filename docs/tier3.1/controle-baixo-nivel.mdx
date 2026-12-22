@@ -30,6 +30,8 @@ Os materiais oficiais mostram dois caminhos:
 1. **Pelo controle remoto (modo de depuração).** Do guia de deploy do unitree_rl_gym: ligue o robô **suspenso**, espere ele entrar no modo de torque zero e aperte **L2 + R2**. O robô entra no *debugging mode*, com as juntas em amortecimento.
 2. **Pelo código.** O exemplo oficial em Python consulta o modo ativo com `MotionSwitcherClient` e o libera:
 
+Fragmento: precisa do `ChannelFactoryInitialize(0, "<placa de rede>")` feito antes, como nos exemplos acima.
+
 ```python
 from unitree_sdk2py.comm.motion_switcher.motion_switcher_client import MotionSwitcherClient
 import time
@@ -38,11 +40,16 @@ msc = MotionSwitcherClient()
 msc.SetTimeout(5.0)
 msc.Init()
 
-status, result = msc.CheckMode()
-while result['name']:          # enquanto houver um modo de movimento ativo
-    msc.ReleaseMode()
+for tentativa in range(10):                 # limite de tentativas
     status, result = msc.CheckMode()
+    if status != 0 or result is None:       # erro de comunicação: pare e investigue
+        raise SystemExit(f"CheckMode falhou (status {status})")
+    if not result.get("name"):              # nenhum modo de movimento ativo
+        break
+    msc.ReleaseMode()
     time.sleep(1)
+else:
+    raise SystemExit("O modo de movimento não foi liberado; use o controle (L2 + R2) e confira o manual")
 ```
 
 Combinações de botões mudam com o firmware. Na dúvida, siga o manual que veio com o seu robô.
@@ -115,6 +122,10 @@ Trate isso como **modelo para entender**, não como especificação do firmware.
 ## 🧪 O exemplo oficial, passo a passo
 
 O [g1_low_level_example.py](https://github.com/unitreerobotics/unitree_sdk2_python/blob/master/example/g1/low_level/g1_low_level_example.py) tem três fases. Abaixo está só a **fase 1**, sem alterar a lógica: em 3 segundos, todas as juntas vão da posição atual até zero.
+
+:::warning Exemplo para o G1 de 29 DoF
+Este código segue o exemplo oficial, que comanda os 29 motores (índices 0 a 28). Antes de rodar, confirme a variante do seu robô: no G1 de 23 DoF ou com a cintura travada, alguns índices não existem (tabela no [módulo 1](./introducao-sdk-g1)). Rode só com o robô pendurado no suporte e uma pessoa no controle.
+:::
 
 ```python
 import sys

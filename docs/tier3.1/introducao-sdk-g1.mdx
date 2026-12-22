@@ -155,7 +155,7 @@ Passos do README do [unitree_ros2](https://github.com/unitreerobotics/unitree_ro
 No G1 EDU com computador de desenvolvimento, esse computador fica em **192.168.123.164** (é o endereço usado pelo [xr_teleoperate](https://github.com/unitreerobotics/xr_teleoperate), da Unitree). Usuário, senha e acesso ao computador de locomoção não estão documentados nos repositórios: use o manual do seu robô.
 
 :::tip Sem robô? Use o simulador oficial
-O [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco) roda o G1 no MuJoCo e fala o mesmo DDS. O README recomenda **domain id 1** e interface **`lo`** no simulador, para não confundir com o robô real (que usa domain 0). No seu código: `ChannelFactoryInitialize(1, "lo")`.
+O [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco) roda o G1 no MuJoCo e fala o mesmo DDS. O README recomenda **domain id 1** e interface **`lo`** no simulador, para não confundir com o robô real (que usa domain 0). No seu código: `ChannelFactoryInitialize(1, "lo")`. Atenção: a versão atual do simulador suporta só o controle de baixo nível (ler `rt/lowstate`, mandar `rt/lowcmd`); os comandos de alto nível do `LocoClient`, como `Move()`, não funcionam nele.
 :::
 
 ---

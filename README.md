@@ -22,13 +22,13 @@ Inspirada no padrão **FETD (Formação em Engenharia de Tecnologia Digital)**, 
 - ✅ **Open Source** - Código aberto no GitHub
 - ✅ **Progressivo** - Do básico ao avançado, passo a passo
 - ✅ **Prático** - Aplicações reais, simuladores e exemplos de código
-- ✅ **Revisado em dez/2026** - Modelos e mercado com fontes datadas; tutoriais conferidos contra manuais e repositórios oficiais
+- ✅ **Revisado em dez/2026** - Modelos e mercado com fontes datadas; revisão documental dos tutoriais contra manuais e repositórios oficiais (sem teste num G1 físico)
 
 ---
 
 ## 🆕 Atualização (dezembro de 2026)
 
-Em dezembro de 2026 revisamos o curso inteiro: os módulos de mercado e modelos foram reescritos com referências datadas, e os tutoriais (Tiers 1 a 4) foram conferidos contra os manuais e os repositórios oficiais da Unitree, do ROS 2 e da NVIDIA. Código que não pôde ser rodado num G1 está marcado como exemplo ou pseudocódigo. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga as trilhas novas do INEMA. Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
+Em dezembro de 2026 revisamos o curso inteiro: os módulos de mercado e modelos foram reescritos com referências datadas, e os tutoriais (Tiers 1 a 4) passaram por revisão documental contra os manuais e os repositórios oficiais da Unitree, do ROS 2 e da NVIDIA. Os exemplos adaptados não foram validados num G1 EDU físico: confira os requisitos de cada exercício antes de rodar no robô. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga as trilhas novas do INEMA. Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
 
 - [FTH 0 · O corpo do humanoide](https://inematds.github.io/formacao-fth-anatomia-v72/) · [FTH 1 · Ensinar a andar](https://inematds.github.io/formacao-fth-locomocao-v72/) · [FTH 2 · Do simulador ao chão](https://inematds.github.io/formacao-fth-sim2real-v72/) · [FTH 3 · Corpo inteiro](https://inematds.github.io/formacao-fth-corpo-inteiro-v72/) · [FTH 4 · Operar um humanoide real](https://inematds.github.io/formacao-fth-operar-v72/)
 - [VLA Mastery: a IA que vê, entende e age](https://inematds.github.io/vla-mastery/)
