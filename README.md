@@ -22,13 +22,13 @@ Inspirada no padrão **FETD (Formação em Engenharia de Tecnologia Digital)**, 
 - ✅ **Open Source** - Código aberto no GitHub
 - ✅ **Progressivo** - Do básico ao avançado, passo a passo
 - ✅ **Prático** - Aplicações reais, simuladores e exemplos de código
-- ✅ **Atualizado em dez/2026** - Modelos, mercado, aplicações e compra do G1 com fontes datadas; tutoriais de 2024–2025
+- ✅ **Revisado em dez/2026** - Modelos e mercado com fontes datadas; tutoriais conferidos contra manuais e repositórios oficiais
 
 ---
 
 ## 🆕 Atualização (dezembro de 2026)
 
-Em dezembro de 2026 revisamos nove módulos, com referências datadas: história, modelos, aplicações e futuro (Tier 1) e introdução, specs, compra, casos de uso e roadmap do G1 (Tier 1.1). Os tutoriais de operação e programação (Tiers 2 a 4) são de 2024–2025 e não foram revisados. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga as trilhas novas do INEMA. Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
+Em dezembro de 2026 revisamos o curso inteiro: os módulos de mercado e modelos foram reescritos com referências datadas, e os tutoriais (Tiers 1 a 4) foram conferidos contra os manuais e os repositórios oficiais da Unitree, do ROS 2 e da NVIDIA. Código que não pôde ser rodado num G1 está marcado como exemplo ou pseudocódigo. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga as trilhas novas do INEMA. Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
 
 - [FTH 0 · O corpo do humanoide](https://inematds.github.io/formacao-fth-anatomia-v72/) · [FTH 1 · Ensinar a andar](https://inematds.github.io/formacao-fth-locomocao-v72/) · [FTH 2 · Do simulador ao chão](https://inematds.github.io/formacao-fth-sim2real-v72/) · [FTH 3 · Corpo inteiro](https://inematds.github.io/formacao-fth-corpo-inteiro-v72/) · [FTH 4 · Operar um humanoide real](https://inematds.github.io/formacao-fth-operar-v72/)
 - [VLA Mastery: a IA que vê, entende e age](https://inematds.github.io/vla-mastery/)
@@ -287,7 +287,7 @@ Este projeto está licenciado sob a **Licença MIT** - veja o arquivo [LICENSE](
 ## 🗺️ Roadmap
 
 - **2024–2025:** Tiers 1 a 4 escritos (fundamentos, operação, programação ROS 2, e um Tier 4 que ensinava uma "plataforma MindOn" que não existe como produto; reescrito em dez/2026).
-- **Dezembro de 2026:** módulos de mercado, modelos, aplicações, futuro e compra do G1 reescritos com fontes datadas.
+- **Dezembro de 2026:** módulos de mercado, modelos, aplicações, futuro e compra do G1 reescritos com fontes datadas; todos os tutoriais conferidos contra os manuais e repositórios oficiais (parada de emergência corrigida: segurar L2 + B por mais de 5 s; L2 + R2 é modo de depuração).
 - O curso é gratuito e aberto e não emite certificado.
 
 ---
