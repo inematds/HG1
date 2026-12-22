@@ -174,6 +174,32 @@ export default function Home(): JSX.Element {
         </div>
       </section>
 
+      {/* Atualização dez/2026 */}
+      <section id="atualizacao-2026" className="py-12 bg-amber-50 dark:bg-neutral-900 border-y border-amber-200 dark:border-neutral-700">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <p className="text-sm font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-400 mb-2">
+            Atualização · dezembro de 2026
+          </p>
+          <h2 className="text-3xl font-bold mb-3 text-neutral-900 dark:text-white">
+            Os módulos abaixo foram escritos em 2024 e 2025
+          </h2>
+          <p className="text-lg mb-6 text-neutral-700 dark:text-neutral-300">
+            Os fundamentos continuam valendo. Os robôs citados (Optimus, Unitree H1, Figure 02) são os
+            daquela época. Para treinar e operar humanoides com o que se usa em 2026, siga estas trilhas do INEMA:
+          </p>
+          <ul className="space-y-2 text-lg">
+            <li><a href="https://inematds.github.io/formacao-fth-anatomia-v72/">FTH 0 · O corpo do humanoide: do atuador ao modelo de simulação</a></li>
+            <li><a href="https://inematds.github.io/formacao-fth-locomocao-v72/">FTH 1 · Ensinar a andar: locomoção por RL em simulação</a></li>
+            <li><a href="https://inematds.github.io/formacao-fth-sim2real-v72/">FTH 2 · Do simulador ao chão: sim-to-real em humanoides</a></li>
+            <li><a href="https://inematds.github.io/formacao-fth-corpo-inteiro-v72/">FTH 3 · Corpo inteiro: imitar, teleoperar e obedecer</a></li>
+            <li><a href="https://inematds.github.io/formacao-fth-operar-v72/">FTH 4 · Operar um humanoide real: SDK, ROS 2 e segurança</a></li>
+            <li><a href="https://inematds.github.io/vla-mastery/">VLA Mastery: a IA que vê, entende e age</a></li>
+            <li><a href="https://inematds.github.io/robotica-real2sim/guia/">Real2Sim: da foto da mesa ao gêmeo de simulação</a></li>
+            <li><a href="https://inematds.github.io/roadmap2027/guia/#horizonte">Roadmap INEMA: quando os robôs chegam ao trabalho físico (2032+)</a></li>
+          </ul>
+        </div>
+      </section>
+
       {/* Stats Section */}
       <section className="py-12 bg-neutral-50 dark:bg-neutral-900">
         <div className="container mx-auto px-4">
