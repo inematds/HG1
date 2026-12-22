@@ -28,7 +28,7 @@ Inspirada no padrão **FETD (Formação em Engenharia de Tecnologia Digital)**, 
 
 ## 🆕 Atualização (dezembro de 2026)
 
-Reescritos com fontes datadas: modelos, história, aplicações e futuro (Tier 1) e introdução, specs, compra, casos de uso e roadmap do G1 (Tier 1.1). Os tutoriais de operação e programação (Tiers 2 a 4) são de 2024–2025 e não foram revisados. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga as trilhas novas do INEMA. Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
+Em dezembro de 2026 revisamos nove módulos, com referências datadas: história, modelos, aplicações e futuro (Tier 1) e introdução, specs, compra, casos de uso e roadmap do G1 (Tier 1.1). Os tutoriais de operação e programação (Tiers 2 a 4) são de 2024–2025 e não foram revisados. Para treinar e operar humanoides com as ferramentas dos cursos de 2026, siga as trilhas novas do INEMA. Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
 
 - [FTH 0 · O corpo do humanoide](https://inematds.github.io/formacao-fth-anatomia-v72/) · [FTH 1 · Ensinar a andar](https://inematds.github.io/formacao-fth-locomocao-v72/) · [FTH 2 · Do simulador ao chão](https://inematds.github.io/formacao-fth-sim2real-v72/) · [FTH 3 · Corpo inteiro](https://inematds.github.io/formacao-fth-corpo-inteiro-v72/) · [FTH 4 · Operar um humanoide real](https://inematds.github.io/formacao-fth-operar-v72/)
 - [VLA Mastery: a IA que vê, entende e age](https://inematds.github.io/vla-mastery/)
@@ -46,15 +46,15 @@ Reescritos com fontes datadas: modelos, história, aplicações e futuro (Tier 1
 | # | Módulo | Tempo | Conteúdo |
 |---|--------|-------|----------|
 | 1 | 🤖 Introdução aos Humanoides | 10 min | O que são, história, aplicações |
-| 2 | 📜 História e Evolução | 15 min | WABOT-1 até 2026 |
-| 3 | 🤖 Principais Modelos | 20 min | Unitree H1, Optimus, Figure 02, Atlas |
+| 2 | 📜 História e Evolução | 20 min | WABOT-1 até 2026 |
+| 3 | 🤖 Principais Modelos | 25 min | Optimus V3, Figure 03, Atlas elétrico, Digit 5, Unitree G1/H2/R1 e outros |
 | 4 | 🎯 Sensores | 18 min | Câmeras, LIDAR, IMU, força, e-skin |
 | 5 | 🦾 Atuadores e Controle | 20 min | Servos, QDD, hidráulica, controle de torque |
 | 6 | 💻 Computação Embarcada | 16 min | Jetson, MCU, CANbus, arquitetura |
 | 7 | 🔋 Energia e Bateria | 14 min | Li-Ion, LFP, BMS, autonomia |
 | 8 | 🧠 Software e IA | 22 min | ROS2, RL, LLMs, SLAM, visão |
-| 9 | 🏭 Aplicações Práticas | 16 min | Tesla, BMW, Amazon (casos reais) |
-| 10 | 🔮 O Futuro dos Humanoides | 18 min | Projeções datadas, IA e regulação |
+| 9 | 🏭 Aplicações Práticas | 16 min | Implantações reais com fonte (BMW, GXO, Hyundai, Toyota) |
+| 10 | 🔮 O Futuro dos Humanoides | 15 min | Projeções datadas, IA e regulação |
 
 **Total:** ~3 horas de conteúdo rico com tabs interativos, tabelas comparativas e exemplos de código.
 

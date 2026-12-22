@@ -536,3 +536,8 @@ code {
 [data-theme='dark'] .next-module {
   background: var(--ifm-background-surface-color);
 }
+
+/* Selos dos módulos (tempo, nível) visíveis no fundo da documentação */
+.hero-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.hero-badges .badge { background: #f3f4f6; color: #1f2937; border: 1px solid #e5e7eb; }
+[data-theme='dark'] .hero-badges .badge { background: #2a2a35; color: #e5e7eb; border-color: #3a3a46; }

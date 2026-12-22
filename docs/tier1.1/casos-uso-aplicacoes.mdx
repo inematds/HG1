@@ -26,7 +26,7 @@ Antes de pensar em casos de uso, vale olhar o que o mercado inteiro faz com huma
 - **2025:** mais de 85% dos humanoides enviados foram para apresentações, educação, coleta de dados e guias, segundo a IDC ([23/04/2026](https://www.idc.com/resource-center/blog/humanoid-robotics-commercialization-2026/)).
 - **1º semestre de 2026:** a maior parte dos envios foi para entretenimento, pesquisa e coleta de dados. Manufatura ficou com 13% e armazém e logística com 5%, segundo a Counterpoint ([19/08/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-soar-nearly-300-percent-yoy-in-h1-2026)).
 
-A Unitree está entre os maiores fabricantes em envios: foi a segunda no 3º trimestre de 2026, com 26,1% ([Counterpoint, 03/12/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service)). Ou seja, os usos acima são, em boa parte, os usos de robôs como o G1.
+A Unitree está entre os maiores fabricantes em envios: foi a segunda no 3º trimestre de 2026, com 26,1% ([Counterpoint, 03/12/2026](https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service)). Não há dados públicos sobre para onde vai cada modelo; os destinos acima são do mercado como um todo.
 
 :::note Em uma frase
 Em 2026, o humanoide ainda é principalmente uma ferramenta de **pesquisa, ensino, demonstração e coleta de dados**. Trabalho produtivo em fábrica existe, mas é a menor fatia.
@@ -46,8 +46,8 @@ Segundo o site oficial ([unitree.com/g1](https://www.unitree.com/g1), acesso em 
 | Altura | 1,32 m | 1,32 m |
 | Preço | US$ 13,5 mil | sob consulta |
 
-:::warning Quase todo caso de uso abaixo exige o G1 EDU
-O G1 básico **não permite programar**. Pesquisa, ensino de programação, coleta de dados para IA e qualquer comportamento novo precisam do **G1 EDU**, que tem preço sob consulta ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026). O G1 básico serve para demonstração com os movimentos que vêm de fábrica.
+:::warning Programar exige o G1 EDU
+O G1 básico **não permite programar** (sem SDK). Todo caso de uso que dependa de escrever código ou criar comportamento novo precisa do **G1 EDU**, que tem preço sob consulta ([unitree.com/g1](https://www.unitree.com/g1), acesso em 22/12/2026). O G1 básico serve para demonstração com os movimentos que vêm de fábrica.
 :::
 
 **O que esses limites significam na prática:**
@@ -60,7 +60,7 @@ O G1 básico **não permite programar**. Pesquisa, ensino de programação, cole
 
 ## 🔬 Pesquisa
 
-É o uso mais natural do G1 EDU: um humanoide completo, com SDK aberto e preço bem menor que robôs industriais.
+É o uso mais natural do G1 EDU: um humanoide completo, com SDK aberto e repositórios oficiais de software.
 
 <Tabs>
 <TabItem value="locomotion" label="Locomoção" default>
@@ -103,7 +103,7 @@ Modelos de IA para robôs precisam de muitas demonstrações: gravações de um 
 - A Unitree publicou o UnifoLM Decoupled WBT, um projeto de teleoperação de corpo inteiro para o G1 de 29 graus de liberdade ([GitHub, 10/12/2026](https://github.com/unitreerobotics/unifolm-decoupled-wbt)).
 - Coleta de dados aparece entre os principais destinos dos humanoides enviados em 2025 e 2026, segundo IDC e Counterpoint (links na primeira seção).
 
-**Por que o G1 serve bem aqui:** é mais barato que humanoides industriais, então um laboratório consegue ter mais de um robô gravando dados.
+**Por que o G1 serve bem aqui:** a Unitree publica ferramentas oficiais de teleoperação e aprendizado (veja o módulo de roadmap). O preço do EDU é sob consulta, então compare orçamentos antes.
 
 ---
 
@@ -189,7 +189,7 @@ Após este módulo, você deve saber:
 
 - [ ] Em 2025 e 2026, a maior parte dos humanoides foi para pesquisa, educação, entretenimento e coleta de dados
 - [ ] Manufatura e logística ainda são a menor fatia dos envios
-- [ ] O G1 básico não é programável; pesquisa e ensino exigem o G1 EDU
+- [ ] O G1 básico não é programável; o que exige código exige o G1 EDU
 - [ ] Os limites práticos: cerca de 2 a 3 kg por braço e cerca de 2 h de bateria
 - [ ] A Unitree publica ferramentas oficiais para simulação, aprendizado por reforço, teleoperação e IA
 - [ ] Promessas de retorno financeiro sem fonte devem ser vistas com desconfiança

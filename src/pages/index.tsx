@@ -184,8 +184,8 @@ export default function Home(): JSX.Element {
             O panorama dos humanoides foi reescrito em dezembro de 2026
           </h2>
           <p className="text-lg mb-6 text-neutral-700 dark:text-neutral-300">
-            Modelos, história, aplicações, futuro e a compra do G1 (Tiers 1 e 1.1) agora trazem fonte e data em
-            cada fato. Os tutoriais de operação e programação (Tiers 2 a 4) são de 2024–2025. Para treinar e operar
+            Em dezembro de 2026 revisamos nove módulos, com referências datadas: história, modelos, mercado,
+            aplicações e a compra do Unitree G1 (Tiers 1 e 1.1). Os tutoriais de operação e programação (Tiers 2 a 4) são de 2024–2025. Para treinar e operar
             humanoides com as ferramentas dos cursos de 2026, siga estas trilhas do INEMA.
             Nunca programou um robô? Comece pelo FTH 0 e siga os cursos na ordem.
           </p>
