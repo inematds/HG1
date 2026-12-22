@@ -34,7 +34,13 @@ Organizar um comportamento autônomo simples (missão, falha, recuperação) em 
 
 ## 🔀 Máquina de estados em Python puro
 
-Uma missão de patrulha: andar, parar, olhar, voltar. A máquina de estados é **sua**; as chamadas ao robô são as reais do `LocoClient`. O [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco) só simula o controle de baixo nível (motores e estado): os comandos de caminhada do `LocoClient` não funcionam nele, segundo o README oficial. Para este exemplo, use o G1 EDU preso ao suporte, com uma pessoa no controle pronta para L2 + B.
+Uma missão de patrulha: andar, parar, olhar, voltar. A máquina de estados é **sua**; as chamadas ao robô são as reais do `LocoClient`. O [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco) só simula o controle de baixo nível (motores e estado): os comandos de caminhada do `LocoClient` não funcionam nele, segundo o README oficial. Por isso, **este exemplo é para estudo da lógica, não para rodar no robô como está**:
+
+:::danger Não rode esta patrulha num G1 sem antes
+- tirar a vigilância de segurança do laço principal (ela tem de rodar numa thread própria, que não espera as chamadas ao robô);
+- tratar falha de comunicação (as chamadas do `LocoClient` podem esperar até o timeout e, em Python, `Move()` e `StopMove()` não devolvem erro);
+- ter sempre uma pessoa com o controle na mão, pronta para segurar L2 + B por mais de 5 s.
+:::
 
 ```python
 import sys
@@ -131,7 +137,7 @@ Por que assim:
 
 - **Um laço curto (0,1 s)**, sem `sleep(4)` no meio de um estado. Atenção: as chamadas do `LocoClient` são RPC síncronas e podem esperar até o timeout (aqui 10 s) se a comunicação falhar; nesse tempo a checagem não roda, e `Move()`/`StopMove()` em Python não devolvem o código de erro. Por isso este exemplo é para estudo: num projeto real, a vigilância roda numa thread separada, as falhas de comunicação são tratadas, e uma pessoa fica sempre com o controle na mão (L2 + B).
 - **Comando repetido.** `Move()` sem `continous_move` vale por cerca de 1 s (está no código do `LocoClient`). Se o seu programa travar, o comando expira; isso não garante que o robô pare nesse prazo.
-- **Falha leva a um estado parado e a um humano.** O código não tenta "se recuperar" sozinho de uma queda.
+- **Falha pede parada e chama um humano.** O código manda `StopMove()` e para de mandar movimento, mas isso não confirma que o robô parou: quem garante a parada é a pessoa no controle. O código também não tenta "se recuperar" sozinho de uma queda.
 
 ---
 
@@ -184,7 +190,7 @@ Mesmo com um agente, as regras desta página continuam: o agente decide **o que*
 
 ## ✅ Checklist de Conclusão
 
-- [ ] Rodei a máquina de estados no simulador
+- [ ] Li a máquina de estados e sei por que ela ainda não está pronta para rodar no robô
 - [ ] Sei por que o comando de movimento é repetido em laço curto
 - [ ] Tenho detecção de falta de dados e de inclinação
 - [ ] Sei escolher entre máquina de estados e árvore de comportamento

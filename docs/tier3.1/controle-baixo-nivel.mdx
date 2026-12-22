@@ -40,15 +40,19 @@ msc = MotionSwitcherClient()
 msc.SetTimeout(5.0)
 msc.Init()
 
-for tentativa in range(10):                 # limite de tentativas
+def modo_ativo():
     status, result = msc.CheckMode()
     if status != 0 or result is None:       # erro de comunicação: pare e investigue
         raise SystemExit(f"CheckMode falhou (status {status})")
-    if not result.get("name"):              # nenhum modo de movimento ativo
+    return result.get("name")               # vazio = nenhum modo de movimento ativo
+
+for tentativa in range(10):                 # limite de tentativas
+    if not modo_ativo():
         break
     msc.ReleaseMode()
     time.sleep(1)
-else:
+
+if modo_ativo():                            # confere de novo depois da última tentativa
     raise SystemExit("O modo de movimento não foi liberado; use o controle (L2 + R2) e confira o manual")
 ```
 
